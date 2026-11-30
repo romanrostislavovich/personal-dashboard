@@ -1,0 +1,78 @@
+:host {
+  display: block;
+}
+
+.section-title {
+  font: var(--mat-sys-title-medium);
+  margin: 24px 0 8px;
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mat-sys-outline);
+  flex: none;
+}
+
+.warp {
+  &.up .dot {
+    background: var(--pd-success);
+  }
+  &.down .dot {
+    background: var(--mat-sys-error);
+  }
+  &.starting .dot {
+    background: var(--mat-sys-tertiary);
+  }
+}
+
+.state-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font: var(--mat-sys-title-medium);
+
+  code {
+    font: var(--mat-sys-body-medium);
+    color: var(--mat-sys-on-surface-variant);
+    overflow-wrap: anywhere;
+  }
+}
+
+.hint {
+  margin: 8px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+
+  &.small {
+    font: var(--mat-sys-body-small);
+  }
+}
+
+.error {
+  margin: 8px 0 0;
+  color: var(--mat-sys-error);
+}
+
+.domains-title {
+  font: var(--mat-sys-title-small);
+  margin: 16px 0 8px;
+}
+
+.add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+
+  mat-form-field {
+    flex: 1 1 240px;
+  }
+
+  button {
+    margin-top: 8px;
+  }
+}

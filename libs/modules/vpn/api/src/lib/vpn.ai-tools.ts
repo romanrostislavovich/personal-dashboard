@@ -20,8 +20,10 @@ export class VpnAiTools implements OnModuleInit {
       description:
         "The user's own VPN (AmneziaWG on the dashboard's server): `state` (up, down, " +
         'starting, off), where devices connect, and every device — online now, first and last ' +
-        'connection, the address it came from, bytes today, the networks of 90 days. Useful ' +
-        'for "is my VPN working", "is my phone in the VPN", "who connected from where".',
+        'connection, the address it came from, bytes today, the networks of 90 days; `warp` — ' +
+        'the sites that leave through Cloudflare WARP (Preply…), its state and exit address. ' +
+        'Useful for "is my VPN working", "is my phone in the VPN", "who connected from where", ' +
+        '"why does this site not open in the VPN".',
       parameters: NO_PARAMETERS,
       handler: userId => this.vpn.status(userId),
     });

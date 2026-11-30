@@ -134,6 +134,8 @@
             [text]="'vpn.devices.empty' | transloco"
           />
         }
+
+        <pd-vpn-warp [warp]="vpn.warp" (changed)="status.reload()" />
       }
 
       <pd-resource-state [resource]="days">

@@ -13,6 +13,7 @@ import {
   unique,
   uuid,
 } from 'drizzle-orm/pg-core';
+import {sql} from 'drizzle-orm';
 import {AwgObfuscation} from './awg-config';
 
 /**
@@ -33,6 +34,15 @@ export const vpnServers = pgTable(
     host: text().notNull(),
     port: integer().notNull(),
     obfuscation: jsonb().$type<AwgObfuscation>().notNull(),
+    /**
+     * The sites that leave through Cloudflare WARP, not the server's address (deploy/vpn,
+     * VPN_WARP): Cloudflare keeps asking a datacenter "are you a robot", and Preply never loads.
+     * Changed on the server only (VpnServerActions), like the devices.
+     */
+    warpDomains: text()
+      .array()
+      .notNull()
+      .default(sql`ARRAY['preply.com']::text[]`),
     createdAt: timestamp({withTimezone: true}).notNull().defaultNow(),
   },
   table => [unique().on(table.userId)],
@@ -112,6 +122,13 @@ export const vpnServerState = vpnLive.table('server_state', {
   statusAt: timestamp({withTimezone: true}),
   /** `up` or `down`; `null` — not yet seen running. */
   state: text().$type<'up' | 'down'>(),
+  /** When the container last told about WARP; `null` — WARP is not deployed. */
+  warpStatusAt: timestamp({withTimezone: true}),
+  /** What the owner was last told about WARP: `up`, `down`, `null` — nothing yet. */
+  warpState: text().$type<'up' | 'down'>(),
+  warpHandshakeAt: timestamp({withTimezone: true}),
+  warpExitIp: text(),
+  warpError: text(),
 });
 
 /** A device as the container sees it, and its bytes and minutes not yet added to its day. */

@@ -29,8 +29,12 @@ export const VPN_SUBNET = '10.77.0';
 export const SERVER_ADDRESS = `${VPN_SUBNET}.1`;
 /** Inside the tunnel; small enough that no network on the way cuts the packets. */
 export const VPN_MTU = 1280;
-/** Cloudflare's resolvers, as the owner chose. */
-export const VPN_DNS = '1.1.1.1, 1.0.0.1';
+/**
+ * The container's dnsmasq (deploy/vpn/entrypoint.sh), which asks Cloudflare's 1.1.1.1 as the
+ * owner chose and sends the sites of the WARP list through WARP. A private address also keeps
+ * a browser from moving to its own encrypted DNS around it (Chrome does for 1.1.1.1).
+ */
+export const VPN_DNS = SERVER_ADDRESS;
 /** The handshake is renewed every 2 minutes while traffic flows: older means not connected. */
 export const ONLINE_HANDSHAKE_SECONDS = 180;
 
@@ -210,6 +214,30 @@ export function parseStatus(text: string): PeerStatus[] {
       },
     ];
   });
+}
+
+/** The WARP line the container writes every 10 seconds (deploy/vpn/entrypoint.sh). */
+export interface WarpStatus {
+  /** Unix seconds; 0 — never. */
+  latestHandshake: number;
+  /** The address the WARP sites see, `null` before Cloudflare told it. */
+  exitIp: string | null;
+  /** Why WARP is not set up (registration failed…), `null` — nothing failed. */
+  error: string | null;
+}
+
+/** `handshake rx tx exitIp error`, tab-separated; `null` for a broken line. */
+export function parseWarpStatus(text: string): WarpStatus | null {
+  const [handshake, , , exitIp, error] = text.replace(/\n$/, '').split('\t');
+  const latestHandshake = Number(handshake);
+  if (!handshake || !Number.isFinite(latestHandshake) || latestHandshake < 0) {
+    return null;
+  }
+  return {
+    latestHandshake,
+    exitIp: exitIp?.trim() || null,
+    error: error?.trim() || null,
+  };
 }
 
 /** The address of an `ip:port` endpoint (`[v6]:port` too). */
