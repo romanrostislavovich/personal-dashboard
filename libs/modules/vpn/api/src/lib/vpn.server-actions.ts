@@ -4,6 +4,7 @@ import {
   vpnDeviceInputSchema,
   vpnDeviceUpdateSchema,
   vpnSwitchSchema,
+  vpnWarpDomainsSchema,
 } from '@pd/contracts';
 import {z} from 'zod';
 import {VpnService} from './vpn.service';
@@ -18,6 +19,7 @@ export const VPN_ACTIONS = {
   update: 'vpn.update-device',
   remove: 'vpn.remove-device',
   switch: 'vpn.switch-device',
+  warpDomains: 'vpn.set-warp-domains',
 } as const;
 
 const idSchema = z.object({id: z.uuid()});
@@ -47,6 +49,9 @@ export class VpnServerActions implements OnModuleInit {
         idSchema.parse(args).id,
         vpnSwitchSchema.parse(args).up,
       ),
+    );
+    this.actions.register(VPN_ACTIONS.warpDomains, (userId, args) =>
+      this.vpn.setWarpDomains(userId, vpnWarpDomainsSchema.parse(args).domains),
     );
     this.actions.register(VPN_ACTIONS.remove, (userId, args) =>
       this.vpn.removeDevice(userId, idSchema.parse(args).id),

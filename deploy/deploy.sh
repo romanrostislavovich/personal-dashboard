@@ -357,7 +357,8 @@ if [ "${DEPLOY_VPN:-}" = yes ]; then
       sed -i '/^COMPOSE_PROFILES=/d' .env
       echo \"COMPOSE_PROFILES=\${profiles:+\$profiles,}vpn\" >> .env ;; esac
     grep -q '^VPN_DIR=' .env || echo 'VPN_DIR=/vpn' >> .env
-    sed -i '/^VPN_UDP443=/d; /^VPN_PUBLIC_PORT=/d; /^CADDY_UDP_PORT=/d; /^CADDY_PROTOCOLS=/d' .env
+    sed -i '/^VPN_UDP443=/d; /^VPN_PUBLIC_PORT=/d; /^CADDY_UDP_PORT=/d; /^CADDY_PROTOCOLS=/d; /^VPN_WARP=/d' .env
+    [ '${DEPLOY_VPN_WARP:-}' != yes ] || echo 'VPN_WARP=yes' >> .env
     if [ '${DEPLOY_VPN_UDP443:-}' = yes ]; then
       printf '%s\n' VPN_UDP443=443 VPN_PUBLIC_PORT=443 CADDY_UDP_PORT=127.0.0.1:8443 'CADDY_PROTOCOLS=h1 h2' >> .env
     fi

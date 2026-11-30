@@ -22,9 +22,24 @@ RUN apk add --no-cache git build-base linux-headers && \
     git checkout -q FETCH_HEAD && test "$(git rev-parse HEAD)" = "$AWG_TOOLS" && \
     make -C /src/src
 
+# wgcf: registers a free Cloudflare WARP device once and prints its WireGuard keys — the exit
+# for the sites Cloudflare keeps asking "are you a robot" from the server's address (VPN_WARP).
+FROM golang:1.26.11-alpine3.23 AS wgcf
+# v2.3.1
+ARG WGCF=de6bba7147dc965a1b8e4de113a709750697ccea
+RUN apk add --no-cache git && \
+    git init -q /src && cd /src && \
+    git fetch -q --depth 1 https://github.com/ViRb3/wgcf.git "$WGCF" && \
+    git checkout -q FETCH_HEAD && test "$(git rev-parse HEAD)" = "$WGCF"
+WORKDIR /src
+RUN go mod download && go mod verify && \
+    CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o /wgcf
+
 FROM alpine:3.23
-RUN apk add --no-cache bash iproute2 iptables
+# dnsmasq — the devices' DNS, which puts the addresses of the WARP sites into an ipset.
+RUN apk add --no-cache bash iproute2 iptables ipset dnsmasq curl
 COPY --from=daemon /amneziawg-go /usr/bin/amneziawg-go
 COPY --from=tools /src/src/wg /usr/bin/awg
+COPY --from=wgcf /wgcf /usr/bin/wgcf
 COPY entrypoint.sh /entrypoint.sh
 ENTRYPOINT ["bash", "/entrypoint.sh"]

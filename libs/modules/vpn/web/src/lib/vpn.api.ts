@@ -6,6 +6,7 @@ import {
   VpnDeviceInput,
   VpnDeviceUpdate,
   VpnStatus,
+  VpnWarpDomains,
 } from '@pd/contracts';
 import {DASHBOARD_CLIENT, fromCore} from '@pd/web-core';
 
@@ -39,5 +40,9 @@ export class VpnApi {
 
   removeDevice(id: string) {
     return fromCore(() => this.vpn.removeDevice(id));
+  }
+
+  setWarpDomains(input: VpnWarpDomains) {
+    return fromCore(() => this.vpn.setWarpDomains(input));
   }
 }

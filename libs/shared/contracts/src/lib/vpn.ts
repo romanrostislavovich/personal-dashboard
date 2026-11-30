@@ -81,8 +81,67 @@ export interface VpnNetwork {
 export const VPN_STATES = ['off', 'remote', 'starting', 'up', 'down'] as const;
 export type VpnState = (typeof VPN_STATES)[number];
 
+/**
+ * A site that leaves the VPN through Cloudflare WARP: a name like `preply.com` (every name under
+ * it goes too). Pasted with `https://`, a path or `*.` in front, it is cut down to the name.
+ */
+export const vpnWarpDomainSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .transform(value =>
+    value
+      .replace(/^[a-z]+:\/\//, '')
+      .replace(/[/?#:].*$/, '')
+      .replace(/^\*\./, '')
+      .replace(/\.$/, ''),
+  )
+  .pipe(
+    z
+      .string()
+      .max(253)
+      .regex(
+        /^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/,
+      ),
+  );
+
+/** `PUT /api/vpn/warp/domains` — the whole list of the WARP sites. */
+export const vpnWarpDomainsSchema = z.object({
+  domains: z
+    .array(vpnWarpDomainSchema)
+    .max(100)
+    .transform(domains => [...new Set(domains)]),
+});
+export type VpnWarpDomains = z.infer<typeof vpnWarpDomainsSchema>;
+
+/**
+ * Cloudflare WARP as the exit of the sites of a list (deploy/vpn, `DEPLOY_VPN_WARP`): `off` —
+ * not deployed (or the VPN container is silent); `remote` — a copy that syncs, the state is on
+ * the server; `starting` — set up, no answer from WARP yet; `up` / `down` by its handshakes.
+ */
+export const VPN_WARP_STATES = [
+  'off',
+  'remote',
+  'starting',
+  'up',
+  'down',
+] as const;
+export type VpnWarpState = (typeof VPN_WARP_STATES)[number];
+
+export interface VpnWarp {
+  state: VpnWarpState;
+  /** The address the WARP sites see. */
+  exitIp: string | null;
+  lastHandshakeAt: string | null;
+  /** Why WARP could not be set up, as the container said it (English). */
+  error: string | null;
+  /** The sites that go through it (their subdomains too). */
+  domains: string[];
+}
+
 export interface VpnStatus {
   state: VpnState;
+  warp: VpnWarp;
   /** `vpn.example.com:37853`, `null` before the server made its keys. */
   endpoint: string | null;
   /** When the container last told about itself. */

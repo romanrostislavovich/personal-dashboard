@@ -261,6 +261,17 @@ A provider may slow down a big UDP flow to an unknown port (35 of 450 Mbit/s her
 site gives up HTTP/3 for it (HTTP/2 stays). New QR codes and files say `:443`; a device set
 up before gets it by scanning its QR code again or by changing the port in its Endpoint.
 
+Cloudflare treats a datacenter's address as a likely robot: some sites behind it (Preply) show
+the "are you human" check on every subdomain and never load. With `DEPLOY_VPN_WARP=yes` the
+sites of the WARP list on the VPN page (`preply.com` at first) leave through Cloudflare WARP
+instead. The container registers a free WARP device once with `wgcf` — that accepts
+Cloudflare's terms of WARP — and keeps it in `vpn-data/warp`. The devices' DNS becomes the
+container's dnsmasq (`10.77.0.1`): it puts the addresses of those sites into an ipset, and their
+packets go into WARP; while WARP is down they go nowhere, never out of the server's address. A
+device set up before keeps working (its plain DNS is answered by the container too), but a
+browser's or Android's encrypted DNS to 1.1.1.1 goes around it: scan the QR code again (the
+desktop app: set its tunnels up again).
+
 The container's log: `docker compose logs vpn`. To switch it off: remove `vpn` from
 `COMPOSE_PROFILES` and `VPN_DIR` from `.env`, then `docker compose up -d --remove-orphans`.
 

@@ -7,6 +7,7 @@ import {
   VpnStatus,
   VpnSwitch,
   VpnSwitchResult,
+  VpnWarpDomains,
 } from '@pd/contracts';
 import {ApiClient, apiRequest} from '../api-client';
 
@@ -33,5 +34,8 @@ export function vpnApi(api: ApiClient) {
     removeDevice: (id: string) => api.delete(`/api/vpn/devices/${id}`),
     switchDevice: (id: string, input: VpnSwitch) =>
       api.post<VpnSwitchResult>(`/api/vpn/devices/${id}/switch`, input),
+    /** The whole list of the sites that leave through WARP; answers it as saved. */
+    setWarpDomains: (input: VpnWarpDomains) =>
+      api.put<string[]>('/api/vpn/warp/domains', input),
   };
 }

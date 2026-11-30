@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import {
@@ -26,6 +27,8 @@ import {
   VpnSwitch,
   VpnSwitchResult,
   vpnSwitchSchema,
+  VpnWarpDomains,
+  vpnWarpDomainsSchema,
 } from '@pd/contracts';
 import {VPN_ACTIONS} from './vpn.server-actions';
 import {VpnService} from './vpn.service';
@@ -89,6 +92,15 @@ export class VpnController {
       ...input,
       id,
     });
+  }
+
+  /** The sites that leave through Cloudflare WARP, the whole list; returns it as saved. */
+  @Put('warp/domains')
+  warpDomains(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodValidationPipe(vpnWarpDomainsSchema)) input: VpnWarpDomains,
+  ) {
+    return this.actions.run<string[]>(user.id, VPN_ACTIONS.warpDomains, input);
   }
 
   @Delete('devices/:id')

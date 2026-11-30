@@ -14,7 +14,9 @@ import {
   generateKeyPair,
   generateObfuscation,
   networkOf,
+  ONLINE_HANDSHAKE_SECONDS,
   parseStatus,
+  parseWarpStatus,
   PeerStatus,
   serverConfig,
 } from './awg-config';
@@ -33,6 +35,9 @@ import {STATUS_STALE_MS, VpnService} from './vpn.service';
 /** What the container reads (`awg setconf`) and what it writes, in VPN_DIR. */
 const PEERS_FILE = 'awg0.conf';
 const STATUS_FILE = 'status.tsv';
+/** The WARP sites for the container, a name per line, and the state of WARP it writes back. */
+const WARP_DOMAINS_FILE = 'warp-domains.txt';
+const WARP_STATUS_FILE = 'warp-status.tsv';
 const NETWORK_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** The minutes' bytes go into the synced `vpn_days` this often (see vpnDays). */
@@ -81,7 +86,17 @@ export class VpnServerService {
       .where(eq(vpnDevices.userId, owner.id))
       .orderBy(asc(vpnDevices.address));
     await this.writePeers(dir, server, devices);
+    await writeIfChanged(
+      join(dir, WARP_DOMAINS_FILE),
+      server.warpDomains
+        .map(
+          domain => `${domain}
+`,
+        )
+        .join(''),
+    );
     await this.readStatus(dir, devices, owner);
+    await this.readWarp(dir, server, owner);
     if (now.getMinutes() % FLUSH_MINUTES === 0) {
       await this.flush(owner.id);
     }
@@ -203,7 +218,6 @@ export class VpnServerService {
     return created;
   }
 
-  /** Written only when it changed, and whole at once: the container may read it any moment. */
   private async writePeers(
     dir: string,
     server: ServerRow,
@@ -221,13 +235,64 @@ export class VpnServerService {
         address: device.address,
       })),
     );
-    const path = join(dir, PEERS_FILE);
-    const current = await readFile(path, 'utf8').catch(() => null);
-    if (current === text) {
+    await writeIfChanged(join(dir, PEERS_FILE), text);
+  }
+
+  /**
+   * WARP's state from the container: kept for the page, and the owner told when it goes down
+   * (the WARP sites are shut then) and when it is back. No file — WARP is not deployed.
+   */
+  private async readWarp(
+    dir: string,
+    server: ServerRow,
+    owner: Owner,
+  ): Promise<void> {
+    const path = join(dir, WARP_STATUS_FILE);
+    const written = await stat(path).catch(() => null);
+    if (!written || Date.now() - written.mtimeMs >= STATUS_STALE_MS) {
+      // A silent container is told about as the VPN down, not twice.
       return;
     }
-    await writeFile(`${path}.new`, text, {mode: 0o600});
-    await rename(`${path}.new`, path);
+    const warp = parseWarpStatus(await readFile(path, 'utf8'));
+    if (!warp) {
+      return;
+    }
+    const handshakeAt = warp.latestHandshake
+      ? new Date(warp.latestHandshake * 1000)
+      : null;
+    const up =
+      handshakeAt !== null &&
+      Date.now() - handshakeAt.getTime() < ONLINE_HANDSHAKE_SECONDS * 1000;
+    const [known] = await this.db
+      .select({warpState: vpnServerState.warpState})
+      .from(vpnServerState)
+      .where(eq(vpnServerState.userId, owner.id));
+    // Never up yet (just deployed, or the registration failed) is "starting", not "down".
+    const state: 'up' | 'down' | null = up
+      ? 'up'
+      : known?.warpState
+        ? 'down'
+        : null;
+    const values = {
+      warpStatusAt: written.mtime,
+      warpState: state,
+      warpHandshakeAt: handshakeAt,
+      warpExitIp: warp.exitIp,
+      warpError: warp.error,
+    };
+    // Saved before telling: a failed save must not tell it again next minute.
+    await this.db
+      .insert(vpnServerState)
+      .values({userId: owner.id, ...values})
+      .onConflictDoUpdate({target: vpnServerState.userId, set: values});
+    const domains = server.warpDomains.join(', ');
+    const text = vpnMessages(owner.locale);
+    if (known?.warpState === 'up' && state === 'down') {
+      await this.notify(owner, text.warpDownTitle, text.warpDownBody(domains));
+    }
+    if (known?.warpState === 'down' && state === 'up') {
+      await this.notify(owner, text.warpUpTitle, text.warpUpBody(domains));
+    }
   }
 
   private async readStatus(
@@ -383,4 +448,14 @@ export class VpnServerService {
       link: '/vpn',
     });
   }
+}
+
+/** Written only when it changed, and whole at once: the container may read it any moment. */
+async function writeIfChanged(path: string, text: string): Promise<void> {
+  const current = await readFile(path, 'utf8').catch(() => null);
+  if (current === text) {
+    return;
+  }
+  await writeFile(`${path}.new`, text, {mode: 0o600});
+  await rename(`${path}.new`, path);
 }

@@ -25,6 +25,7 @@ import {
   VpnState,
   VpnStatus,
   VpnSwitchResult,
+  VpnWarp,
   zonedDateTime,
 } from '@pd/contracts';
 import {and, asc, desc, eq, gte, sql, sum} from 'drizzle-orm';
@@ -122,6 +123,7 @@ export class VpnService {
       .where(eq(vpnServerState.userId, userId));
     return {
       state: this.stateOf(server, live?.statusAt ?? null),
+      warp: this.warpOf(server, live),
       endpoint: server ? `${server.host}:${server.port}` : null,
       statusAt: live?.statusAt?.toISOString() ?? null,
       devices,
@@ -201,6 +203,22 @@ export class VpnService {
         .returning();
       return {...toDevice(row, null), todayBytes: 0, networks: []};
     });
+  }
+
+  /**
+   * On the server only (VpnServerActions): the container takes the new list within a minute,
+   * when the server writes it again.
+   */
+  async setWarpDomains(userId: string, domains: string[]): Promise<string[]> {
+    const [row] = await this.db
+      .update(vpnServers)
+      .set({warpDomains: domains})
+      .where(eq(vpnServers.userId, userId))
+      .returning({warpDomains: vpnServers.warpDomains});
+    if (!row) {
+      throw refused('no-server');
+    }
+    return row.warpDomains;
   }
 
   /** On the server only (VpnServerActions). */
@@ -291,6 +309,24 @@ export class VpnService {
     return Date.now() - statusAt.getTime() < STATUS_STALE_MS ? 'up' : 'down';
   }
 
+  private warpOf(
+    server: ServerRow | undefined,
+    live: typeof vpnServerState.$inferSelect | undefined,
+  ): VpnWarp {
+    const remote = !!server && !this.config.get('VPN_DIR', {infer: true});
+    const fresh =
+      !!live?.warpStatusAt &&
+      Date.now() - live.warpStatusAt.getTime() < STATUS_STALE_MS;
+    const state = remote ? 'remote' : warpStateOf(fresh ? live : undefined);
+    return {
+      state,
+      exitIp: fresh || remote ? (live?.warpExitIp ?? null) : null,
+      lastHandshakeAt: live?.warpHandshakeAt?.toISOString() ?? null,
+      error: fresh ? (live?.warpError ?? null) : null,
+      domains: server?.warpDomains ?? [],
+    };
+  }
+
   private async device(userId: string, id: string): Promise<DeviceRow> {
     const [row] = await this.db
       .select()
@@ -312,6 +348,21 @@ function refused(reason: VpnRefusal): BadRequestException {
         : 'This dashboard has no VPN server',
     reason,
   });
+}
+
+/** WARP by its last fresh status: `undefined` — none (not deployed, or the container silent). */
+function warpStateOf(
+  live: typeof vpnServerState.$inferSelect | undefined,
+): VpnWarp['state'] {
+  if (!live) {
+    return 'off';
+  }
+  const handshake = live.warpHandshakeAt?.getTime() ?? 0;
+  if (Date.now() - handshake < ONLINE_HANDSHAKE_SECONDS * 1000) {
+    return 'up';
+  }
+  // Never up yet (just deployed, or the registration failed) is not "down".
+  return live.warpState ? 'down' : 'starting';
 }
 
 function toDevice(

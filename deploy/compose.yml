@@ -109,6 +109,12 @@ services:
       - /dev/net/tun:/dev/net/tun
     sysctls:
       net.ipv4.ip_forward: 1
+      # Loose: the answers of the WARP sites come back by warp0, not by the default route.
+      net.ipv4.conf.all.rp_filter: 2
+      net.ipv4.conf.default.rp_filter: 2
+    environment:
+      # The sites of the dashboard's WARP list leave through Cloudflare WARP (DEPLOY_VPN_WARP).
+      VPN_WARP: ${VPN_WARP:-}
     ports:
       - '${VPN_PORT:-37853}:${VPN_PORT:-37853}/udp'
       # A second door, UDP 443 — the port of QUIC, which a provider's shaper leaves alone, while

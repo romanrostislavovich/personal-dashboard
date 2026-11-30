@@ -8,6 +8,11 @@ const messages = {
       'The VPN container has not answered for 3 minutes: devices cannot connect. On the server: docker compose logs vpn',
     upTitle: '🟢 The VPN is back',
     upBody: 'Devices can connect again.',
+    warpDownTitle: '🟠 WARP is down',
+    warpDownBody: (domains: string) =>
+      `The sites that go through Cloudflare WARP (${domains}) do not open until it is back; the rest of the VPN works. On the server: docker compose logs vpn`,
+    warpUpTitle: '🟢 WARP is back',
+    warpUpBody: (domains: string) => `${domains} open through WARP again.`,
     firstTitle: (name: string) => `🔐 ${name} is in the VPN`,
     firstBody: (address: string) =>
       `The device connected for the first time, from ${address}. Its traffic now goes through your server.`,
@@ -42,6 +47,11 @@ const messages = {
       'Контейнер VPN не отвечает 3 минуты: устройства не подключатся. На сервере: docker compose logs vpn',
     upTitle: '🟢 VPN снова работает',
     upBody: 'Устройства снова могут подключаться.',
+    warpDownTitle: '🟠 WARP не работает',
+    warpDownBody: (domains: string) =>
+      `Сайты, которые идут через Cloudflare WARP (${domains}), не откроются, пока он не вернётся; остальной VPN работает. На сервере: docker compose logs vpn`,
+    warpUpTitle: '🟢 WARP снова работает',
+    warpUpBody: (domains: string) => `${domains} снова открываются через WARP.`,
     firstTitle: (name: string) => `🔐 ${name} в VPN`,
     firstBody: (address: string) =>
       `Устройство подключилось впервые, с ${address}. Его трафик теперь идёт через твой сервер.`,

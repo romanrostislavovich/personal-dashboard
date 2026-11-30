@@ -1,0 +1,71 @@
+@let w = warp();
+<h2 class="section-title">{{ 'vpn.warp.title' | transloco }}</h2>
+<mat-card appearance="outlined" class="warp" [class]="w.state">
+  <mat-card-content>
+    <div class="state-line">
+      <span class="dot" aria-hidden="true"></span>
+      <strong>{{ 'vpn.warp.state.' + w.state | transloco }}</strong>
+      @if (w.exitIp) {
+        <code>{{ 'vpn.warp.exitIp' | transloco: {ip: w.exitIp} }}</code>
+      }
+    </div>
+    <p class="hint">{{ 'vpn.warp.hint.' + w.state | transloco }}</p>
+    @if (w.state === 'down' && w.lastHandshakeAt) {
+      <p class="hint">
+        {{
+          'vpn.warp.lastSeen'
+            | transloco: {when: (w.lastHandshakeAt | date: 'd MMM, HH:mm')}
+        }}
+      </p>
+    }
+    @if (w.error) {
+      <p class="error">{{ w.error }}</p>
+    }
+
+    <h3 class="domains-title">{{ 'vpn.warp.domains' | transloco }}</h3>
+    <mat-chip-set [attr.aria-label]="'vpn.warp.domains' | transloco">
+      @for (domain of w.domains; track domain) {
+        <mat-chip [disabled]="saving()" (removed)="remove(domain)">
+          {{ domain }}
+          <button
+            matChipRemove
+            [attr.aria-label]="'vpn.warp.remove' | transloco: {domain: domain}"
+          >
+            <mat-icon>cancel</mat-icon>
+          </button>
+        </mat-chip>
+      } @empty {
+        <p class="hint">{{ 'vpn.warp.empty' | transloco }}</p>
+      }
+    </mat-chip-set>
+
+    <form class="add" (submit)="$event.preventDefault(); add()">
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>{{ 'vpn.warp.add' | transloco }}</mat-label>
+        <input
+          matInput
+          [value]="draft()"
+          [placeholder]="'vpn.warp.placeholder' | transloco"
+          autocomplete="off"
+          spellcheck="false"
+          (input)="type($any($event.target).value)"
+        />
+        @if (invalid()) {
+          <mat-hint class="error">{{
+            'vpn.warp.invalid' | transloco
+          }}</mat-hint>
+        } @else {
+          <mat-hint>{{ 'vpn.warp.addHint' | transloco }}</mat-hint>
+        }
+      </mat-form-field>
+      <button
+        matButton="tonal"
+        type="submit"
+        [disabled]="saving() || !draft().trim()"
+      >
+        <mat-icon>add</mat-icon> {{ 'vpn.warp.addButton' | transloco }}
+      </button>
+    </form>
+    <p class="hint small">{{ 'vpn.warp.dnsNote' | transloco }}</p>
+  </mat-card-content>
+</mat-card>

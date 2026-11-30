@@ -72,6 +72,31 @@ The owner chose to keep AmneziaWG's apps and have the dashboard drive them:
   runs on the server: the desktop app of that computer gets a live `vpn` event, a phone a silent
   push (`kind: vpn`) — each acts only when it names the device chosen on its own VPN page.
 
+## Sites through Cloudflare WARP (2026-11-30)
+
+Cloudflare takes the server's address (a Hetzner datacenter) for a likely robot: Preply showed
+its "are you human" check, and after it the scripts of `static.preply.com` still got 403 (the
+check is per host, a script cannot show it) — the site never loaded. The owner chose:
+
+- **Which traffic:** a list of sites on the VPN page (`preply.com` at first; a name takes its
+  subdomains too), kept in `vpn_servers.warp_domains` and changed on the server only (server
+  action `vpn.set-warp-domains`). Everything else leaves through the server as before.
+- **How it is recognised:** by name, through the VPN's own DNS — dnsmasq in the container
+  (`10.77.0.1`, the devices' DNS now) puts the addresses of those names into the ipset `warp`;
+  their packets get a mark and a routing table of their own whose way out is `warp0`. Plain DNS
+  of older configs (1.1.1.1) is turned to it too; a browser's own encrypted DNS is not, so old
+  devices scan their QR code again. Cloudflare's addresses are shared: another site on the same
+  address goes through WARP too, which does no harm.
+- **WARP down:** the sites are shut (a blackhole under `warp0` in that table), never sent from
+  the server's address; the owner is told when it goes down and when it is back.
+- **WARP itself:** `wgcf` (pinned by commit) registers a free WARP device once with
+  `DEPLOY_VPN_WARP=yes`, accepting Cloudflare's WARP terms, and keeps it in `vpn-data/warp`; the
+  container runs it as a second interface of `amneziawg-go` without obfuscation (plain
+  WireGuard). Its status — handshake, exit address (`/cdn-cgi/trace` every 10 minutes), what
+  failed — goes to `warp-status.tsv` and into the unsynced `vpn.server_state`.
+- **In the dashboard:** a WARP card on the VPN page (state, exit address, the list) and `warp`
+  in `vpn_status`.
+
 ## Not verified live
 
 The real server (the build there, the firewall, the DNS record), the phone and the Windows client

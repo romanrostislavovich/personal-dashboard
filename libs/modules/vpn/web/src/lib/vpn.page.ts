@@ -30,6 +30,7 @@ import {formatBytes} from './format-bytes';
 import {VpnApi} from './vpn.api';
 import {VpnComputerComponent} from './vpn-computer.component';
 import {VpnPhoneComponent} from './vpn-phone.component';
+import {VpnWarpComponent} from './vpn-warp.component';
 import {vpnErrorKey} from './vpn-errors';
 import {KIND_ICONS} from './vpn-kinds';
 
@@ -54,6 +55,7 @@ const REFRESH_MS = 60_000;
     ResourceStateComponent,
     VpnComputerComponent,
     VpnPhoneComponent,
+    VpnWarpComponent,
   ],
   templateUrl: './vpn.page.html',
   styleUrl: './vpn.page.scss',
