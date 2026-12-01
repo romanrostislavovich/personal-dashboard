@@ -83,7 +83,12 @@
             }
           }
           @if (error(); as key) {
-            <p class="warning" role="alert">{{ key | transloco }}</p>
+            <p class="warning" role="alert">
+              {{ key | transloco }}
+              @if (errorDetail(); as detail) {
+                <br /><small class="detail">{{ detail }}</small>
+              }
+            </p>
           }
         }
       }

@@ -63,6 +63,8 @@ export class VpnComputerComponent {
   protected readonly local = signal<DesktopVpnStatus | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+  /** What the desktop app said went wrong, in its words (English, from Windows or the script). */
+  protected readonly errorDetail = signal<string | null>(null);
   protected readonly deviceId = signal<string | null>(readDevice());
 
   protected readonly shown = this.bridge !== null;
@@ -134,12 +136,14 @@ export class VpnComputerComponent {
     }
     this.busy.set(true);
     this.error.set(null);
+    this.errorDetail.set(null);
     try {
       const result = await step(this.bridge);
       if (result.canceled) {
         this.error.set('vpn.computer.canceled');
       } else if (!result.ok) {
         this.error.set('vpn.computer.failed');
+        this.errorDetail.set(result.error ?? null);
       }
     } catch (error) {
       this.error.set(vpnErrorKey(error));
