@@ -127,10 +127,17 @@ export interface SetupPlan {
   sid: string;
 }
 
+/** Where the setup script leaves its error, next to itself (it cannot print to the app). */
+export const SETUP_ERROR_FILE = 'error.txt';
+
 /**
  * The script run once as administrator: the configs moved where only the system reads them,
- * each tunnel installed as a service (AmneziaWG starts it — it is stopped at once), started by
- * hand only, and the user allowed to start and stop it. A tunnel of the same name is replaced.
+ * each tunnel installed as a service (AmneziaWG starts it — it is stopped once it is up),
+ * started by hand only, and the user allowed to start and stop it. A tunnel of the same name is
+ * replaced. A service just installed is still starting, and a stop then does nothing: the two
+ * tunnels ran at once with the same address and the second failed ("The object already
+ * exists"), so each one is waited for, up and then down, before the next. A failure is left in
+ * SETUP_ERROR_FILE for the app to show.
  */
 export function setupScript(plan: SetupPlan): string {
   const tunnels = Object.values(TUNNELS);
@@ -140,6 +147,7 @@ export function setupScript(plan: SetupPlan): string {
     `$dir = ${quoted(plan.dir)}`,
     `$staged = ${quoted(plan.staged)}`,
     `$ace = ${quoted(startStopAce(plan.sid))}`,
+    'try {',
     'New-Item -ItemType Directory -Force -Path $dir | Out-Null',
     // SYSTEM and Administrators by SID: the names are translated on a Russian Windows.
     'icacls $dir /inheritance:r /grant:r "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F" | Out-Null',
@@ -152,7 +160,10 @@ export function setupScript(plan: SetupPlan): string {
     "  Copy-Item -Force (Join-Path $staged ($name + '.conf')) (Join-Path $dir ($name + '.conf'))",
     "  & $awg /installtunnelservice (Join-Path $dir ($name + '.conf')) | Out-Null",
     '  for ($i = 0; $i -lt 30 -and -not (Get-Service -Name $service -ErrorAction SilentlyContinue); $i++) { Start-Sleep -Milliseconds 500 }',
+    '  $svc = Get-Service -Name $service',
+    "  try { $svc.WaitForStatus('Running', [TimeSpan]::FromSeconds(20)) } catch { }",
     '  Stop-Service -Name $service -Force -ErrorAction SilentlyContinue',
+    "  $svc.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(30))",
     '  sc.exe config $service start= demand | Out-Null',
     "  $sd = (sc.exe sdshow $service | Where-Object { $_ }) -join ''",
     '  if ($sd -notlike "*$ace*") {',
@@ -162,6 +173,10 @@ export function setupScript(plan: SetupPlan): string {
     '  }',
     '}',
     'Remove-Item -Recurse -Force $staged',
+    '} catch {',
+    `  Set-Content -Path (Join-Path $staged '${SETUP_ERROR_FILE}') -Value $_.Exception.Message`,
+    '  exit 1',
+    '}',
     '',
   ].join('\r\n');
 }

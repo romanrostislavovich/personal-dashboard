@@ -2,13 +2,14 @@ import {app} from 'electron';
 import {execFile} from 'node:child_process';
 import {randomUUID} from 'node:crypto';
 import {existsSync} from 'node:fs';
-import {mkdir, rm, writeFile} from 'node:fs/promises';
-import {join} from 'node:path';
+import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {dirname, join} from 'node:path';
 import {
   parseServiceStatus,
   parseSid,
   removeScript,
   runningTunnels,
+  SETUP_ERROR_FILE,
   serviceOf,
   setupScript,
   tunnelConfigs,
@@ -52,6 +53,8 @@ const WHOAMI = join(
   'whoami.exe',
 );
 const TIMEOUT_MS = 2 * 60_000;
+/** An administrator's run waits for the user to answer Windows, then for the tunnels. */
+const ELEVATED_TIMEOUT_MS = 10 * 60_000;
 
 /**
  * The dashboard's VPN on this computer through AmneziaWG (see vpn-tunnels.ts): set up once with
@@ -170,10 +173,19 @@ async function elevated(script: string): Promise<VpnActionResult> {
         `-ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','${script.replace(/'/g, "''")}' | ` +
         'ForEach-Object ExitCode',
       true,
+      ELEVATED_TIMEOUT_MS,
     );
-    return code.trim() === '0'
-      ? {ok: true}
-      : {ok: false, error: `The setup ended with code ${code.trim()}`};
+    if (code.trim() === '0') {
+      return {ok: true};
+    }
+    // The script's own words, left next to it (an administrator's window prints to nowhere).
+    const said = await readFile(join(dirname(script), SETUP_ERROR_FILE), 'utf8')
+      .then(text => text.trim())
+      .catch(() => '');
+    return {
+      ok: false,
+      error: said || `The setup ended with code ${code.trim()}`,
+    };
   } catch (error) {
     // "The operation was canceled by the user" — in the language of Windows, so by its code.
     return /1223|canceled|отмен/i.test(String(error))
@@ -183,20 +195,30 @@ async function elevated(script: string): Promise<VpnActionResult> {
 }
 
 /** PowerShell's output; with `strict`, a failure throws (otherwise it is an empty answer). */
-function powershell(command: string, strict = false): Promise<string> {
+function powershell(
+  command: string,
+  strict = false,
+  timeout = TIMEOUT_MS,
+): Promise<string> {
   return run(
     'powershell.exe',
     ['-NoProfile', '-NonInteractive', '-Command', command],
     strict,
+    timeout,
   );
 }
 
-function run(file: string, args: string[], strict = false): Promise<string> {
+function run(
+  file: string,
+  args: string[],
+  strict = false,
+  timeout = TIMEOUT_MS,
+): Promise<string> {
   return new Promise((resolve, reject) => {
     execFile(
       file,
       args,
-      {windowsHide: true, timeout: TIMEOUT_MS, encoding: 'utf8'},
+      {windowsHide: true, timeout, encoding: 'utf8'},
       (error, stdout, stderr) => {
         if (error && strict) {
           reject(new Error(`${stderr || error.message}`.trim().slice(-400)));
