@@ -15,6 +15,7 @@ import {
   ExperimentDayInput,
   ExperimentInput,
   ExperimentUpdate,
+  FindingStatus,
   ForecastTargets,
   LinksInsights,
   LinksQuestion,
@@ -416,8 +417,8 @@ export function securityApi(api: ApiClient) {
         `${API_PATHS.security}/findings/${id}/guide`,
         {},
       ),
-    /** `ignored` — "I know, leave it"; `open` — report it again. */
-    setFindingStatus: (id: string, status: 'open' | 'ignored') =>
+    /** `ignored` — "I know, leave it"; `open` — report it again; `resolved` — "I fixed it". */
+    setFindingStatus: (id: string, status: FindingStatus) =>
       api.put<void>(`${API_PATHS.security}/findings/${id}`, {status}),
   };
 }

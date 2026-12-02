@@ -288,15 +288,15 @@ export class SecurityService {
       .onConflictDoUpdate({target: securitySettings.userId, set: input});
   }
 
-  /** "I know, leave it": an ignored finding is not reported again — or back to open. */
-  async setStatus(
-    userId: string,
-    id: string,
-    status: Extract<FindingStatus, 'open' | 'ignored'>,
-  ) {
+  /**
+   * "I know, leave it": an ignored finding is not reported again — or back to open. "I fixed
+   * it": resolved now; the next check that still finds the problem opens it again (keep).
+   */
+  async setStatus(userId: string, id: string, status: FindingStatus) {
+    const resolvedAt = status === 'resolved' ? new Date() : null;
     const [row] = await this.db
       .update(securityFindings)
-      .set({status})
+      .set({status, resolvedAt})
       .where(
         and(eq(securityFindings.id, id), eq(securityFindings.userId, userId)),
       )

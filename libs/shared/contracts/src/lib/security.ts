@@ -95,7 +95,11 @@ export interface SecurityStatus {
   connections: {id: string; name: string}[];
 }
 
+/**
+ * `ignored` — "I know, leave it"; `open` — report it again; `resolved` — "I fixed it": the next
+ * check opens it again if the problem is still there.
+ */
 export const findingStatusSchema = z.object({
-  status: z.enum(['open', 'ignored']),
+  status: z.enum(FINDING_STATUSES),
 });
 export type FindingStatusChange = z.infer<typeof findingStatusSchema>;

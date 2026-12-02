@@ -22,6 +22,7 @@ import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoPipe, TranslocoService} from '@jsverse/transloco';
 import {
+  FindingStatus,
   SecurityFinding,
   SecuritySettings,
   SecuritySeverity,
@@ -133,7 +134,7 @@ export class SecurityPage {
 
   protected async setStatus(
     finding: SecurityFinding,
-    status: 'open' | 'ignored',
+    status: FindingStatus,
   ): Promise<void> {
     await firstValueFrom(this.api.setFindingStatus(finding.id, status));
     this.status.reload();

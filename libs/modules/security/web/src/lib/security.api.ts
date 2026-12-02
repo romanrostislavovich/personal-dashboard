@@ -1,7 +1,7 @@
 import {httpResource} from '@angular/common/http';
 import {inject, Injectable} from '@angular/core';
 import {CORE_READS, securityApi} from '@pd/client-core';
-import {SecuritySettings, SecurityStatus} from '@pd/contracts';
+import {FindingStatus, SecuritySettings, SecurityStatus} from '@pd/contracts';
 import {DASHBOARD_CLIENT, fromCore} from '@pd/web-core';
 
 /** The security agent's requests of the client core (`@pd/client-core`) for Angular. */
@@ -29,7 +29,7 @@ export class SecurityApi {
     return fromCore(() => this.security.writeGuide(id));
   }
 
-  setFindingStatus(id: string, status: 'open' | 'ignored') {
+  setFindingStatus(id: string, status: FindingStatus) {
     return fromCore(() => this.security.setFindingStatus(id, status));
   }
 }

@@ -40,6 +40,8 @@
   },
   "since": "since {{date}}",
   "ignore": "I know, leave it",
+  "fixed": "Fixed",
+  "fixedHint": "Moves it to the fixed ones; the next check brings it back if the problem is still there",
   "whatToDo": "What to do:",
   "covers": "Shown instead of the rules’ findings about the same:",
   "guideShow": "How to fix, step by step",

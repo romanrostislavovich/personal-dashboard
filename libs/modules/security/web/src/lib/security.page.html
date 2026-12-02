@@ -162,6 +162,14 @@
           <mat-icon>visibility_off</mat-icon>
           {{ 'security.ignore' | transloco }}
         </button>
+        <button
+          matButton="tonal"
+          (click)="setStatus(finding, 'resolved')"
+          [matTooltip]="'security.fixedHint' | transloco"
+        >
+          <mat-icon>task_alt</mat-icon>
+          {{ 'security.fixed' | transloco }}
+        </button>
       </mat-card-actions>
     </mat-card>
   } @empty {
