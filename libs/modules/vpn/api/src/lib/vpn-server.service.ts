@@ -4,9 +4,12 @@ import {
   AppConfig,
   Database,
   DB,
+  type DeviceIdentity,
   NotificationsService,
+  PushService,
   UsersService,
 } from '@pd/api-core';
+import type {VpnPhoneCheck} from '@pd/contracts';
 import {and, asc, eq, gt, lt, or, sql} from 'drizzle-orm';
 import {readFile, rename, stat, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -40,6 +43,8 @@ const WARP_DOMAINS_FILE = 'warp-domains.txt';
 const WARP_STATUS_FILE = 'warp-status.tsv';
 const NETWORK_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** A phone's answer later than this is not taken: it was not asked any more. */
+const PHONE_CHECK_MS = 15 * 60 * 1000;
 /** The minutes' bytes go into the synced `vpn_days` this often (see vpnDays). */
 export const FLUSH_MINUTES = 15;
 
@@ -58,12 +63,15 @@ type Owner = {id: string; locale: string};
 @Injectable()
 export class VpnServerService {
   private readonly logger = new Logger(VpnServerService.name);
+  /** The phones asked whether their VPN is on, and when (see askPhone). */
+  private readonly phoneChecks = new Map<string, number>();
 
   constructor(
     @Inject(DB) private readonly db: Database,
     @Inject(ConfigService) private readonly config: AppConfig,
     private readonly users: UsersService,
     private readonly notifications: NotificationsService,
+    private readonly push: PushService,
     private readonly vpn: VpnService,
   ) {}
 
@@ -267,12 +275,15 @@ export class VpnServerService {
       .select({warpState: vpnServerState.warpState})
       .from(vpnServerState)
       .where(eq(vpnServerState.userId, owner.id));
-    // Never up yet (just deployed, or the registration failed) is "starting", not "down".
+    // Never up yet (just deployed, or the registration failed) is "starting", not "down"; while
+    // the container still tries WARP's other ports it stays as it was.
     const state: 'up' | 'down' | null = up
       ? 'up'
-      : known?.warpState
-        ? 'down'
-        : null;
+      : !known?.warpState
+        ? null
+        : warp.allTried
+          ? 'down'
+          : known.warpState;
     const values = {
       warpStatusAt: written.mtime,
       warpState: state,
@@ -390,19 +401,71 @@ export class VpnServerService {
         text.firstBody(address ?? '?'),
       );
     }
-    // A phone off the VPN keeps its plain internet (the push arrives by it) — say so at once.
     // A computer is left out: it goes off every time it sleeps.
     if (wentOff && device.kind === 'phone') {
-      await this.notify(
-        owner,
-        text.offTitle(device.name),
-        text.offBody(device.killSwitch),
-      );
+      await this.askPhone(device, owner);
     }
     if (address && online) {
       // The network of the first connection is where it was set up, not news.
       await this.seeNetwork(device, address, owner, !first);
     }
+  }
+
+  /**
+   * A phone silent for 3 minutes is mostly asleep, not off the VPN: Android freezes AmneziaWG
+   * and no handshake comes (23 false alarms in the first two days). So the phone itself is asked
+   * by a silent push — a phone off the VPN still gets it by its plain internet — and the owner
+   * is told only when it answers "no VPN" (phoneAnswered). No phone takes the push: told at once.
+   */
+  private async askPhone(device: DeviceRow, owner: Owner): Promise<void> {
+    const sent = await this.push.wake(owner.id, 'vpn-check', {
+      device: device.id,
+      address: device.address,
+    });
+    if (sent > 0) {
+      this.phoneChecks.set(device.id, Date.now());
+      return;
+    }
+    const text = vpnMessages(owner.locale);
+    await this.notify(
+      owner,
+      text.offTitle(device.name),
+      text.offBody(device.killSwitch),
+    );
+  }
+
+  /** The phone's answer to askPhone (`POST /api/vpn/devices/check`, its device token). */
+  async phoneAnswered(
+    identity: DeviceIdentity,
+    answer: VpnPhoneCheck,
+  ): Promise<void> {
+    const askedAt = this.phoneChecks.get(answer.device);
+    if (askedAt === undefined || Date.now() - askedAt > PHONE_CHECK_MS) {
+      return;
+    }
+    this.phoneChecks.delete(answer.device);
+    if (answer.up) {
+      return;
+    }
+    const [device] = await this.db
+      .select()
+      .from(vpnDevices)
+      .where(
+        and(
+          eq(vpnDevices.id, answer.device),
+          eq(vpnDevices.userId, identity.userId),
+        ),
+      );
+    const user = device ? await this.users.findById(identity.userId) : null;
+    if (!device || !user) {
+      return;
+    }
+    const text = vpnMessages(user.locale);
+    await this.notify(
+      {id: user.id, locale: user.locale},
+      text.offTitle(device.name),
+      text.offBody(device.killSwitch),
+    );
   }
 
   private async seeNetwork(

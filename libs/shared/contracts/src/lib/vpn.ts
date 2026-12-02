@@ -34,6 +34,16 @@ export type VpnDeviceUpdate = z.infer<typeof vpnDeviceUpdateSchema>;
 export const vpnSwitchSchema = z.object({up: z.boolean()});
 export type VpnSwitch = z.infer<typeof vpnSwitchSchema>;
 
+/**
+ * `POST /api/vpn/devices/check` — the phone's answer to the server's silent "is your VPN on?"
+ * (with its device token): `up` — a VPN with the device's address in it runs there now.
+ */
+export const vpnPhoneCheckSchema = z.object({
+  device: z.string().uuid(),
+  up: z.boolean(),
+});
+export type VpnPhoneCheck = z.infer<typeof vpnPhoneCheckSchema>;
+
 /** What a switch reached: the desktop apps get it live, the phones by a silent push. */
 export interface VpnSwitchResult {
   device: string;

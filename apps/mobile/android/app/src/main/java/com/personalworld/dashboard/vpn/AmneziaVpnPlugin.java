@@ -6,11 +6,14 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.ConnectivityManager;
+import android.net.LinkAddress;
+import android.net.LinkProperties;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.util.Log;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSObject;
@@ -18,6 +21,11 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.personalworld.dashboard.sensors.SensorsStore;
+import com.personalworld.dashboard.sensors.SensorsWorker;
+import java.io.IOException;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 /**
  * The dashboard's VPN on the phone, through the AmneziaWG app (see `amnezia-vpn.ts` in
@@ -85,6 +93,54 @@ public class AmneziaVpnPlugin extends Plugin {
         if (device != null && !device.isEmpty() && device.equals(mine)) {
             switchTunnel(context, TUNNEL, up);
         }
+    }
+
+    /**
+     * The server stopped hearing this phone in the VPN and asks whether it is on (a silent push,
+     * PushMessagingService): asleep, the tunnel sends nothing for long while still up. The answer
+     * goes back with the phone's device token; the server tells the owner only of a "no".
+     * Firebase calls this off the main thread, so the request is made right here.
+     */
+    public static void answerCheck(Context context, String device, String address) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        SensorsStore store = new SensorsStore(context);
+        if (device == null || !device.equals(prefs.getString("device", "")) || !store.configured()) {
+            return;
+        }
+        try {
+            SensorsWorker.post(store, "/api/vpn/devices/check", new JSONObject()
+                .put("device", device)
+                .put("up", vpnWithAddress(context, address)));
+        } catch (IOException | JSONException e) {
+            Log.w("AmneziaVpn", "VPN check not answered", e);
+        }
+    }
+
+    /** A VPN with this address in it runs now (the device's `10.77.0.N`); no address — any VPN. */
+    private static boolean vpnWithAddress(Context context, String address) {
+        ConnectivityManager manager = context.getSystemService(ConnectivityManager.class);
+        if (manager == null) {
+            return false;
+        }
+        for (Network network : manager.getAllNetworks()) {
+            NetworkCapabilities capabilities = manager.getNetworkCapabilities(network);
+            if (capabilities == null || !capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+                continue;
+            }
+            if (address == null || address.isEmpty()) {
+                return true;
+            }
+            LinkProperties link = manager.getLinkProperties(network);
+            if (link == null) {
+                continue;
+            }
+            for (LinkAddress linkAddress : link.getLinkAddresses()) {
+                if (address.equals(linkAddress.getAddress().getHostAddress())) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static void switchTunnel(Context context, String tunnel, boolean up) {

@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
   HttpCode,
   Param,
   ParseUUIDPipe,
@@ -14,6 +15,8 @@ import {
 import {
   AuthUser,
   CurrentUser,
+  DeviceAuthService,
+  Public,
   ServerActions,
   ZodValidationPipe,
 } from '@pd/api-core';
@@ -24,12 +27,15 @@ import {
   VpnDeviceUpdate,
   vpnDeviceUpdateSchema,
   vpnDaysQuerySchema,
+  VpnPhoneCheck,
+  vpnPhoneCheckSchema,
   VpnSwitch,
   VpnSwitchResult,
   vpnSwitchSchema,
   VpnWarpDomains,
   vpnWarpDomainsSchema,
 } from '@pd/contracts';
+import {VpnServerService} from './vpn-server.service';
 import {VPN_ACTIONS} from './vpn.server-actions';
 import {VpnService} from './vpn.service';
 
@@ -38,7 +44,23 @@ export class VpnController {
   constructor(
     private readonly vpn: VpnService,
     private readonly actions: ServerActions,
+    private readonly server: VpnServerService,
+    private readonly devices: DeviceAuthService,
   ) {}
+
+  /** The phone's answer to "is your VPN on?", with its device token (VpnServerService.askPhone). */
+  @Public()
+  @Post('devices/check')
+  @HttpCode(204)
+  async phoneCheck(
+    @Headers('authorization') authorization: string | undefined,
+    @Body(new ZodValidationPipe(vpnPhoneCheckSchema)) body: VpnPhoneCheck,
+  ): Promise<void> {
+    await this.server.phoneAnswered(
+      await this.devices.authenticate(authorization),
+      body,
+    );
+  }
 
   @Get()
   status(@CurrentUser() user: AuthUser) {
