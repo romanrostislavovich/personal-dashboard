@@ -9,7 +9,9 @@
 # address "are you a robot" and some sites (Preply) then never load. The devices' DNS is
 # dnsmasq here; it puts the addresses of those sites into the ipset `warp`, and their packets
 # are routed into warp0. With WARP down they go nowhere — never out of the server's address.
-# Its state goes to /vpn/warp-status.tsv: `handshake rx tx exitIp error`.
+# Its state goes to /vpn/warp-status.tsv: `handshake rx tx exitIp error allTried` — the last is 1
+# once every address and port of WARP_ENDPOINTS was tried and none answered (the dashboard tells
+# the owner "WARP is down" only then).
 set -euo pipefail
 
 DIR=/vpn
@@ -86,6 +88,8 @@ warp_address=''
 warp_peer=''
 warp_handshake=0
 warp_endpoint=0
+# The endpoints tried since WARP last answered.
+warp_tried=0
 if [ "${VPN_WARP:-}" = yes ]; then
   warp=yes
 fi
@@ -189,8 +193,8 @@ write_warp_status() {
     read -r warp_handshake < <(awg show "$WARP_IFACE" latest-handshakes 2>/dev/null | awk '{print $2}') || true
     read -r rx tx < <(awg show "$WARP_IFACE" transfer 2>/dev/null | awk '{print $2, $3}') || true
   fi
-  printf '%s\t%s\t%s\t%s\t%s\n' "${warp_handshake:-0}" "${rx:-0}" "${tx:-0}" "$exit_ip" \
-    "$warp_error" >"$WARP_STATUS.new"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "${warp_handshake:-0}" "${rx:-0}" "${tx:-0}" "$exit_ip" \
+    "$warp_error" "$((warp_tried >= ${#WARP_ENDPOINTS[@]} ? 1 : 0))" >"$WARP_STATUS.new"
   mv "$WARP_STATUS.new" "$WARP_STATUS"
 }
 
@@ -198,7 +202,11 @@ write_warp_status() {
 next_warp_endpoint() {
   [ -n "$warp_peer" ] && [ "$round" -ge "$WARP_TRY_ROUNDS" ] &&
     [ $((round % WARP_TRY_ROUNDS)) -eq 0 ] || return 0
-  [ $(($(date +%s) - ${warp_handshake:-0})) -gt "$WARP_SILENT_SECONDS" ] || return 0
+  if [ $(($(date +%s) - ${warp_handshake:-0})) -le "$WARP_SILENT_SECONDS" ]; then
+    warp_tried=0
+    return 0
+  fi
+  warp_tried=$((warp_tried + 1))
   warp_endpoint=$(((warp_endpoint + 1) % ${#WARP_ENDPOINTS[@]}))
   local endpoint=${WARP_ENDPOINTS[$warp_endpoint]}
   awg set "$WARP_IFACE" peer "$warp_peer" endpoint "$endpoint" &&

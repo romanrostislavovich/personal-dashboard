@@ -275,12 +275,15 @@ export class VpnServerService {
       .select({warpState: vpnServerState.warpState})
       .from(vpnServerState)
       .where(eq(vpnServerState.userId, owner.id));
-    // Never up yet (just deployed, or the registration failed) is "starting", not "down".
+    // Never up yet (just deployed, or the registration failed) is "starting", not "down"; while
+    // the container still tries WARP's other ports it stays as it was.
     const state: 'up' | 'down' | null = up
       ? 'up'
-      : known?.warpState
-        ? 'down'
-        : null;
+      : !known?.warpState
+        ? null
+        : warp.allTried
+          ? 'down'
+          : known.warpState;
     const values = {
       warpStatusAt: written.mtime,
       warpState: state,

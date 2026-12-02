@@ -224,11 +224,18 @@ export interface WarpStatus {
   exitIp: string | null;
   /** Why WARP is not set up (registration failed…), `null` — nothing failed. */
   error: string | null;
+  /**
+   * Every address and port of WARP was tried since it last answered and none did (a container
+   * from before 2026-12-02 does not say: taken as tried).
+   */
+  allTried: boolean;
 }
 
-/** `handshake rx tx exitIp error`, tab-separated; `null` for a broken line. */
+/** `handshake rx tx exitIp error allTried`, tab-separated; `null` for a broken line. */
 export function parseWarpStatus(text: string): WarpStatus | null {
-  const [handshake, , , exitIp, error] = text.replace(/\n$/, '').split('\t');
+  const [handshake, , , exitIp, error, allTried] = text
+    .replace(/\n$/, '')
+    .split('\t');
   const latestHandshake = Number(handshake);
   if (!handshake || !Number.isFinite(latestHandshake) || latestHandshake < 0) {
     return null;
@@ -237,6 +244,7 @@ export function parseWarpStatus(text: string): WarpStatus | null {
     latestHandshake,
     exitIp: exitIp?.trim() || null,
     error: error?.trim() || null,
+    allTried: allTried?.trim() !== '0',
   };
 }
 

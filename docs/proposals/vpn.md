@@ -32,8 +32,9 @@ packets unlike WireGuard's, so a DPI does not recognise the protocol either.
   phone off the VPN — not by its handshakes alone (a sleeping phone sends none: 23 false alarms
   in two days): the server asks the phone by a silent push (`kind: vpn-check`), and the app
   answers `POST /api/vpn/devices/check` whether a VPN with the device's address runs; only a "no"
-  is told (2026-12-02). WARP tries its other addresses and ports when silent for 3 minutes (2408
-  went silent for 10 hours on 2026-12-02 while 500, 1701 and 4500 answered).
+  is told (2026-12-02). WARP tries its other addresses and ports when silent for 3 minutes, one
+  a minute (2408 went silent for 10 hours on 2026-12-02 while 500, 1701 and 4500 answered);
+  "WARP is down" is told only once all of them were tried and none answered (~10 minutes).
 - **History of addresses:** 90 days of networks per device.
 - **Around it:** Links (hours in the VPN, megabytes through it), achievements (devices, hours,
   gigabytes), the security agent (new networks, the container silent, devices idle for 60 days),
