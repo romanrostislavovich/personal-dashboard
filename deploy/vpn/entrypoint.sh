@@ -36,6 +36,13 @@ WARP_MARK=0x77
 WARP_SET=warp
 # The exit address is asked from Cloudflare this often (in rounds of 10 seconds).
 TRACE_ROUNDS=60
+# WARP answers on several addresses and ports, and one of them can go silent on the way: 2408
+# did on 2026-12-02 for 10 hours while 500, 1701 and 4500 answered. With no handshake for
+# WARP_SILENT_SECONDS the next one is tried, one a minute, round the list (the profile's first).
+WARP_ENDPOINTS=(162.159.192.1:500 162.159.192.1:4500 162.159.192.1:1701
+  162.159.193.10:2408 162.159.193.10:500 162.159.192.1:2408)
+WARP_SILENT_SECONDS=180
+WARP_TRY_ROUNDS=6
 
 until [ -s "$CONF" ]; do
   echo "Waiting for $CONF: the dashboard writes it within a minute of its start"
@@ -76,6 +83,9 @@ echo "AmneziaWG is up on UDP $(awg show "$IFACE" listen-port)"
 warp=no
 warp_error=''
 warp_address=''
+warp_peer=''
+warp_handshake=0
+warp_endpoint=0
 if [ "${VPN_WARP:-}" = yes ]; then
   warp=yes
 fi
@@ -110,6 +120,8 @@ start_warp() {
   awg setconf "$WARP_IFACE" <(printf '%s\n' '[Interface]' "PrivateKey = $key" '' '[Peer]' \
     "PublicKey = $peer" 'AllowedIPs = 0.0.0.0/0' "Endpoint = $endpoint" \
     'PersistentKeepalive = 25')
+  warp_peer=$peer
+  WARP_ENDPOINTS=("$endpoint" "${WARP_ENDPOINTS[@]}")
   ip address add "$warp_address/32" dev "$WARP_IFACE"
   ip link set mtu "$MTU" up dev "$WARP_IFACE"
   ip route replace default dev "$WARP_IFACE" table "$WARP_TABLE"
@@ -167,18 +179,30 @@ write_warp_status() {
     rm -f "$WARP_STATUS"
     return
   fi
-  local handshake=0 rx=0 tx=0
+  local rx=0 tx=0
+  warp_handshake=0
   if [ -n "$warp_address" ]; then
     if [ $((round % TRACE_ROUNDS)) -eq 0 ]; then
       exit_ip=$(curl -s --max-time 8 --interface "$warp_address" \
         https://www.cloudflare.com/cdn-cgi/trace | awk -F= '/^ip=/ {print $2}' || true)
     fi
-    read -r handshake < <(awg show "$WARP_IFACE" latest-handshakes 2>/dev/null | awk '{print $2}') || true
+    read -r warp_handshake < <(awg show "$WARP_IFACE" latest-handshakes 2>/dev/null | awk '{print $2}') || true
     read -r rx tx < <(awg show "$WARP_IFACE" transfer 2>/dev/null | awk '{print $2, $3}') || true
   fi
-  printf '%s\t%s\t%s\t%s\t%s\n' "${handshake:-0}" "${rx:-0}" "${tx:-0}" "$exit_ip" \
+  printf '%s\t%s\t%s\t%s\t%s\n' "${warp_handshake:-0}" "${rx:-0}" "${tx:-0}" "$exit_ip" \
     "$warp_error" >"$WARP_STATUS.new"
   mv "$WARP_STATUS.new" "$WARP_STATUS"
+}
+
+# WARP silent for long (or never answered since the start): its next address and port.
+next_warp_endpoint() {
+  [ -n "$warp_peer" ] && [ "$round" -ge "$WARP_TRY_ROUNDS" ] &&
+    [ $((round % WARP_TRY_ROUNDS)) -eq 0 ] || return 0
+  [ $(($(date +%s) - ${warp_handshake:-0})) -gt "$WARP_SILENT_SECONDS" ] || return 0
+  warp_endpoint=$(((warp_endpoint + 1) % ${#WARP_ENDPOINTS[@]}))
+  local endpoint=${WARP_ENDPOINTS[$warp_endpoint]}
+  awg set "$WARP_IFACE" peer "$warp_peer" endpoint "$endpoint" &&
+    echo "WARP silent, trying $endpoint" || true
 }
 
 applied=$(md5sum <"$CONF")
@@ -196,6 +220,7 @@ while kill -0 "$daemon" 2>/dev/null; do
     awk -F'\t' 'NR > 1 { print $1 "\t" $3 "\t" $5 "\t" $6 "\t" $7 }' >"$STATUS.new"
   mv "$STATUS.new" "$STATUS"
   write_warp_status
+  next_warp_endpoint
   round=$((round + 1))
   sleep 10
 done

@@ -26,6 +26,9 @@ public class PushMessagingService extends MessagingService {
         } else if ("vpn".equals(data.get("kind"))) {
             // Silent: "turn the VPN on on the phone" (VpnService.switchDevice on the server).
             AmneziaVpnPlugin.fromPush(this, data.get("device"), "1".equals(data.get("up")));
+        } else if ("vpn-check".equals(data.get("kind"))) {
+            // Silent: "is your VPN on?" — the server stopped hearing the phone (VpnServerService.askPhone).
+            AmneziaVpnPlugin.answerCheck(this, data.get("device"), data.get("address"));
         } else if ("revive".equals(data.get("kind"))) {
             // Silent: the server's watchdog heard nothing for long (PhoneWatchdogService).
             SensorsWorker.revive(this);

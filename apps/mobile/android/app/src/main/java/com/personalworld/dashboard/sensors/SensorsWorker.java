@@ -320,7 +320,7 @@ public class SensorsWorker extends Worker {
             .put("locationAllowed", PhoneLocation.allowed(context)));
     }
 
-    static void post(SensorsStore store, String path, JSONObject body) throws IOException {
+    public static void post(SensorsStore store, String path, JSONObject body) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(store.server() + path).openConnection();
         try {
             connection.setRequestMethod("POST");
