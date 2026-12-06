@@ -70,7 +70,7 @@ export interface FoundPlaceName {
   name: string;
   /** `cafe`, `supermarket`, `gym`…; `null` — an address. */
   kind: string | null;
-  /** `user` — the user's own answer to "Where were you?": it wins over a map's name. */
+  /** `user` — the name the user gave (the former "Where were you?" answers): it wins over a map's name. */
   source: 'osm' | 'google' | 'user';
 }
 

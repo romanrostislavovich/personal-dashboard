@@ -974,6 +974,13 @@
       "when": 1796584634366,
       "tag": "0138_music_scrobble_source",
       "breakpoints": true
+    },
+    {
+      "idx": 139,
+      "version": "7",
+      "when": 1796600052404,
+      "tag": "0139_drop_place_questions",
+      "breakpoints": true
     }
   ]
 }
