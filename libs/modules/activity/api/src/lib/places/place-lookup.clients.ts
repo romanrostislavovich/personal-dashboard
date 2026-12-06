@@ -181,8 +181,7 @@ export class OsmPlaceClient {
 
 /**
  * Google Places (Nearby Search), with the user's key: the places nearest a point, as Google Maps
- * knows them. Asked when the user presses "look up on Google" for a stay, and for the choices of
- * "Where were you?".
+ * knows them. Asked when the user presses "look up on Google" for a stay.
  */
 export class GooglePlaceClient {
   constructor(private readonly apiKey: string) {}

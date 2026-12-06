@@ -10,7 +10,6 @@ import {
 import {FoundPlaceName} from '@pd/contracts';
 import {and, eq} from 'drizzle-orm';
 import {
-  FoundPlace,
   GooglePlaceClient,
   GooglePlacesError,
   OsmPlaceClient,
@@ -86,11 +85,6 @@ export class PlaceNamesService {
     });
   }
 
-  /** Whether this instance asks outside services (a sync client leaves it to the server). */
-  get looksUp(): boolean {
-    return !this.isSyncClient;
-  }
-
   /** The name found nearest the point: the user's own first, then Google's, then OpenStreetMap's. */
   nameAt(point: Point, known: KnownName[]): FoundPlaceName | null {
     let best: {name: KnownName; meters: number} | null = null;
@@ -156,37 +150,6 @@ export class PlaceNamesService {
     }
     await this.save(userId, point, {...found, source: 'google'});
     return {...found, source: 'google'};
-  }
-
-  /**
-   * What the place at a point may be, for "Where were you?": Google's nearest places with the
-   * user's key (a failure — none), else the name OpenStreetMap gave it.
-   */
-  async choices(
-    userId: string,
-    point: Point,
-    known: KnownName[],
-  ): Promise<FoundPlace[]> {
-    const key = await this.secrets.get(userId, GOOGLE_PLACES_SECRET);
-    if (key) {
-      const language = (await this.users.findById(userId))?.locale ?? 'en';
-      try {
-        return await new GooglePlaceClient(key).nearest(
-          point.latitude,
-          point.longitude,
-          language,
-        );
-      } catch (error) {
-        this.logger.warn(`Google Places gave no choices: ${String(error)}`);
-      }
-    }
-    const found = this.nameAt(point, known);
-    return found ? [{name: found.name, kind: found.kind}] : [];
-  }
-
-  /** The user's answer to "Where were you?": the place's name from now on. */
-  async answer(userId: string, point: Point, place: FoundPlace): Promise<void> {
-    await this.save(userId, point, {...place, source: 'user'});
   }
 
   /** The names an imported Google timeline knew; one already kept there is not kept twice. */
