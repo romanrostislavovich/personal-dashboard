@@ -50,7 +50,15 @@
     },
     "redirectUri": "Redirect URI of the app:",
     "clientId": "Client ID",
-    "clientSecret": "Client Secret"
+    "clientSecret": "Client Secret",
+    "source": "Source of plays",
+    "sourceHint": "New plays are loaded from the chosen service every 15 minutes; statistics and tops are counted from the whole stored history.",
+    "sourceNotConnected": "The chosen source is not connected — connect it below.",
+    "listenbrainzDescription": "Free listening history: a public profile, no key",
+    "listenbrainzHint": "Enter your ListenBrainz username: listens are public, no key is needed.",
+    "listenbrainzUsername": "ListenBrainz username",
+    "confirmDisconnectListenbrainz": "Disconnect ListenBrainz? Already loaded history will stay.",
+    "lastfmPro": "Since 1 December 2026 Last.fm gives the history only to an API key of a Pro account."
   },
   "history": {
     "progress": "All-time history: {{imported}} of {{total}} plays imported",
@@ -64,7 +72,7 @@
     "empty": "Connect Last.fm or Spotify in the Music section",
     "open": "Open"
   },
-  "noSource": "No music sources yet: connect Last.fm or Spotify to see your history, statistics and tops.",
+  "noSource": "No music sources yet: connect Last.fm, ListenBrainz or Spotify to see your history, statistics and tops.",
   "guide": {
     "lastfm": {
       "1": "Sign up at last.fm and turn on scrobbling in what you listen with (for Spotify: last.fm → Settings → Applications → Spotify).",
@@ -82,6 +90,11 @@
       "2": "For private tracks: sign in to soundcloud.com, open the developer tools (F12) → Application → Cookies → https://soundcloud.com.",
       "3": "Copy the value of the oauth_token cookie and paste it here as the token.",
       "4": "The token gives full access to your SoundCloud account: it is stored encrypted on your server and sent only to SoundCloud. It expires when you sign out — then connect again."
+    },
+    "listenbrainz": {
+      "1": "Sign in at listenbrainz.org with a MusicBrainz account (create one at musicbrainz.org if you have none).",
+      "2": "Connect what you listen with: for Spotify — listenbrainz.org → Settings → Connect services → Spotify, allow recording listens; other players (Web Scrobbler, Pano Scrobbler) take the user token from Settings.",
+      "3": "Type your ListenBrainz username here: it becomes the source of plays, and plays newer than the stored ones are loaded at once."
     }
   },
   "tabs": {

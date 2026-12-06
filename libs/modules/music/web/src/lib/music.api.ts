@@ -3,11 +3,13 @@ import {inject, Injectable} from '@angular/core';
 import {MUSIC_READS, musicApi} from '@pd/client-core';
 import {
   LastfmSettingsInput,
+  ListenbrainzSettingsInput,
   MusicSettings,
   MusicStats,
   MusicTopPeriod,
   MusicTops,
   NowPlaying,
+  ScrobbleSource,
   SoundcloudConnectInput,
   SoundcloudStats,
   SoundcloudTrackUpdate,
@@ -44,8 +46,22 @@ export class MusicApi {
     return fromCore(() => this.music.disconnectLastfm());
   }
 
-  syncLastfm() {
-    return fromCore(() => this.music.syncLastfm());
+  /** Where the plays come from; the source must be connected. */
+  setSource(source: ScrobbleSource) {
+    return fromCore(() => this.music.setSource(source));
+  }
+
+  /** Loads new plays from the chosen source now. */
+  sync() {
+    return fromCore(() => this.music.sync());
+  }
+
+  connectListenbrainz(input: ListenbrainzSettingsInput) {
+    return fromCore(() => this.music.connectListenbrainz(input));
+  }
+
+  disconnectListenbrainz() {
+    return fromCore(() => this.music.disconnectListenbrainz());
   }
 
   /** Starts importing the rest of the history; progress comes with `settings()`. */

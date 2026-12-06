@@ -6,6 +6,7 @@ export const SOURCE_SECTIONS: Record<string, string> = {
   steam: 'games',
   spotify: 'music',
   lastfm: 'music',
+  listenbrainz: 'music',
   bank: 'finance',
   browser: 'activity',
   desktop: 'activity',

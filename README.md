@@ -51,7 +51,7 @@ The interface is in English and Russian.
 | 🎬 **Movies**       | films and shows watched (noticed by the browser extension), ratings and notes (Telegram asks "how was it?" an hour after a film), a list to watch with TMDB search                                                                                                        |
 | ✅ **Tasks**        | TODO list with short / normal / long-running tasks, steps ("Move" → "Pack", "End the lease"; done by itself with the last one), repeating tasks, reminders at your local time ("Done" also stops a repeating one)                                                         |
 | 👨‍💻 **Development**  | repositories, stars, releases, npm downloads, contribution streaks, coding time                                                                                                                                                                                           |
-| 🎧 **Music**        | listening history and tops with genres (Last.fm tags), now playing, your own tracks' stats                                                                                                                                                                                |
+| 🎧 **Music**        | listening history from Last.fm or ListenBrainz (you choose), tops with genres (Last.fm tags), now playing, your own tracks' stats                                                                                                                                         |
 | 🎮 **Games**        | Steam library, Dota 2 matches, WoW characters put on the page by a Battle.net sign-in, WoW Forever too (gear, Mythic+, raids, PvP, alt and level-cap achievements), Xbox gamerscore and achievements                                                                      |
 | ⏱️ **Activity**     | time at the computer per program, project and day, Pomodoro, work contexts, how the day goes (deep work, draining time, the restless phone)                                                                                                                               |
 | 📡 **Monitoring**   | uptime every 5 minutes, response time, SSL expiry, down / up alerts                                                                                                                                                                                                       |
@@ -87,6 +87,7 @@ Every section is a module: hide what you do not use, or [write your own](docs/ar
   ![WakaTime](https://img.shields.io/badge/WakaTime-000000?logo=wakatime&logoColor=white)
 - **Music:**
   ![Last.fm](https://img.shields.io/badge/Last.fm-D51007?logo=lastdotfm&logoColor=white)
+  ![ListenBrainz](https://img.shields.io/badge/ListenBrainz-353070?logo=musicbrainz&logoColor=white)
   ![Spotify](https://img.shields.io/badge/Spotify-1DB954?logo=spotify&logoColor=white)
   ![SoundCloud](https://img.shields.io/badge/SoundCloud-FF5500?logo=soundcloud&logoColor=white)
 - **Games:**
@@ -160,7 +161,7 @@ how to help: [CONTRIBUTING.md](CONTRIBUTING.md) · security reports: [SECURITY.m
 
 Personal Dashboard is an independent project. It is not affiliated with, endorsed or sponsored
 by GitHub, GitLab, Atlassian, WakaTime, Valve, Blizzard, Microsoft, Google, Spotify, Last.fm,
-SoundCloud, TMDB, OpenAI, DeepSeek, Telegram, Hetzner or any other service it connects to; their
+ListenBrainz, SoundCloud, TMDB, OpenAI, DeepSeek, Telegram, Hetzner or any other service it connects to; their
 names, trademarks and APIs belong to their owners. You connect your own accounts with your own keys and are
 responsible for following the terms of each service — including the shops whose pages the
 wishlist reads once a day to learn a price.

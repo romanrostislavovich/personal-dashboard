@@ -5,10 +5,13 @@ import {musicSettings} from './music.schema';
 import {soundcloudAccounts} from './soundcloud/soundcloud.schema';
 import {SpotifyService} from './spotify.service';
 
-/** Last.fm is asked every quarter of an hour, SoundCloud every hour. */
+/** The source of the plays is asked every quarter of an hour, SoundCloud every hour. */
 const STALE_HOURS = 12;
 
-/** The connections of Music in the list of integrations: Last.fm, Spotify, SoundCloud. */
+/**
+ * The connections of Music in the list of integrations: Last.fm or ListenBrainz — only the one
+ * chosen as the source, the other is idle and not refreshed — Spotify, SoundCloud.
+ */
 @Injectable()
 export class MusicIntegrations implements OnModuleInit {
   constructor(
@@ -28,11 +31,35 @@ export class MusicIntegrations implements OnModuleInit {
           .select()
           .from(musicSettings)
           .where(eq(musicSettings.userId, userId));
-        return settings?.lastfmUsername
+        return settings?.lastfmUsername && settings.scrobbleSource === 'lastfm'
           ? [
               {
                 name: 'Last.fm',
                 detail: settings.lastfmUsername,
+                lastSyncedAt: settings.lastSyncedAt,
+                error: settings.lastError,
+              },
+            ]
+          : [];
+      },
+    });
+
+    this.integrations.register({
+      id: 'music.listenbrainz',
+      name: 'ListenBrainz',
+      module: 'music',
+      staleHours: STALE_HOURS,
+      reports: async userId => {
+        const [settings] = await this.db
+          .select()
+          .from(musicSettings)
+          .where(eq(musicSettings.userId, userId));
+        return settings?.listenbrainzUsername &&
+          settings.scrobbleSource === 'listenbrainz'
+          ? [
+              {
+                name: 'ListenBrainz',
+                detail: settings.listenbrainzUsername,
                 lastSyncedAt: settings.lastSyncedAt,
                 error: settings.lastError,
               },

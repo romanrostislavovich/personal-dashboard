@@ -1,7 +1,7 @@
 import {Injectable, OnModuleInit} from '@nestjs/common';
 import {MorningDigestService} from '@pd/api-core';
 import {MusicTopItem} from '@pd/contracts';
-import {LastfmService} from './lastfm.service';
+import {ScrobblesService} from './scrobbles.service';
 
 /** Scrobble milestones are counted in these steps. */
 const MILESTONE = 1000;
@@ -31,7 +31,7 @@ export const MUSIC_DIGEST_DESCRIPTION =
 export class MusicDigest implements OnModuleInit {
   constructor(
     private readonly digest: MorningDigestService,
-    private readonly lastfm: LastfmService,
+    private readonly scrobbles: ScrobblesService,
   ) {}
 
   onModuleInit(): void {
@@ -41,11 +41,11 @@ export class MusicDigest implements OnModuleInit {
       description: MUSIC_DIGEST_DESCRIPTION,
       // Plays grow every day by themselves, so only milestones and the top artist are compared.
       collect: async userId => {
-        const total = await this.lastfm.totalScrobbles(userId);
+        const total = await this.scrobbles.total(userId);
         if (total === null) {
-          return null; // Last.fm is not connected.
+          return null; // No source of plays is connected.
         }
-        const tops = await this.lastfm.tops(userId, '7day');
+        const tops = await this.scrobbles.tops(userId, '7day');
         return {
           scrobbleMilestone: Math.floor(total / MILESTONE) * MILESTONE,
           artistOfTheWeek: artistOfTheWeek(tops?.artists),

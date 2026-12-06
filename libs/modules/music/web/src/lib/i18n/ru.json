@@ -50,7 +50,15 @@
     },
     "redirectUri": "Redirect URI приложения:",
     "clientId": "Client ID",
-    "clientSecret": "Client Secret"
+    "clientSecret": "Client Secret",
+    "source": "Источник прослушиваний",
+    "sourceHint": "Новые прослушивания загружаются из выбранного сервиса каждые 15 минут; статистика и топы считаются по всей сохранённой истории.",
+    "sourceNotConnected": "Выбранный источник не подключён — подключи его ниже.",
+    "listenbrainzDescription": "Бесплатная история прослушиваний: открытый профиль, без ключа",
+    "listenbrainzHint": "Укажи логин ListenBrainz: прослушивания там открытые, ключ не нужен.",
+    "listenbrainzUsername": "Логин ListenBrainz",
+    "confirmDisconnectListenbrainz": "Отключить ListenBrainz? Уже загруженная история останется.",
+    "lastfmPro": "С 1 декабря 2026 Last.fm отдаёт историю только по ключу аккаунта с Pro."
   },
   "history": {
     "progress": "История за всё время: загружено {{imported}} из {{total}}",
@@ -64,7 +72,7 @@
     "empty": "Подключи Last.fm или Spotify в разделе Музыка",
     "open": "Открыть"
   },
-  "noSource": "Источники музыки ещё не подключены: подключи Last.fm или Spotify, чтобы видеть историю, статистику и топы.",
+  "noSource": "Источники музыки ещё не подключены: подключи Last.fm, ListenBrainz или Spotify, чтобы видеть историю, статистику и топы.",
   "guide": {
     "lastfm": {
       "1": "Зарегистрируйся на last.fm и включи скробблинг в том, где слушаешь музыку (для Spotify: last.fm → Settings → Applications → Spotify).",
@@ -82,6 +90,11 @@
       "2": "Для приватных треков: войди на soundcloud.com, открой инструменты разработчика (F12) → Application → Cookies → https://soundcloud.com.",
       "3": "Скопируй значение cookie oauth_token и вставь его сюда как токен.",
       "4": "Токен даёт полный доступ к твоему аккаунту SoundCloud: он хранится на твоём сервере в зашифрованном виде и отправляется только в SoundCloud. Он перестаёт работать, когда ты выходишь из аккаунта, — тогда подключи заново."
+    },
+    "listenbrainz": {
+      "1": "Войди на listenbrainz.org через аккаунт MusicBrainz (если его нет — заведи на musicbrainz.org).",
+      "2": "Подключи то, где слушаешь: для Spotify — listenbrainz.org → Settings → Connect services → Spotify, разреши запись прослушиваний; другие плееры (Web Scrobbler, Pano Scrobbler) берут токен пользователя из Settings.",
+      "3": "Впиши сюда свой логин ListenBrainz: он станет источником прослушиваний, и всё новее сохранённого загрузится сразу."
     }
   },
   "tabs": {

@@ -20,6 +20,10 @@ import {
 import {
   LastfmSettingsInput,
   lastfmSettingsInputSchema,
+  ListenbrainzSettingsInput,
+  listenbrainzSettingsInputSchema,
+  ScrobbleSourceInput,
+  scrobbleSourceInputSchema,
   MUSIC_TOP_PERIODS,
   MusicSettings,
   MusicTopPeriod,
@@ -33,6 +37,8 @@ import {
 import {z} from 'zod';
 import {LastfmHistoryImport} from './lastfm-history.import';
 import {LastfmService} from './lastfm.service';
+import {ListenbrainzService} from './listenbrainz.service';
+import {ScrobblesService} from './scrobbles.service';
 import {MusicGenresService} from './music-genres.service';
 import {SoundcloudService} from './soundcloud/soundcloud.service';
 import {SongLinksService} from './song-links.service';
@@ -44,6 +50,8 @@ export class MusicController {
   constructor(
     private readonly actions: ServerActions,
     private readonly lastfm: LastfmService,
+    private readonly listenbrainz: ListenbrainzService,
+    private readonly scrobbles: ScrobblesService,
     private readonly genres: MusicGenresService,
     private readonly history: LastfmHistoryImport,
     private readonly spotify: SpotifyService,
@@ -54,13 +62,14 @@ export class MusicController {
 
   @Get('settings')
   async settings(@CurrentUser() user: AuthUser): Promise<MusicSettings> {
-    const lastfm = await this.lastfm.getSettings(user.id);
-    const username = lastfm?.lastfmUsername ?? null;
+    const music = await this.lastfm.getSettings(user.id);
+    const username = music?.lastfmUsername ?? null;
     return {
+      source: await this.scrobbles.source(user.id),
+      lastSyncedAt: music?.lastSyncedAt?.toISOString() ?? null,
+      lastError: music?.lastError ?? null,
       lastfm: {
         username,
-        lastSyncedAt: lastfm?.lastSyncedAt?.toISOString() ?? null,
-        lastError: lastfm?.lastError ?? null,
         history: username
           ? {
               ...(await this.history.status(user.id)),
@@ -70,6 +79,7 @@ export class MusicController {
             }
           : null,
       },
+      listenbrainz: {username: music?.listenbrainzUsername ?? null},
       spotify: {
         available: await this.spotify.isAvailable(),
         connected: await this.spotify.isConnected(user.id),
@@ -86,7 +96,7 @@ export class MusicController {
 
   @Get('stats')
   stats(@CurrentUser() user: AuthUser) {
-    return this.lastfm.stats(user.id);
+    return this.scrobbles.stats(user.id);
   }
 
   @Get('tops')
@@ -98,16 +108,16 @@ export class MusicController {
     )
     period: MusicTopPeriod,
   ) {
-    const tops = await this.lastfm.tops(user.id, period);
+    const tops = await this.scrobbles.tops(user.id, period);
     return tops && this.genres.withGenres(user.id, tops);
   }
 
-  /** Spotify first (more precise, with progress); if it is not connected — Last.fm. */
+  /** Spotify first (more precise, with progress); if it is not connected — the chosen source. */
   @Get('now-playing')
   async nowPlaying(@CurrentUser() user: AuthUser): Promise<NowPlaying | null> {
     return (
       (await this.spotify.nowPlaying(user.id)) ??
-      (await this.lastfm.nowPlaying(user.id))
+      (await this.scrobbles.nowPlaying(user.id))
     );
   }
 
@@ -121,6 +131,45 @@ export class MusicController {
       artist: song.artist ?? null,
       url: song.url,
     });
+  }
+
+  // --- The source of the plays ---
+
+  /** Chooses where the plays come from: Last.fm or ListenBrainz (it must be connected). */
+  @Put('source')
+  @HttpCode(204)
+  async setSource(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodValidationPipe(scrobbleSourceInputSchema))
+    input: ScrobbleSourceInput,
+  ) {
+    await this.actions.run(user.id, MUSIC_ACTIONS.setSource, input);
+  }
+
+  /** Loads new plays from the chosen source now. */
+  @Post('sync')
+  @HttpCode(204)
+  sync(@CurrentUser() user: AuthUser) {
+    return this.actions.run(user.id, MUSIC_ACTIONS.sync);
+  }
+
+  // --- ListenBrainz ---
+
+  /** Connects a public profile and makes it the source of the plays. */
+  @Put('listenbrainz')
+  @HttpCode(204)
+  async connectListenbrainz(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodValidationPipe(listenbrainzSettingsInputSchema))
+    input: ListenbrainzSettingsInput,
+  ) {
+    await this.actions.run(user.id, MUSIC_ACTIONS.connectListenbrainz, input);
+  }
+
+  @Delete('listenbrainz')
+  @HttpCode(204)
+  disconnectListenbrainz(@CurrentUser() user: AuthUser) {
+    return this.listenbrainz.disconnect(user.id);
   }
 
   // --- Last.fm ---
@@ -147,12 +196,6 @@ export class MusicController {
   @HttpCode(204)
   disconnectLastfm(@CurrentUser() user: AuthUser) {
     return this.lastfm.disconnect(user.id);
-  }
-
-  @Post('lastfm/sync')
-  @HttpCode(204)
-  syncLastfm(@CurrentUser() user: AuthUser) {
-    return this.actions.run(user.id, MUSIC_ACTIONS.syncLastfm);
   }
 
   // --- Spotify ---
