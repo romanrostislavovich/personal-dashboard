@@ -12,6 +12,27 @@ export const lastfmSettingsInputSchema = z.object({
 });
 export type LastfmSettingsInput = z.infer<typeof lastfmSettingsInputSchema>;
 
+/**
+ * Where the plays come from. Since 2026-12-01 Last.fm reads only with a Pro key, so ListenBrainz
+ * (free, a username is enough) is the other source; the owner picks one in the settings.
+ */
+export const SCROBBLE_SOURCES = ['lastfm', 'listenbrainz'] as const;
+export type ScrobbleSource = (typeof SCROBBLE_SOURCES)[number];
+
+/** `PUT /api/music/source`: the source the plays are read from. */
+export const scrobbleSourceInputSchema = z.object({
+  source: z.enum(SCROBBLE_SOURCES),
+});
+export type ScrobbleSourceInput = z.infer<typeof scrobbleSourceInputSchema>;
+
+/** `PUT /api/music/listenbrainz`: a public ListenBrainz profile needs no token. */
+export const listenbrainzSettingsInputSchema = z.object({
+  username: z.string().trim().min(1).max(64),
+});
+export type ListenbrainzSettingsInput = z.infer<
+  typeof listenbrainzSettingsInputSchema
+>;
+
 /** Importing the whole Last.fm history into the local database. */
 export interface LastfmHistoryStatus {
   /** Plays stored locally. */
@@ -23,13 +44,17 @@ export interface LastfmHistoryStatus {
 }
 
 export interface MusicSettings {
+  /** The source the plays are read from; `null` — the chosen one is not connected. */
+  source: ScrobbleSource | null;
+  /** The last sync of the chosen source. */
+  lastSyncedAt: string | null;
+  lastError: string | null;
   lastfm: {
     username: string | null;
-    lastSyncedAt: string | null;
-    lastError: string | null;
     /** null — Last.fm is not connected. */
     history: LastfmHistoryStatus | null;
   };
+  listenbrainz: {username: string | null};
   spotify: {
     /** The owner set the keys of the server's Spotify app (Settings → Integrations). */
     available: boolean;
@@ -60,7 +85,7 @@ export const spotifyAppInputSchema = z.object({
 export type SpotifyAppInput = z.infer<typeof spotifyAppInputSchema>;
 
 export interface NowPlaying {
-  source: 'spotify' | 'lastfm';
+  source: 'spotify' | ScrobbleSource;
   track: string;
   artist: string;
   album: string | null;
@@ -85,6 +110,7 @@ export interface MusicTopItem {
   /** For tracks and albums. */
   artist: string | null;
   playcount: number;
+  /** Its page on Last.fm (a page of the site, not of the API: it needs no key). */
   url: string;
   imageUrl: string | null;
   /** The genres of its artist (Last.fm tags); empty — not known yet. */
@@ -115,7 +141,7 @@ export interface RecentTrack {
 }
 
 export interface MusicStats {
-  /** Total Last.fm scrobbles of all time. */
+  /** All the plays stored (the whole imported history); `null` — no source connected. */
   totalScrobbles: number | null;
   today: number;
   /** Plays per day for the last 30 days (from the local history). */

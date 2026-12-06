@@ -46,8 +46,8 @@
     }
   </div>
 
-  <!-- Tops for a period (from Last.fm) -->
-  @if (settings.value()?.lastfm?.username) {
+  <!-- Tops for a period (counted from the stored plays) -->
+  @if (settings.value()?.source) {
     <mat-card appearance="outlined" class="tops">
       <mat-card-header class="tops-header">
         <mat-card-title>{{ 'music.tops.title' | transloco }}</mat-card-title>

@@ -5,17 +5,9 @@ import {
   Logger,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import {ConfigService} from '@nestjs/config';
-import {AppConfig, DB, Database, SecretsService} from '@pd/api-core';
-import {
-  LastfmSettingsInput,
-  MusicStats,
-  MusicTopPeriod,
-  MusicTops,
-  NowPlaying,
-  todayIn,
-} from '@pd/contracts';
-import {and, desc, eq, gt, isNotNull, max, min, sql} from 'drizzle-orm';
+import {DB, Database, SecretsService} from '@pd/api-core';
+import {LastfmSettingsInput, NowPlaying} from '@pd/contracts';
+import {eq, min} from 'drizzle-orm';
 import {
   LastfmAuthError,
   LastfmClient,
@@ -23,19 +15,20 @@ import {
   LastfmUnavailableError,
 } from './clients/lastfm.client';
 import {musicSettings, MusicSettingsRow, scrobbles} from './music.schema';
-import {fillPlaysByDay} from './plays-by-day';
-import {scrobbleId} from './scrobble-id';
+import {latestPlay, saveScrobbles, setSyncResult} from './scrobble-store';
 
 const API_KEY_SECRET = 'music.lastfm.api-key';
 /** On connect, pull the last 30 days of history, not all of it. */
 const INITIAL_HISTORY_DAYS = 30;
 /** Limit per sync: 25 pages × 200 = 5000 plays. */
 const MAX_PAGES_PER_SYNC = 25;
-const STATS_DAYS = 30;
-const RECENT_LIMIT = 10;
-/** Tops and the total count change slowly — cache them to stay within Last.fm limits. */
+/** The total count changes slowly — cache it to stay within Last.fm limits. */
 const CACHE_TTL_MS = 10 * 60 * 1000;
 
+/**
+ * Last.fm as the source of the plays. Since 2026-12-01 its reads need a key of a Pro account;
+ * without one, ListenBrainz is the source (see ScrobblesService).
+ */
 @Injectable()
 export class LastfmService {
   private readonly logger = new Logger(LastfmService.name);
@@ -46,7 +39,6 @@ export class LastfmService {
 
   constructor(
     @Inject(DB) private readonly db: Database,
-    @Inject(ConfigService) private readonly config: AppConfig,
     private readonly secrets: SecretsService,
   ) {}
 
@@ -74,12 +66,13 @@ export class LastfmService {
     await this.secrets.set(userId, API_KEY_SECRET, apiKey);
     await this.db
       .insert(musicSettings)
-      .values({userId, lastfmUsername: username})
+      .values({userId, lastfmUsername: username, scrobbleSource: 'lastfm'})
       .onConflictDoUpdate({
         target: musicSettings.userId,
         // Another account (or a reconnect) — check again that the whole history is here.
         set: {
           lastfmUsername: username,
+          scrobbleSource: 'lastfm',
           lastError: null,
           historyImportedAt: null,
         },
@@ -105,12 +98,8 @@ export class LastfmService {
       return;
     }
     try {
-      const [{latest}] = await this.db
-        .select({latest: max(scrobbles.playedAt)})
-        .from(scrobbles)
-        .where(eq(scrobbles.userId, userId));
       const from =
-        latest ??
+        (await latestPlay(this.db, userId)) ??
         new Date(Date.now() - INITIAL_HISTORY_DAYS * 24 * 60 * 60 * 1000);
 
       for (let page = 1; page <= MAX_PAGES_PER_SYNC; page++) {
@@ -120,59 +109,15 @@ export class LastfmService {
           break;
         }
       }
-      await this.setSyncResult(userId, null);
+      await setSyncResult(this.db, userId, null);
     } catch (error) {
       this.logger.warn(`Last.fm sync failed for ${userId}: ${error}`);
-      await this.setSyncResult(
+      await setSyncResult(
+        this.db,
         userId,
         error instanceof Error ? error.message : String(error),
       );
     }
-  }
-
-  /** All users with Last.fm connected (for the background job). */
-  async connectedUserIds(): Promise<string[]> {
-    const rows = await this.db
-      .select({userId: musicSettings.userId})
-      .from(musicSettings)
-      .where(isNotNull(musicSettings.lastfmUsername));
-    return rows.map(row => row.userId);
-  }
-
-  async stats(userId: string): Promise<MusicStats> {
-    const timeZone = this.config.get('APP_TIMEZONE', {infer: true});
-    const today = todayIn(timeZone);
-    const since = new Date(Date.now() - (STATS_DAYS + 1) * 24 * 60 * 60 * 1000);
-
-    // The play day is computed in the user's time zone, not in UTC.
-    const counts = await this.db
-      .select({
-        day: sql<string>`to_char(${scrobbles.playedAt} AT TIME ZONE ${timeZone}, 'YYYY-MM-DD')`,
-        plays: sql<number>`count(*)::int`,
-      })
-      .from(scrobbles)
-      .where(and(eq(scrobbles.userId, userId), gt(scrobbles.playedAt, since)))
-      .groupBy(sql`1`);
-    const playsByDay = fillPlaysByDay(counts, today, STATS_DAYS);
-
-    const recent = await this.db
-      .select()
-      .from(scrobbles)
-      .where(eq(scrobbles.userId, userId))
-      .orderBy(desc(scrobbles.playedAt))
-      .limit(RECENT_LIMIT);
-
-    return {
-      totalScrobbles: await this.totalScrobbles(userId).catch(() => null),
-      today: playsByDay.at(-1)?.plays ?? 0,
-      playsByDay,
-      recent: recent.map(r => ({
-        track: r.track,
-        artist: r.artist,
-        album: r.album,
-        playedAt: r.playedAt.toISOString(),
-      })),
-    };
   }
 
   /** Total Last.fm scrobbles of all time; `null` if Last.fm is not connected. */
@@ -181,24 +126,6 @@ export class LastfmService {
     return client
       ? this.cached(userId, 'total', () => client.getTotalScrobbles())
       : null;
-  }
-
-  async tops(
-    userId: string,
-    period: MusicTopPeriod,
-  ): Promise<MusicTops | null> {
-    const client = await this.clientFor(userId);
-    if (!client) {
-      return null;
-    }
-    return this.cached(userId, `tops:${period}`, async () => {
-      const [artists, tracks, albums] = await Promise.all([
-        client.getTop('artists', period),
-        client.getTop('tracks', period),
-        client.getTop('albums', period),
-      ]);
-      return {period, artists, tracks, albums};
-    });
   }
 
   /** "Now playing" according to Last.fm (if the player scrobbles). */
@@ -233,30 +160,9 @@ export class LastfmService {
       : null;
   }
 
-  /**
-   * Stores finished plays (the one playing now has no time yet); already stored ones are skipped.
-   * Returns how many plays the page had.
-   */
-  async save(userId: string, tracks: LastfmTrack[]): Promise<number> {
-    const played = tracks.filter(
-      (t): t is LastfmTrack & {playedAt: Date} => t.playedAt !== null,
-    );
-    if (played.length > 0) {
-      await this.db
-        .insert(scrobbles)
-        .values(
-          played.map(t => ({
-            id: scrobbleId(userId, t.playedAt, t.track),
-            userId,
-            playedAt: t.playedAt,
-            artist: t.artist,
-            track: t.track,
-            album: t.album,
-          })),
-        )
-        .onConflictDoNothing();
-    }
-    return played.length;
+  /** Stores finished plays; returns how many plays the page had. */
+  save(userId: string, tracks: LastfmTrack[]): Promise<number> {
+    return saveScrobbles(this.db, userId, tracks);
   }
 
   /** How many plays are stored locally — the progress of the history import. */
@@ -279,16 +185,6 @@ export class LastfmService {
     return settings?.lastfmUsername && apiKey
       ? new LastfmClient(apiKey, settings.lastfmUsername)
       : null;
-  }
-
-  private async setSyncResult(
-    userId: string,
-    lastError: string | null,
-  ): Promise<void> {
-    await this.db
-      .update(musicSettings)
-      .set({lastSyncedAt: new Date(), lastError})
-      .where(eq(musicSettings.userId, userId));
   }
 
   private async cached<T>(

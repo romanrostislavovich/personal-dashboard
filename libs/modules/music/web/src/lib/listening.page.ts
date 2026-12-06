@@ -48,7 +48,7 @@ const NOW_PLAYING_REFRESH_MS = 30_000;
 export class ListeningPage {
   private readonly api = inject(MusicApi);
 
-  /** Last.fm and Spotify are connected in Settings → Integrations (music.integration.ts). */
+  /** Last.fm, ListenBrainz and Spotify are connected in Settings → Integrations (music.integration.ts). */
   protected readonly integrations = INTEGRATIONS_LINK;
   protected readonly periods = MUSIC_TOP_PERIODS;
   protected readonly period = signal<MusicTopPeriod>('7day');
@@ -60,7 +60,7 @@ export class ListeningPage {
 
   protected readonly hasSource = computed(() => {
     const settings = this.settings.value();
-    return Boolean(settings?.lastfm.username || settings?.spotify.connected);
+    return Boolean(settings?.source || settings?.spotify.connected);
   });
 
   protected readonly playsPoints = computed(

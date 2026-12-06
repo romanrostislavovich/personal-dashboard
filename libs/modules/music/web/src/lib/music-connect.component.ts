@@ -1,4 +1,4 @@
-import {DatePipe, DecimalPipe} from '@angular/common';
+import {DecimalPipe} from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -28,19 +28,25 @@ import {
   ServerKeyField,
   errorStatus,
 } from '@pd/web-core';
+import {ListenbrainzConnectComponent} from './listenbrainz-connect.component';
 import {MusicApi} from './music.api';
+import {ScrobbleSourceComponent} from './scrobble-source.component';
 
-/** Connecting sources: Last.fm (username + API key) and Spotify (OAuth). */
+/**
+ * Connecting sources: the choice of where the plays come from, Last.fm (username + API key),
+ * ListenBrainz (username) and Spotify (OAuth).
+ */
 @Component({
   selector: 'pd-music-connect',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DatePipe,
     DecimalPipe,
     MatProgressBarModule,
     ReactiveFormsModule,
     MatCardModule,
     IntegrationGuideComponent,
+    ListenbrainzConnectComponent,
+    ScrobbleSourceComponent,
     ServerKeyComponent,
     MatButtonModule,
     MatIconModule,
@@ -51,6 +57,8 @@ import {MusicApi} from './music.api';
   template: `
     @let s = settings();
     <div class="cards">
+      <pd-scrobble-source [settings]="s" (changed)="changed.emit()" />
+      <pd-listenbrainz-connect [settings]="s" (changed)="changed.emit()" />
       <mat-card appearance="outlined">
         <mat-card-header>
           <mat-card-title>Last.fm</mat-card-title>
@@ -65,15 +73,6 @@ import {MusicApi} from './music.api';
               {{ 'music.connect.connectedAs' | transloco }}
               <b>{{ s.lastfm.username }}</b>
             </p>
-            @if (s.lastfm.lastSyncedAt) {
-              <p class="hint">
-                {{ 'music.connect.synced' | transloco }}
-                {{ s.lastfm.lastSyncedAt | date: 'd MMM, HH:mm' }}
-              </p>
-            }
-            @if (s.lastfm.lastError) {
-              <p class="error">{{ s.lastfm.lastError }}</p>
-            }
             @if (s.lastfm.history; as h) {
               <div class="history">
                 @if (h.complete) {
@@ -138,6 +137,7 @@ import {MusicApi} from './music.api';
               </button>
             </form>
           }
+          <p class="hint">{{ 'music.connect.lastfmPro' | transloco }}</p>
           <pd-integration-guide
             guide="music.guide.lastfm"
             [steps]="3"
@@ -156,10 +156,6 @@ import {MusicApi} from './music.api';
                 {{ 'music.history.start' | transloco }}
               </button>
             }
-            <button matButton (click)="syncLastfm()" [disabled]="busy()">
-              <mat-icon>sync</mat-icon>
-              {{ 'music.connect.syncNow' | transloco }}
-            </button>
             <button matButton (click)="disconnectLastfm()">
               {{ 'music.connect.disconnect' | transloco }}
             </button>
@@ -248,10 +244,6 @@ import {MusicApi} from './music.api';
       color: var(--mat-sys-on-surface-variant);
       font: var(--mat-sys-body-small);
     }
-    .error {
-      color: var(--mat-sys-error);
-      font: var(--mat-sys-body-small);
-    }
     .history {
       margin-top: 12px;
     }
@@ -298,10 +290,6 @@ export class MusicConnectComponent {
     await this.run(() =>
       firstValueFrom(this.api.connectLastfm(this.form.getRawValue())),
     );
-  }
-
-  async syncLastfm(): Promise<void> {
-    await this.run(() => firstValueFrom(this.api.syncLastfm()));
   }
 
   async importHistory(): Promise<void> {

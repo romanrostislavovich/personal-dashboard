@@ -10,7 +10,7 @@ import {
   MUSIC_TOP_PERIODS,
   MusicTopPeriod,
 } from '@pd/contracts';
-import {LastfmService} from './lastfm.service';
+import {ScrobblesService} from './scrobbles.service';
 import {
   HISTORY_GROUPS,
   historyTopSchema,
@@ -28,7 +28,7 @@ export class MusicAiTools implements OnModuleInit {
   constructor(
     private readonly actions: ServerActions,
     private readonly ai: AiService,
-    private readonly lastfm: LastfmService,
+    private readonly scrobbles: ScrobblesService,
     private readonly history: MusicHistoryQueryService,
     private readonly links: MusicLinks,
   ) {}
@@ -54,15 +54,15 @@ export class MusicAiTools implements OnModuleInit {
       description:
         'Plays: today, per day over 30 days, total scrobbles, the last 10 tracks.',
       parameters: NO_PARAMETERS,
-      handler: userId => this.lastfm.stats(userId),
+      handler: userId => this.scrobbles.stats(userId),
     });
 
     this.ai.registerTool({
       name: 'music_tops',
       module: 'music',
       description:
-        'The overall top artists, tracks and albums of a fixed period, as Last.fm counts them ' +
-        '(the first few of each). It cannot be narrowed to one artist or to dates: for that ' +
+        'The overall top artists, tracks and albums of a fixed period, counted from the stored ' +
+        'plays (the first few of each). It cannot be narrowed to one artist or to dates: for that ' +
         'use music_history_top.',
       parameters: {
         type: 'object',
@@ -75,7 +75,7 @@ export class MusicAiTools implements OnModuleInit {
         )
           ? (args['period'] as MusicTopPeriod)
           : '7day';
-        return this.lastfm.tops(userId, period);
+        return this.scrobbles.tops(userId, period);
       },
     });
 
@@ -116,11 +116,12 @@ export class MusicAiTools implements OnModuleInit {
       module: 'music',
       writes: true,
       description:
-        'Loads the latest plays from Last.fm now instead of waiting for the sync.',
+        'Loads the latest plays from the chosen source (Last.fm or ListenBrainz) now instead ' +
+        'of waiting for the sync.',
       parameters: NO_PARAMETERS,
       handler: async userId => {
-        await this.actions.run(userId, MUSIC_ACTIONS.syncLastfm);
-        return this.lastfm.stats(userId);
+        await this.actions.run(userId, MUSIC_ACTIONS.sync);
+        return this.scrobbles.stats(userId);
       },
     });
   }

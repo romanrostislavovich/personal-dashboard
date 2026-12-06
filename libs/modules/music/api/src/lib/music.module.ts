@@ -11,6 +11,8 @@ import {MusicAchievements} from './music.achievements';
 import {LastfmHistoryImport} from './lastfm-history.import';
 import {LastfmSyncJob} from './lastfm-sync.job';
 import {LastfmService} from './lastfm.service';
+import {ListenbrainzService} from './listenbrainz.service';
+import {ScrobblesService} from './scrobbles.service';
 import {MusicGenresService} from './music-genres.service';
 import {MusicController} from './music.controller';
 import {MusicServerActions} from './music.server-actions';
@@ -26,7 +28,8 @@ import {SoundcloudService} from './soundcloud/soundcloud.service';
 import {SpotifyService} from './spotify.service';
 
 /**
- * Music: the whole Last.fm history stored locally and kept up to date, tops from Last.fm,
+ * Music: the whole play history stored locally and kept up to date from Last.fm or
+ * ListenBrainz (the owner chooses), tops counted from it,
  * "now playing" from Spotify, and the user's own tracks on SoundCloud (`soundcloud/`).
  * API: `/api/music/*`.
  */
@@ -40,6 +43,8 @@ import {SpotifyService} from './spotify.service';
     MusicLinks,
     MusicSearch,
     LastfmService,
+    ListenbrainzService,
+    ScrobblesService,
     MusicGenresService,
     LastfmHistoryImport,
     SpotifyService,

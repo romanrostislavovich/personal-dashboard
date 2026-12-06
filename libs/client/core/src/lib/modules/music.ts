@@ -1,10 +1,12 @@
 import {
   LastfmSettingsInput,
+  ListenbrainzSettingsInput,
   MusicSettings,
   MusicStats,
   MusicTopPeriod,
   MusicTops,
   NowPlaying,
+  ScrobbleSource,
   SongLinks,
   SongLinksQuery,
   SoundcloudConnectInput,
@@ -37,10 +39,18 @@ export function musicApi(api: ApiClient) {
     songLinks: (song: SongLinksQuery) =>
       api.read<SongLinks>(apiRequest(`${BASE}/song-links`, {...song})),
 
+    /** Where the plays come from; the source must be connected. */
+    setSource: (source: ScrobbleSource) =>
+      api.put<void>(`${BASE}/source`, {source}),
+    /** Loads new plays from the chosen source now. */
+    sync: () => api.post<void>(`${BASE}/sync`, {}),
     connectLastfm: (input: LastfmSettingsInput) =>
       api.put<void>(`${BASE}/lastfm`, input),
     disconnectLastfm: () => api.delete(`${BASE}/lastfm`),
-    syncLastfm: () => api.post<void>(`${BASE}/lastfm/sync`, {}),
+    /** Connects a public ListenBrainz profile and makes it the source. */
+    connectListenbrainz: (input: ListenbrainzSettingsInput) =>
+      api.put<void>(`${BASE}/listenbrainz`, input),
+    disconnectListenbrainz: () => api.delete(`${BASE}/listenbrainz`),
     /** Starts importing the rest of the history; progress comes with `settings`. */
     importLastfmHistory: () => api.post<void>(`${BASE}/lastfm/history`, {}),
     /** The Spotify sign-in page the user has to open. */
