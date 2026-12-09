@@ -90,7 +90,7 @@ export class DiaryAiTools implements OnModuleInit {
         const {text, day} = noteArgs.parse(args);
         const entry = await this.diary.appendNote(
           userId,
-          day ?? this.diary.todayDate(),
+          day ?? (await this.diary.todayDate(userId)),
           text,
         );
         return {saved: true, day: entry?.day, content: entry?.content};
@@ -113,7 +113,7 @@ export class DiaryAiTools implements OnModuleInit {
         const {mood, day} = moodArgs.parse(args);
         const entry = await this.diary.setMood(
           userId,
-          day ?? this.diary.todayDate(),
+          day ?? (await this.diary.todayDate(userId)),
           mood,
         );
         return {saved: true, day: entry?.day, mood: entry?.mood};
@@ -141,7 +141,7 @@ export class DiaryAiTools implements OnModuleInit {
         const {feeling, value, day} = feelingArgs.parse(args);
         const entry = await this.diary.setFeeling(
           userId,
-          day ?? this.diary.todayDate(),
+          day ?? (await this.diary.todayDate(userId)),
           feeling,
           value,
         );

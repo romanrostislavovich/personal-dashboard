@@ -63,12 +63,12 @@ dashboard and kept across restarts.
 
 See [`.env.example`](../.env.example). The most important variables:
 
-| Variable             | Description                                           |
-| -------------------- | ----------------------------------------------------- |
-| `DATABASE_URL`       | PostgreSQL connection string                          |
-| `JWT_SECRET`         | Secret for sign-in tokens, at least 32 characters     |
-| `ENCRYPTION_KEY`     | Key for integration tokens in the DB — do not lose it |
-| `APP_TIMEZONE`       | Time zone of daily jobs, e.g. `Europe/Berlin`         |
-| `ALLOW_REGISTRATION` | `true` to let other people sign up (off by default)   |
-| `DEFAULT_LOCALE`     | Language of the first user: `en` or `ru`              |
-| `PUBLIC_URL`         | Public address of the dashboard (OAuth callbacks)     |
+| Variable             | Description                                                                       |
+| -------------------- | --------------------------------------------------------------------------------- |
+| `DATABASE_URL`       | PostgreSQL connection string                                                      |
+| `JWT_SECRET`         | Secret for sign-in tokens, at least 32 characters                                 |
+| `ENCRYPTION_KEY`     | Key for integration tokens in the DB — do not lose it                             |
+| `APP_TIMEZONE`       | Server's time zone, e.g. `Europe/Berlin`: background jobs and users with none set |
+| `ALLOW_REGISTRATION` | `true` to let other people sign up (off by default)                               |
+| `DEFAULT_LOCALE`     | Language of the first user: `en` or `ru`                                          |
+| `PUBLIC_URL`         | Public address of the dashboard (OAuth callbacks)                                 |

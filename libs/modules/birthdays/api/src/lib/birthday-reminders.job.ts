@@ -22,7 +22,8 @@ export class BirthdayRemindersJob implements OnModuleInit {
   onModuleInit(): void {
     this.scheduler.register({
       name: 'birthdays.daily-reminders',
-      cron: '0 9 * * *',
+      // Every hour: each user is reached at 09:00 on their own clock.
+      cron: '0 * * * *',
       handler: () => this.run(),
     });
   }
@@ -30,7 +31,7 @@ export class BirthdayRemindersJob implements OnModuleInit {
   async run(): Promise<void> {
     await forEachUser(
       'birthdays.daily-reminders',
-      await this.users.findAll(),
+      await this.users.atLocalHour(9),
       async user => {
         const text = birthdayMessages(user.locale);
         for (const {kind, person} of dueReminders(

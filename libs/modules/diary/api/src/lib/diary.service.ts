@@ -1,6 +1,5 @@
 import {Inject, Injectable} from '@nestjs/common';
-import {ConfigService} from '@nestjs/config';
-import {AppConfig, DB, Database} from '@pd/api-core';
+import {DB, Database, UsersService} from '@pd/api-core';
 import {
   addDays,
   computeStreaks,
@@ -62,7 +61,7 @@ const TAG_MOOD_MIN_DAYS = 3;
 export class DiaryService {
   constructor(
     @Inject(DB) private readonly db: Database,
-    @Inject(ConfigService) private readonly config: AppConfig,
+    private readonly users: UsersService,
   ) {}
 
   async list(
@@ -166,7 +165,7 @@ export class DiaryService {
 
   /** Appends a note to today's entry (used by the Telegram commands). */
   async appendToToday(userId: string, note: string): Promise<void> {
-    await this.appendNote(userId, this.todayDate(), note);
+    await this.appendNote(userId, await this.todayDate(userId), note);
   }
 
   /** Appends a note to a day's entry; today's notes get the current time. */
@@ -175,9 +174,9 @@ export class DiaryService {
     day: LocalDate,
     note: string,
   ): Promise<DiaryEntry | null> {
-    const timeZone = this.timeZone();
+    const timeZone = await this.timeZone(userId);
     const time =
-      day === this.todayDate()
+      day === toLocalDate(todayIn(timeZone))
         ? new Intl.DateTimeFormat('ru', {timeZone, timeStyle: 'short'}).format(
             new Date(),
           )
@@ -191,7 +190,7 @@ export class DiaryService {
 
   /** Sets today's mood, keeping the text (Telegram `/mood`). */
   async setTodayMood(userId: string, mood: number): Promise<void> {
-    await this.setMood(userId, this.todayDate(), mood);
+    await this.setMood(userId, await this.todayDate(userId), mood);
   }
 
   async setMood(
@@ -219,11 +218,11 @@ export class DiaryService {
   }
 
   async todayEntry(userId: string): Promise<DiaryEntry | null> {
-    return this.get(userId, this.todayDate());
+    return this.get(userId, await this.todayDate(userId));
   }
 
   async stats(userId: string): Promise<DiaryStats> {
-    const today = this.today();
+    const today = await this.today(userId);
     const days = await this.db
       .select({day: diaryEntries.day})
       .from(diaryEntries)
@@ -436,34 +435,19 @@ export class DiaryService {
     return values;
   }
 
-  /**
-   * Users due a reminder: reminder enabled and today not started — no entry and no photo (a photo
-   * sent to the bot makes no entry unless it has a caption).
-   */
-  async usersToRemind(): Promise<string[]> {
-    const today = this.todayDate();
+  /** Users with the evening reminder on (whether today is started is asked per user). */
+  async usersWithReminder(): Promise<string[]> {
     const rows = await this.db
       .select({userId: diarySettings.userId})
       .from(diarySettings)
-      .leftJoin(
-        diaryEntries,
-        and(
-          eq(diaryEntries.userId, diarySettings.userId),
-          eq(diaryEntries.day, today),
-        ),
-      )
-      .where(
-        and(
-          eq(diarySettings.eveningReminder, true),
-          sql`${diaryEntries.id} IS NULL`,
-          sql`NOT EXISTS (SELECT 1 FROM ${diaryPhotos}
-            WHERE ${diaryPhotos.userId} = ${diarySettings.userId} AND ${diaryPhotos.day} = ${today})`,
-        ),
-      );
+      .where(eq(diarySettings.eveningReminder, true));
     return rows.map(row => row.userId);
   }
 
-  /** Whether the day was started — an entry or a photo, as `usersToRemind` counts it. */
+  /**
+   * Whether the day was started — an entry or a photo (a photo sent to the bot makes no entry
+   * unless it has a caption): a started day needs no evening reminder.
+   */
   async dayStarted(userId: string, day: LocalDate): Promise<boolean> {
     const {rows} = await this.db.execute<{started: boolean}>(sql`
       SELECT EXISTS (SELECT 1 FROM ${diaryEntries}
@@ -481,14 +465,15 @@ export class DiaryService {
     return rows.map(row => row.userId);
   }
 
-  /** The last 7 days, including today. */
-  lastWeek(): {from: LocalDate; to: LocalDate} {
-    const today = this.today();
+  /** The last 7 days of the user, including today. */
+  async lastWeek(userId: string): Promise<{from: LocalDate; to: LocalDate}> {
+    const today = await this.today(userId);
     return {from: toLocalDate(addDays(today, -6)), to: toLocalDate(today)};
   }
 
-  todayDate(): LocalDate {
-    return toLocalDate(this.today());
+  /** Today on the user's own clock (Settings → Profile → Time zone). */
+  async todayDate(userId: string): Promise<LocalDate> {
+    return toLocalDate(await this.today(userId));
   }
 
   private async findRow(
@@ -502,12 +487,12 @@ export class DiaryService {
     return row;
   }
 
-  private timeZone(): string {
-    return this.config.get('APP_TIMEZONE', {infer: true});
+  private async timeZone(userId: string): Promise<string> {
+    return this.users.timeZoneOf(await this.users.findById(userId));
   }
 
-  private today(): DateParts {
-    return todayIn(this.timeZone());
+  private async today(userId: string): Promise<DateParts> {
+    return todayIn(await this.timeZone(userId));
   }
 }
 

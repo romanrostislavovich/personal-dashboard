@@ -1,6 +1,5 @@
 import {Inject, Injectable, NotFoundException} from '@nestjs/common';
-import {ConfigService} from '@nestjs/config';
-import {AppConfig, DB, Database, LinksService} from '@pd/api-core';
+import {DB, Database, LinksService, UsersService} from '@pd/api-core';
 import {
   birthdayInputSchema,
   DateParts,
@@ -20,7 +19,7 @@ export type ValidBirthdayInput = z.output<typeof birthdayInputSchema>;
 export class BirthdaysService {
   constructor(
     @Inject(DB) private readonly db: Database,
-    @Inject(ConfigService) private readonly config: AppConfig,
+    private readonly users: UsersService,
     private readonly links: LinksService,
   ) {}
 
@@ -30,7 +29,7 @@ export class BirthdaysService {
       .select()
       .from(birthdays)
       .where(eq(birthdays.userId, userId));
-    const today = this.today();
+    const today = await this.today(userId);
     // Gift ideas are another section's (the wishlist): the core tells them by the name.
     const ideas = await this.links.aboutPeople(
       userId,
@@ -54,7 +53,7 @@ export class BirthdaysService {
       .insert(birthdays)
       .values({userId, ...stored(input)})
       .returning();
-    return toUpcoming(row, this.today());
+    return toUpcoming(row, await this.today(userId));
   }
 
   async update(
@@ -70,7 +69,7 @@ export class BirthdaysService {
     if (!row) {
       throw new NotFoundException();
     }
-    return toUpcoming(row, this.today());
+    return toUpcoming(row, await this.today(userId));
   }
 
   async remove(userId: string, id: string): Promise<void> {
@@ -79,8 +78,9 @@ export class BirthdaysService {
       .where(and(eq(birthdays.id, id), eq(birthdays.userId, userId)));
   }
 
-  private today(): DateParts {
-    return todayIn(this.config.get('APP_TIMEZONE', {infer: true}));
+  /** Today on the user's own clock (Settings → Profile → Time zone). */
+  private async today(userId: string): Promise<DateParts> {
+    return todayIn(this.users.timeZoneOf(await this.users.findById(userId)));
   }
 }
 

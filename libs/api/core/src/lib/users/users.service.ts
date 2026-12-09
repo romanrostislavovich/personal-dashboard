@@ -1,5 +1,6 @@
 import {Inject, Injectable} from '@nestjs/common';
 import {ConfigService} from '@nestjs/config';
+import {zonedDateTime} from '@pd/contracts';
 import {asc, eq} from 'drizzle-orm';
 import {AppConfig} from '../config/env';
 import {DB, Database} from '../database/database.module';
@@ -52,11 +53,6 @@ export class UsersService {
   }
 
   /**
-   * The zone the user lives in: the one of their device, sent by the client. Until a client has
-   * told it, the server's own zone (APP_TIMEZONE). Everything about "today" and "at 9:00" for a
-   * user goes through this — the server may stand anywhere.
-   */
-  /**
    * The sections the user hid (Settings → Appearance): out of the menu, the digest and the
    * notifications. The account's layout — a device may hide more for itself only.
    */
@@ -64,8 +60,32 @@ export class UsersService {
     return user?.layout?.layout.hiddenSections ?? [];
   }
 
+  /**
+   * The zone the user lives in, as they chose it in Settings → Profile; until they have, the
+   * server's own zone (APP_TIMEZONE). Everything about "today" and "at 9:00" for a user goes
+   * through this — the server may stand anywhere.
+   */
   timeZoneOf(user: Pick<UserRow, 'timeZone'> | undefined): string {
     return user?.timeZone ?? this.config.get('APP_TIMEZONE', {infer: true});
+  }
+
+  /**
+   * The users whose own clock now shows this hour (and this weekday, 0 — Sunday): a job run at
+   * the start of every hour reaches each user at their hour, wherever they live.
+   */
+  async atLocalHour(
+    hour: number,
+    weekday?: number,
+    at: Date = new Date(),
+  ): Promise<UserRow[]> {
+    return (await this.findAll()).filter(user => {
+      const local = zonedDateTime(at, this.timeZoneOf(user));
+      return (
+        Number(local.time.slice(0, 2)) === hour &&
+        (weekday === undefined ||
+          new Date(`${local.date}T00:00:00Z`).getUTCDay() === weekday)
+      );
+    });
   }
 
   async count(): Promise<number> {

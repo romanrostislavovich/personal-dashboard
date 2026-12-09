@@ -155,7 +155,9 @@
       "save": "Save",
       "saved": "Profile saved",
       "timeZone": "Time zone",
-      "timeZoneHint": "Taken from this device by itself: reminders, due dates and the digest follow your clock."
+      "timeZoneHint": "Reminders, \"today\" and the digest follow this clock. A device does not change it.",
+      "timeZoneDevice": "As on this device:",
+      "timeZoneUnknown": "No such time zone — start typing a city, e.g. Minsk"
     },
     "languages": {
       "en": "English",

@@ -19,13 +19,17 @@ const TELEGRAM_MAX_LENGTH = 4000;
  * Connects the diary to the outside world:
  * - bot commands: `/d text` appends a note to today's entry, `/mood 4` rates the day,
  *   `/today` shows today's entry; a photo sent to the bot is added to today's entry;
- * - at 21:00, an evening check-in for those who enabled it and have not written today: the
+ * - at 21:00 on the user's own clock, an evening check-in for those who enabled it and have not written today: the
  *   bot asks how the day was, a button sets the mood, then the energy and the anxiety (1–5),
  *   and the next message goes to the entry;
- * - on Sundays at 20:00, an AI summary of the week (for those who enabled it).
+ * - on Sundays at 20:00 on the user's clock, an AI summary of the week (for those who enabled it).
  */
 /** The button under the Sunday review: the answers go to the diary. */
 const WEEKLY_ACTION = 'dwr';
+/** The evening check-in and the Sunday review, on the user's own clock. */
+const REMINDER_HOUR = 21;
+const WEEKLY_HOUR = 20;
+const SUNDAY = 0;
 
 @Injectable()
 export class DiaryJobs implements OnModuleInit {
@@ -100,7 +104,7 @@ export class DiaryJobs implements OnModuleInit {
 
     this.telegram.registerPhotoHandler(
       async (user, photo) => {
-        const day = this.diary.todayDate();
+        const day = await this.diary.todayDate(user.id);
         await this.photos.add(user.id, day, {
           data: await photo.download(),
           mimeType: photo.mimeType,
@@ -164,9 +168,10 @@ export class DiaryJobs implements OnModuleInit {
       },
     });
 
+    // Every hour: each user is reached at 21:00 on their own clock.
     this.scheduler.register({
       name: 'diary.evening-reminder',
-      cron: '0 21 * * *',
+      cron: '0 * * * *',
       handler: () => this.remind(),
     });
 
@@ -187,19 +192,22 @@ export class DiaryJobs implements OnModuleInit {
       },
     });
 
+    // Every hour: each user is reached on Sunday at 20:00 on their own clock.
     this.scheduler.register({
       name: 'diary.weekly-summary',
-      cron: '0 20 * * 0',
+      cron: '0 * * * *',
       handler: () => this.sendWeeklySummaries(),
     });
   }
 
   async sendWeeklySummaries(): Promise<void> {
-    for (const userId of await this.diary.usersWithWeeklySummary()) {
+    const due = await this.dueUsers(WEEKLY_HOUR, SUNDAY);
+    const wanted = await this.diary.usersWithWeeklySummary();
+    for (const userId of wanted.filter(id => due.has(id))) {
       try {
         const review = await this.summaries.weeklyReview(
           userId,
-          this.diary.lastWeek(),
+          await this.diary.lastWeek(userId),
         );
         if (!review) {
           continue;
@@ -221,13 +229,18 @@ export class DiaryJobs implements OnModuleInit {
   }
 
   async remind(): Promise<void> {
+    const due = await this.dueUsers(REMINDER_HOUR);
+    const wanted = await this.diary.usersWithReminder();
     await forEachUser(
       'diary.evening-reminder',
-      await this.diary.usersToRemind(),
+      wanted.filter(id => due.has(id)),
       async userId => {
+        const day = await this.diary.todayDate(userId);
+        if (await this.diary.dayStarted(userId, day)) {
+          return;
+        }
         const user = await this.users.findById(userId);
         const text = diaryMessages(user?.locale ?? 'en');
-        const day = this.diary.todayDate();
         await this.notifications.send(userId, {
           title: text.reminderTitle,
           body: text.reminderBody,
@@ -240,6 +253,12 @@ export class DiaryJobs implements OnModuleInit {
         });
       },
     );
+  }
+
+  /** The users whose own clock shows this hour (and weekday) now. */
+  private async dueUsers(hour: number, weekday?: number): Promise<Set<string>> {
+    const users = await this.users.atLocalHour(hour, weekday);
+    return new Set(users.map(user => user.id));
   }
 
   /** The next question of the evening check-in, with buttons 1–5. */
