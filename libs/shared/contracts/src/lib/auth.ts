@@ -137,7 +137,7 @@ export const demoLoginSchema = z.object({
 export const profileUpdateSchema = z.object({
   displayName: z.string().trim().min(1).max(50).optional(),
   locale: z.enum(SUPPORTED_LOCALES).optional(),
-  /** Sent by the client itself when the device's zone differs from the saved one. */
+  /** The user's own zone (Settings → Profile); a client sends its device's while none is set. */
   timeZone: z
     .string()
     .max(64)

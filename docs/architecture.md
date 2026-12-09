@@ -336,10 +336,12 @@ reports })`: the account, the last refresh, its error, the expiry of the token w
 - **Dates:** calendar dates (birthday, transaction date) are stored as `YYYY-MM-DD` without a time zone;
   “today” is computed in `APP_TIMEZONE` (`todayIn()` in contracts).
 - **The user's time:** the server may stand anywhere, so anything shown or asked as a time of day
-  (reminders, the digest time, the AI's "now") uses the user's own time zone — the web app sends
-  the device's one on sign-in, `UsersService.timeZoneOf(user)` gives it (falls back to
-  `APP_TIMEZONE`); moments are stored in UTC, `zonedToUtc()` / `zonedDateTime()` in contracts
-  convert.
+  (reminders, the digest time, the AI's "now") uses the user's own time zone — chosen in
+  Settings → Profile (a device fills it in only while none is set), `UsersService.timeZoneOf(user)`
+  gives it (falls back to `APP_TIMEZONE`); moments are stored in UTC, `zonedToUtc()` /
+  `zonedDateTime()` in contracts convert. A daily notification at a fixed hour (the diary's
+  evening check-in, birthdays, recurring payments) runs every hour and takes
+  `UsersService.atLocalHour(h)` — the users whose own clock shows that hour.
 - **Offline:** the service worker (`apps/web/ngsw-config.json`) keeps the app and the answers of
   `GET /api/**` it has seen; without a connection the app starts as the user last signed in on the
   device. A change of the user's own records is put into the outbox of the client core

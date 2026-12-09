@@ -143,12 +143,12 @@ export class AuthService {
   }
 
   /**
-   * Tells the server the zone of this device when it differs from the saved one: reminders and
-   * the digest follow the clock of the device the user opened last — a laptop, a phone.
+   * The zone is the user's choice (Settings → Profile, the owner's wish 2026-12-09: a laptop
+   * left on Warsaw time moved it back): a device tells it only while none is chosen yet.
    */
   private rememberTimeZone(user: CurrentUser): void {
     const timeZone = deviceTimeZone();
-    if (timeZone && timeZone !== user.timeZone) {
+    if (timeZone && !user.timeZone) {
       void this.client.auth
         .updateProfile({timeZone})
         .then(updated => this.user.set(updated))

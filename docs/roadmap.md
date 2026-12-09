@@ -61,7 +61,7 @@ follows the code and its limits: a file that exists is not yet a feature that wo
 - **Tasks:** one section with two tabs —
   - **TODO list:** tasks with due dates, priorities, checklists, your own lists and tags, a link
     to a project; repeating tasks; views for today (with the overdue), upcoming, all and done
-  - **Reminders:** for a day and time on your own clock (the time zone comes from the device),
+  - **Reminders:** for a day and time on your own clock (the time zone of Settings → Profile),
     one-off or repeating, about a task or on their own; sent to Telegram with "Done", "+1 hour",
     "Tomorrow" and "Another time" buttons and as notifications; `/todo`, `/remind`, `/tasks`
 - **Health: the ICE card** — whom to call, the blood type, the allergies, the conditions and the

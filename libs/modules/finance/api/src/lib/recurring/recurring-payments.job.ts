@@ -9,7 +9,7 @@ import {financeMessages} from '../finance.messages';
 import {RecurringPaymentsService} from './recurring-payments.service';
 import {SubscriptionsService} from './subscriptions.service';
 
-/** Every morning makes the recurring payments whose charge day has come and warns of trials. */
+/** At 08:00 on each user's own clock makes the recurring payments whose charge day has come and warns of trials. */
 @Injectable()
 export class RecurringPaymentsJob implements OnModuleInit {
   constructor(
@@ -23,7 +23,8 @@ export class RecurringPaymentsJob implements OnModuleInit {
   onModuleInit(): void {
     this.scheduler.register({
       name: 'finance.recurring-payments',
-      cron: '0 8 * * *',
+      // Every hour: each user is reached at 08:00 on their own clock.
+      cron: '0 * * * *',
       handler: () => this.run(),
     });
   }
@@ -31,7 +32,7 @@ export class RecurringPaymentsJob implements OnModuleInit {
   async run(): Promise<void> {
     await forEachUser(
       'finance.recurring-payments',
-      await this.users.findAll(),
+      await this.users.atLocalHour(8),
       async user => {
         await this.subscriptions.remindTrials(user.id);
         await this.subscriptions.remindDates(user.id);
