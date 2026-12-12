@@ -19,6 +19,11 @@ export interface DesktopBridge {
     route?: string;
     /** Shown at once, past a focus part or a call (a test the user pressed). */
     now?: boolean;
+    /**
+     * Must not be missed (the pulse alarm): shown at once, stays until clicked, and the window
+     * comes up. An older shell takes it as an ordinary notification.
+     */
+    urgent?: boolean;
   }): void;
   /** Windows' own switch for every notification (absent in an older shell). */
   systemNotifications?: {

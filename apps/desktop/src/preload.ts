@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('desktop', {
     body: string;
     route?: string;
     now?: boolean;
+    urgent?: boolean;
   }): void => ipcRenderer.send('desktop:notify', notification),
   /** Windows' own switch for notifications, see notification-settings.ts. */
   systemNotifications: {

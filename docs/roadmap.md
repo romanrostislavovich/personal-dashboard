@@ -260,6 +260,11 @@ None written down now (the voice assistant's two went to [On hold](#on-hold)).
   2026-10-26.)
 - ✅ **Life: steps** (2026-10-31) — the band's steps and the night's sleep (with its score) in the
   day feed, from Health → Band
+- ✅ **Live pulse and the pulse alarm** (built 2026-12-12) — the band's pulse every second over
+  Bluetooth ("Heart rate sharing") through the phone, live on Health → Band and the home widget;
+  above the profile's threshold (170) for 12 s — a red screen with the alarm's sound past Do Not
+  Disturb on the phone and a notification that stays on the desktop. Not yet run with the band
+  (docs/proposals/live-pulse.md).
 
 ### Next
 

@@ -15,7 +15,12 @@ import {MatInputModule} from '@angular/material/input';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatSelectModule} from '@angular/material/select';
 import {TranslocoPipe} from '@jsverse/transloco';
-import {BLOOD_TYPES, BloodType} from '@pd/contracts';
+import {
+  BLOOD_TYPES,
+  BloodType,
+  PULSE_ALARM_MAX,
+  PULSE_ALARM_MIN,
+} from '@pd/contracts';
 import {firstValueFrom} from 'rxjs';
 import {HealthDialogs} from '../dialogs/health-dialogs.service';
 import {HealthApi} from '../health.api';
@@ -56,6 +61,8 @@ export class ProfilePage {
   private readonly dialog = inject(MatDialog);
 
   protected readonly bloodTypes = BLOOD_TYPES;
+  protected readonly pulseMin = PULSE_ALARM_MIN;
+  protected readonly pulseMax = PULSE_ALARM_MAX;
   protected readonly record = this.api.record();
   protected readonly profile = computed(() =>
     this.record.hasValue() ? this.record.value()?.profile : undefined,
@@ -68,6 +75,20 @@ export class ProfilePage {
     await this.saveProfile({bloodType: bloodType || null});
   }
 
+  /** The live pulse's alarm threshold; a number out of range is not saved. */
+  protected async setPulseAlarm(value: string): Promise<void> {
+    const bpm = Number(value);
+    if (
+      Number.isInteger(bpm) &&
+      bpm >= PULSE_ALARM_MIN &&
+      bpm <= PULSE_ALARM_MAX
+    ) {
+      await this.saveProfile({pulseAlarm: bpm});
+    } else {
+      this.failed.set(true);
+    }
+  }
+
   protected async saveNotes(): Promise<void> {
     await this.saveProfile({notes: this.notes()});
     this.notes.set(null);
@@ -76,6 +97,7 @@ export class ProfilePage {
   private async saveProfile(change: {
     bloodType?: BloodType | null;
     notes?: string | null;
+    pulseAlarm?: number;
   }) {
     const current = this.profile();
     this.failed.set(false);

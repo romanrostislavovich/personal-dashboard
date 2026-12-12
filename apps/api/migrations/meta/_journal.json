@@ -981,6 +981,13 @@
       "when": 1796600052404,
       "tag": "0139_drop_place_questions",
       "breakpoints": true
+    },
+    {
+      "idx": 140,
+      "version": "7",
+      "when": 1797103459381,
+      "tag": "0140_health_pulse_alarm",
+      "breakpoints": true
     }
   ]
 }

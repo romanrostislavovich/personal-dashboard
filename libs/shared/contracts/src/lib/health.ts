@@ -1,5 +1,6 @@
 import {z} from 'zod';
 import {CanonicalValue, LabFlag} from './health-labs';
+import {pulseAlarmSchema} from './health-pulse';
 import {LocalDate} from './local-date';
 
 /**
@@ -409,6 +410,8 @@ export const healthProfileInputSchema = z.object({
   notes: optionalText(5000),
   /** Left out — kept as they are. */
   emergencyContacts: z.array(emergencyContactSchema).max(5).optional(),
+  /** The pulse alarm's threshold, bpm (health-pulse.ts); left out — kept as it is. */
+  pulseAlarm: pulseAlarmSchema.optional(),
 });
 export type HealthProfileInput = z.input<typeof healthProfileInputSchema>;
 
@@ -476,6 +479,8 @@ export interface HealthProfile {
   bloodType: BloodType | null;
   notes: string | null;
   emergencyContacts: EmergencyContact[];
+  /** The pulse alarm's threshold, bpm: 170 when none was set. */
+  pulseAlarm: number;
   allergies: HealthAllergy[];
   /** The latest first. */
   vaccinations: HealthVaccination[];

@@ -17,6 +17,7 @@ Contents:
 2. [Every daily number Links has](#every-daily-number-links-has) — the catalogue
 3. [The phone](#the-phone-the-android-app) · [The computer](#the-computer-the-desktop-app) ·
    [The browser](#the-browser-the-chrome-extension) · [The band](#the-band-google-health-api) ·
+   [The live pulse](#the-live-pulse-the-band-over-bluetooth) ·
    [Outside services](#outside-services) · [Typed in](#typed-in-by-the-user) ·
    [The dashboard itself](#the-dashboard-itself)
 4. [Moments, periods, projects, people](#moments-periods-projects-people)
@@ -460,6 +461,21 @@ API first and fills the gaps from the phone; the counted numbers come only from 
 | `health.band.skinTemp`    | degrees | the night's skin temperature delta |
 
 The minute and hour tables are the hourly series Links v2 will read (docs/proposals/links-v2.md).
+
+## The live pulse (the band over Bluetooth)
+
+🧪 **Built 2026-12-12, not yet run with the band.** The Fitbit Air's "Heart rate sharing"
+broadcasts the pulse over the Bluetooth LE Heart Rate Service (`0x180D` / `0x2A37`, about once a
+second). The app (`apps/mobile/.../pulse/PulseService.java`, a foreground service, switched on in
+Settings → Devices → "Live pulse") keeps the band connected and raises the **pulse alarm on the
+phone itself** — above the threshold of Health → Profile (170 by default) for 12 s, again only
+after it fell 10 below — docs/proposals/live-pulse.md. Each reading goes to
+`POST /api/medical/band/live` (device token): every 2 s while a dashboard is open, every 30 s
+otherwise, at once on an alarm or a lost band (`bpm: null`).
+
+**Nothing is stored**: the server keeps the latest reading in memory and passes it to the open
+dashboards (realtime event `pulse`; the alarm's rise as an urgent notification for the desktop
+app). No Links keys — the pulse of the minutes comes from Health Connect (above).
 
 ## The VPN (AmneziaWG on the server)
 

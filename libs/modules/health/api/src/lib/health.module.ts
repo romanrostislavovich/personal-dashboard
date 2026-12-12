@@ -26,6 +26,7 @@ import {BandDaysService} from './wearable/band-days.service';
 import {BandAiTools} from './wearable/band.ai-tools';
 import {BandController} from './wearable/band.controller';
 import {BandService} from './wearable/band.service';
+import {LivePulseService} from './wearable/live-pulse.service';
 import {WearableController} from './wearable/wearable.controller';
 import {WearableIntegrations} from './wearable/wearable.integrations';
 import {WearableJob} from './wearable/wearable.job';
@@ -73,6 +74,7 @@ import {WearableService} from './wearable/wearable.service';
     WearableIntegrations,
     BandDaysService,
     BandService,
+    LivePulseService,
     BandAiTools,
     BandLife,
   ],
