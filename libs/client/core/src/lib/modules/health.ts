@@ -63,6 +63,8 @@ export const HEALTH_READS = {
     apiRequest(`${BASE}/wearable/days`, query),
   /** A day of the band from the phone's Health Connect: by hours, its night, its reactions. */
   bandDay: (query: BandDayQuery) => apiRequest(`${BASE}/band/day`, query),
+  /** The latest live pulse the phone passed on (the next ones come as realtime events). */
+  livePulse: () => apiRequest(`${BASE}/band/live`),
 };
 
 /** Adds without an id, changes with one. */

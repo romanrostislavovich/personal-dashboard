@@ -24,12 +24,17 @@ import {
   bandDayQuerySchema,
   BandIngest,
   bandIngestSchema,
+  LivePulse,
+  LivePulseAnswer,
+  LivePulseReading,
+  livePulseInputSchema,
   MindfulnessInput,
   mindfulnessInputSchema,
   ReactionFeelingInput,
   reactionFeelingSchema,
 } from '@pd/contracts';
 import {BandService} from './band.service';
+import {LivePulseService} from './live-pulse.service';
 
 /** The band through the phone's Health Connect: `/api/medical/band`. */
 @Controller('medical/band')
@@ -37,7 +42,26 @@ export class BandController {
   constructor(
     private readonly band: BandService,
     private readonly devices: DeviceAuthService,
+    private readonly live: LivePulseService,
   ) {}
+
+  /** A reading of the live pulse from the phone (device token); nothing is stored. */
+  @Public()
+  @Post('live')
+  @HttpCode(200)
+  async livePulse(
+    @Headers('authorization') authorization: string | undefined,
+    @Body(new ZodValidationPipe(livePulseInputSchema)) body: LivePulseReading,
+  ): Promise<LivePulseAnswer> {
+    const device = await this.devices.authenticate(authorization);
+    return this.live.ingest(device.userId, body);
+  }
+
+  /** The latest live reading, for a page just opened. */
+  @Get('live')
+  livePulseNow(@CurrentUser() user: AuthUser): Promise<LivePulse> {
+    return this.live.current(user.id);
+  }
 
   /** The phone's upload, with its device token (`Authorization: Device <token>`). */
   @Public()

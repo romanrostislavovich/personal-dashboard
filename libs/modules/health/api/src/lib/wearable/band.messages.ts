@@ -19,6 +19,11 @@ const messages = {
     } satisfies Record<ReactionFeeling, string>,
     saved: (feeling: string) => `Noted: ${feeling}.`,
     gone: 'This reaction is gone.',
+    pulseAlarm: {
+      title: (bpm: number) => `🚨 Pulse ${bpm}`,
+      body: (threshold: number) =>
+        `Your pulse has been above ${threshold} for more than 10 seconds. Stop and breathe; if you feel unwell, call for help.`,
+    },
   },
   ru: {
     reaction: {
@@ -36,6 +41,11 @@ const messages = {
     } satisfies Record<ReactionFeeling, string>,
     saved: (feeling: string) => `Отмечено: ${feeling}.`,
     gone: 'Этой реакции больше нет.',
+    pulseAlarm: {
+      title: (bpm: number) => `🚨 Пульс ${bpm}`,
+      body: (threshold: number) =>
+        `Пульс выше ${threshold} дольше 10 секунд. Остановись и подыши; если плохо — зови на помощь.`,
+    },
   },
 };
 

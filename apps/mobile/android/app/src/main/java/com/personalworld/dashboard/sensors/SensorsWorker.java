@@ -208,6 +208,7 @@ public class SensorsWorker extends Worker {
         PlacesService.start(getApplicationContext());
         // Restarted when Android or MIUI stopped it.
         VoiceService.start(getApplicationContext());
+        com.personalworld.dashboard.pulse.PulseService.start(getApplicationContext());
         // …the updates Android delivers by itself if it does not (an app update drops them)…
         LocationUpdatesReceiver.subscribe(getApplicationContext());
         // …and a fix of its own, which works while the app is on the screen.

@@ -91,6 +91,23 @@
             android:exported="false"
             android:foregroundServiceType="microphone" />
 
+        <!-- The live pulse from the band over Bluetooth, all the time (pulse/PulseService). -->
+        <service
+            android:name=".pulse.PulseService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+        <!-- The red screen of the pulse alarm, over the lock screen (pulse/PulseAlarm). -->
+        <activity
+            android:name=".pulse.PulseAlarmActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen" />
+
         <!-- The location Android delivers in the background (sensors/LocationUpdatesReceiver). -->
         <receiver
             android:name=".sensors.LocationUpdatesReceiver"
@@ -173,6 +190,17 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- The live pulse (pulse/): the band over Bluetooth LE, kept connected in a foreground
+         service; the alarm over the lock screen and other apps, with sound and vibration. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- The dashboard switches the VPN's tunnel in AmneziaWG (vpn/AmneziaVpnPlugin.java). -->
     <uses-permission android:name="org.amnezia.awg.permission.CONTROL_TUNNELS" />
     <uses-permission

@@ -2,6 +2,7 @@ import {Injectable, OnModuleInit} from '@nestjs/common';
 import {AiService, PERIOD_PARAMETERS} from '@pd/api-core';
 import {z} from 'zod';
 import {BandService} from './band.service';
+import {LivePulseService} from './live-pulse.service';
 import {WearableService} from './wearable.service';
 
 const dayArgs = z.object({day: z.iso.date()});
@@ -17,6 +18,7 @@ export class BandAiTools implements OnModuleInit {
     private readonly ai: AiService,
     private readonly wearable: WearableService,
     private readonly band: BandService,
+    private readonly live: LivePulseService,
   ) {}
 
   onModuleInit(): void {
@@ -59,6 +61,18 @@ export class BandAiTools implements OnModuleInit {
           minutesWithPulse: minutes.filter(m => m.bpm !== null).length,
         };
       },
+    });
+
+    this.ai.registerTool({
+      name: 'health_live_pulse',
+      module: 'health',
+      description:
+        "The user's pulse right now, from the band over Bluetooth through the phone: bpm " +
+        '(null — no signal), at (when measured), threshold (the alarm above it), alarm (on ' +
+        'now). A reading older than 15 s is no signal. Nothing of it is stored; the history ' +
+        'is in health_band_day.',
+      parameters: {type: 'object', properties: {}},
+      handler: userId => this.live.current(userId),
     });
   }
 }

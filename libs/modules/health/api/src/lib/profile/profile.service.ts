@@ -11,6 +11,7 @@ import {
   healthProfileInputSchema,
   HealthVaccination,
   healthVaccinationInputSchema,
+  PULSE_ALARM_DEFAULT,
 } from '@pd/contracts';
 import {and, desc, eq} from 'drizzle-orm';
 import {z} from 'zod';
@@ -67,6 +68,7 @@ export async function readProfile(
     bloodType: profile?.bloodType ?? null,
     notes: profile?.notes ?? null,
     emergencyContacts: readContacts(profile?.emergencyContacts ?? null),
+    pulseAlarm: profile?.pulseAlarm ?? PULSE_ALARM_DEFAULT,
     // The substances are encrypted: sorted here, a severe allergy first.
     allergies: allergies.map(toAllergy).sort(bySeverity),
     vaccinations: vaccinations.map(toVaccination),
@@ -96,6 +98,7 @@ export class ProfileService {
       ...(input.emergencyContacts
         ? {emergencyContacts: JSON.stringify(input.emergencyContacts)}
         : {}),
+      ...(input.pulseAlarm === undefined ? {} : {pulseAlarm: input.pulseAlarm}),
     };
     await this.db
       .insert(healthProfiles)

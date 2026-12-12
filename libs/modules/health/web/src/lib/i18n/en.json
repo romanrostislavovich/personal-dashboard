@@ -428,7 +428,9 @@
       "title": "Operation",
       "performedOn": "Date",
       "clinic": "Clinic"
-    }
+    },
+    "pulseAlarm": "Pulse alarm above",
+    "pulseAlarmHint": "The live pulse's alarm, {{min}}–{{max}}"
   },
   "ice": {
     "title": "ICE card — in case of emergency",
@@ -623,6 +625,42 @@
       "night": "Last night",
       "empty": "No data from the band yet.",
       "open": "Open"
+    },
+    "live": {
+      "title": "Live pulse",
+      "bpm": "bpm",
+      "noSignal": "No signal",
+      "never": "Nothing from the band yet: turn the live pulse on in the phone app",
+      "ago": {
+        "s": "Last seen {{n}} s ago",
+        "min": "Last seen {{n}} min ago",
+        "h": "Last seen {{n}} h ago",
+        "d": "Last seen {{n}} d ago"
+      },
+      "alarm": "Alarm: above {{threshold}}!",
+      "threshold": "Alarm above {{threshold}}",
+      "setThreshold": "Threshold",
+      "setup": "On the phone",
+      "device": {
+        "title": "Live pulse",
+        "hint": "The pulse from the band every second, and an alarm you cannot miss",
+        "enable": "Follow the pulse (alarm above {{threshold}})",
+        "needBluetooth": "Allow \"Nearby devices\" to connect to the band.",
+        "needNotifications": "Allow notifications, or the alarm cannot show.",
+        "needFullScreen": "Allow full-screen notifications: the alarm over the lock screen.",
+        "needOverlay": "Allow \"Display over other apps\": the alarm at once while you use the phone.",
+        "allow": "Allow",
+        "states": {
+          "off": "Off",
+          "searching": "Looking for the band…",
+          "connecting": "Connecting…",
+          "connected": "Connected",
+          "lost": "No signal"
+        },
+        "test": "Test the alarm",
+        "forget": "Look for another band",
+        "about": "On the band, turn on \"Heart rate sharing\" in the Google Health app (the band's settings) and keep it on. The phone keeps the band connected in the background; the alarm (sound at full volume, vibration, a red screen) comes when the pulse stays above the threshold for 12 seconds, even without internet. The threshold is set in Health → Profile. Sharing uses more of the band's battery."
+      }
     }
   },
   "life": {

@@ -41,6 +41,11 @@ reading (diary photos too), "Share" from other apps (`share-target.ts`, the nati
   (resting pulse, SpO2, zone minutes) comes from the **Google Health API**, which replaces the
   Fitbit Web API (switched off on 2026-11-02); a Google Cloud project in "testing" mode may need
   a new consent every 7 days.
+- **The live pulse** (2026-12-12): the band's "Heart rate sharing" read over Bluetooth by
+  `pulse/PulseService.java`, kept on all the time; the pulse alarm (threshold of Health → Profile, 170) is decided on the phone and shown by `pulse/PulseAlarm.java` — full screen over the lock
+  screen, the alarm's sound at full volume, vibration — "like the emergency alerts". Android must
+  allow "Nearby devices", notifications, full-screen notifications and "Display over other apps";
+  the card in Settings → Devices asks for each (docs/proposals/live-pulse.md).
 
 ## Building
 

@@ -17,4 +17,18 @@
     <string name="voice_not_heard">Не расслышал.</string>
     <string name="voice_no_server">Нет связи с дашбордом.</string>
     <string name="inbox_not_sent">Не отправилось: нет связи. Нажми, чтобы ответить в приложении.</string>
+    <!-- Живой пульс с браслета (pulse/PulseService, PulseAlarm) -->
+    <string name="pulse_channel">Живой пульс</string>
+    <string name="pulse_alarm_channel">Тревога по пульсу</string>
+    <string name="pulse_searching">Ищу браслет…</string>
+    <string name="pulse_connecting">Подключаюсь к браслету…</string>
+    <string name="pulse_no_signal">Пульс: нет сигнала</string>
+    <string name="pulse_now">Пульс %1$d</string>
+    <string name="pulse_threshold">Тревога выше %1$d</string>
+    <string name="pulse_bluetooth_off">Bluetooth выключен</string>
+    <string name="pulse_not_found">Браслет, транслирующий пульс, не найден</string>
+    <string name="pulse_not_shared">Браслет не транслирует пульс: включи «Трансляцию пульса»</string>
+    <string name="pulse_alarm_title">🚨 Пульс %1$d</string>
+    <string name="pulse_alarm_text">Пульс выше %1$d дольше 10 секунд. Остановись и подыши. Если плохо — зови на помощь.</string>
+    <string name="pulse_alarm_fine">Я в порядке</string>
 </resources>

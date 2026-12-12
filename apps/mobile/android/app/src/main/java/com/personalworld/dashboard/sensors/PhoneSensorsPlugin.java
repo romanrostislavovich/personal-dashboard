@@ -244,6 +244,7 @@ public class PhoneSensorsPlugin extends Plugin {
         guarded(call, () -> {
             SensorsWorker.cancel(getContext());
             VoiceService.stop(getContext());
+            com.personalworld.dashboard.pulse.PulseService.stop(getContext());
             new SensorsStore(getContext()).clear();
             call.resolve();
         });

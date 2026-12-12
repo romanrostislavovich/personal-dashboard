@@ -4,6 +4,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
 import com.personalworld.dashboard.inbox.NotificationShadePlugin;
+import com.personalworld.dashboard.pulse.LivePulsePlugin;
+import com.personalworld.dashboard.pulse.PulseService;
 import com.personalworld.dashboard.sensors.PhoneSensorsPlugin;
 import com.personalworld.dashboard.sensors.PlacesService;
 import com.personalworld.dashboard.sensors.SensorsWorker;
@@ -20,6 +22,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ShareTargetPlugin.class);
         registerPlugin(NotificationShadePlugin.class);
         registerPlugin(AmneziaVpnPlugin.class);
+        registerPlugin(LivePulsePlugin.class);
         super.onCreate(savedInstanceState);
         ShareTargetPlugin.receive(this, getIntent());
         SensorsWorker.ensureScheduled(this);
@@ -39,5 +42,6 @@ public class MainActivity extends BridgeActivity {
         // app comes up it is made sure to run (and after the location was just allowed).
         PlacesService.start(this);
         VoiceService.start(this);
+        PulseService.start(this);
     }
 }

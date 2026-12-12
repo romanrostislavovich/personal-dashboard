@@ -70,6 +70,22 @@ export const healthModule: WebDashboardModule = {
       loadComponent: () =>
         import('./wearable/band.widget').then(m => m.BandWidget),
     },
+    {
+      id: 'health.live-pulse',
+      size: 'small',
+      loadComponent: () =>
+        import('./wearable/live-pulse.widget').then(m => m.LivePulseWidget),
+    },
+  ],
+  // The live pulse from the band and its alarm, in the Android app: Settings → Devices.
+  devices: [
+    {
+      id: 'health.live-pulse',
+      loadComponent: () =>
+        import('./wearable/live-pulse-device.component').then(
+          m => m.LivePulseDeviceComponent,
+        ),
+    },
   ],
   commands: [
     {

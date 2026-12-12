@@ -15,6 +15,7 @@ import {today} from './band-format';
 import {BandDayComponent} from './band-day.component';
 import {BandMindComponent} from './band-mind.component';
 import {BandTrendsComponent} from './band-trends.component';
+import {LivePulseComponent} from './live-pulse.component';
 
 const VIEWS = ['day', 'trends', 'mind'] as const;
 type View = (typeof VIEWS)[number];
@@ -37,8 +38,10 @@ type View = (typeof VIEWS)[number];
     BandDayComponent,
     BandMindComponent,
     BandTrendsComponent,
+    LivePulseComponent,
   ],
   template: `
+    <pd-live-pulse />
     @if (status.value(); as s) {
       @if (!s.connected && !s.firstDay) {
         <pd-empty-state

@@ -6,6 +6,7 @@ import {
   BandDayQuery,
   HealthRecord,
   IcdDictionary,
+  LivePulse,
   WearableDay,
   WearableDaysQuery,
   WearableStatus,
@@ -48,6 +49,11 @@ export class HealthApi {
       const day = query();
       return day ? HEALTH_READS.bandDay(day) : undefined;
     });
+  }
+
+  /** The latest live pulse; the next readings come as realtime events (LivePulseFeed). */
+  livePulse() {
+    return httpResource<LivePulse>(() => HEALTH_READS.livePulse());
   }
 
   searchIcd(q: string) {

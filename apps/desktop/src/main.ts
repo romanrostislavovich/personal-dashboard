@@ -674,8 +674,28 @@ function registerIpc(): void {
         body,
         route,
         now,
-      }: {title: string; body: string; route?: string; now?: boolean},
+        urgent,
+      }: {
+        title: string;
+        body: string;
+        route?: string;
+        now?: boolean;
+        urgent?: boolean;
+      },
     ) => {
+      const open = () => {
+        showWindow();
+        if (route) {
+          mainWindow?.webContents.send('desktop:navigate', route);
+        }
+      };
+      // The pulse alarm: never held, stays on the screen, and the window comes up blinking.
+      if (urgent) {
+        notify(title, body, open, true);
+        open();
+        mainWindow?.flashFrame(true);
+        return;
+      }
       // A focus part is quiet: the notification waits, and its end says how many there were.
       // The test the user pressed (`now`) shows at once.
       if (!now && tracker.focus.working) {
@@ -687,12 +707,7 @@ function registerIpc(): void {
         tracker.holdDuringMeeting();
         return;
       }
-      notify(title, body, () => {
-        showWindow();
-        if (route) {
-          mainWindow?.webContents.send('desktop:navigate', route);
-        }
-      });
+      notify(title, body, open);
     },
   );
 }
@@ -819,7 +834,12 @@ async function askConsent(kind: ContextKind, server: string): Promise<boolean> {
   return result.response === 1;
 }
 
-function notify(title: string, body: string, onClick: () => void): void {
+function notify(
+  title: string,
+  body: string,
+  onClick: () => void,
+  urgent = false,
+): void {
   if (!Notification.isSupported()) {
     return;
   }
@@ -827,6 +847,10 @@ function notify(title: string, body: string, onClick: () => void): void {
     title,
     body,
     icon: join(__dirname, 'assets', 'icon.png'),
+    // Urgent (the pulse alarm): Windows keeps it until it is clicked, with its sound.
+    ...(urgent
+      ? {timeoutType: 'never' as const, urgency: 'critical' as const}
+      : {}),
   });
   notification.on('click', onClick);
   notification.show();

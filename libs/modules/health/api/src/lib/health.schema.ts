@@ -181,6 +181,8 @@ export const healthProfiles = pgTable('health_profiles', {
   notes: encryptedText(),
   /** The contacts of the ICE card, as JSON (see emergencyContactSchema): encrypted too. */
   emergencyContacts: encryptedText(),
+  /** The live pulse's alarm threshold, bpm; `null` — the default (PULSE_ALARM_DEFAULT). */
+  pulseAlarm: integer(),
   updatedAt: updated(),
 });
 

@@ -24,4 +24,18 @@
     <string name="voice_not_heard">I did not catch that.</string>
     <string name="voice_no_server">No connection to the dashboard.</string>
     <string name="inbox_not_sent">Not sent: no connection. Tap to answer in the app.</string>
+    <!-- The live pulse from the band (pulse/PulseService, PulseAlarm) -->
+    <string name="pulse_channel">Live pulse</string>
+    <string name="pulse_alarm_channel">Pulse alarm</string>
+    <string name="pulse_searching">Looking for the band…</string>
+    <string name="pulse_connecting">Connecting to the band…</string>
+    <string name="pulse_no_signal">Pulse: no signal</string>
+    <string name="pulse_now">Pulse %1$d</string>
+    <string name="pulse_threshold">The alarm above %1$d</string>
+    <string name="pulse_bluetooth_off">Bluetooth is off</string>
+    <string name="pulse_not_found">No band broadcasting its pulse was found</string>
+    <string name="pulse_not_shared">The band does not share its pulse: turn on \"Heart rate sharing\"</string>
+    <string name="pulse_alarm_title">🚨 Pulse %1$d</string>
+    <string name="pulse_alarm_text">Your pulse has been above %1$d for more than 10 seconds. Stop and breathe. If you feel unwell, call for help.</string>
+    <string name="pulse_alarm_fine">I\'m fine</string>
 </resources>

@@ -1,4 +1,5 @@
 import {Achievement} from './achievements';
+import {LivePulse} from './health-pulse';
 
 /**
  * Events the server pushes to an open dashboard (`GET /api/events`, Server-Sent Events).
@@ -15,6 +16,11 @@ export type RealtimeEvent =
       system?: boolean;
       /** The page a click on it opens. */
       route?: string;
+      /**
+       * Must not be missed (the pulse alarm): shown even past the quiet hours, a focus part or a
+       * call, stays until clicked, and the desktop app brings its window up.
+       */
+      urgent?: boolean;
     }
   /** The bell changed: a notification came, was read or answered (on any device). */
   | {type: 'inbox'}
@@ -23,5 +29,10 @@ export type RealtimeEvent =
    * stops its tunnel; `killSwitch` picks the tunnel that blocks around the VPN.
    */
   | {type: 'vpn'; deviceId: string; up: boolean; killSwitch: boolean}
+  /**
+   * The live pulse from the band (Health → Band): every reading the phone passes on. `alarm`
+   * turned on — the desktop app shows a notification that stays and brings its window up.
+   */
+  | ({type: 'pulse'} & LivePulse)
   /** Keeps proxies from closing an idle connection; the client ignores it. */
   | {type: 'ping'};

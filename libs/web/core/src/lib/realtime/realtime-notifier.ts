@@ -79,13 +79,21 @@ export class RealtimeNotifier {
       }
     } else if (event.type === 'notification') {
       this.toasts.show({
-        icon: '🔔',
+        icon: event.urgent ? '🚨' : '🔔',
         title: event.title,
         text: event.body,
         route: event.route,
       });
-      // Not in the quiet hours, not for a section kept off the computer (the server tells).
-      if (event.system !== false) {
+      if (event.urgent) {
+        // The pulse alarm: always, the window focused or not, past a focus part or a call.
+        this.desktop?.notify?.({
+          title: event.title,
+          body: event.body,
+          route: event.route,
+          urgent: true,
+        });
+      } else if (event.system !== false) {
+        // Not in the quiet hours, not for a section kept off the computer (the server tells).
         this.notifyDesktop(event.title, event.body, event.route);
       }
     }

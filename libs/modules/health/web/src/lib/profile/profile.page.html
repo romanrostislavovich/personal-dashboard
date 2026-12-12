@@ -19,6 +19,23 @@
             }
           </mat-select>
         </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic" class="pulse">
+          <mat-label>{{ 'health.profile.pulseAlarm' | transloco }}</mat-label>
+          <input
+            matInput
+            type="number"
+            inputmode="numeric"
+            [min]="pulseMin"
+            [max]="pulseMax"
+            [value]="profile.pulseAlarm"
+            (change)="setPulseAlarm($any($event.target).value)"
+          />
+          <span matTextSuffix>{{ 'health.band.live.bpm' | transloco }}</span>
+          <mat-hint>{{
+            'health.profile.pulseAlarmHint'
+              | transloco: {min: pulseMin, max: pulseMax}
+          }}</mat-hint>
+        </mat-form-field>
       </div>
       <mat-form-field subscriptSizing="dynamic">
         <mat-label>{{ 'health.profile.notes' | transloco }}</mat-label>
