@@ -32,8 +32,19 @@ export async function currentBundle(): Promise<string | null> {
   return match?.[1] ?? null;
 }
 
+/**
+ * The download under way. A check on resume and the periodic one could start together: the second
+ * one removed the folder the first had just switched to, and the app showed an error page.
+ */
+let fetching: Promise<void> | null = null;
+
 /** Takes the server's interface if it differs from the one shown (and is not unpacked yet). */
-export async function fetchNewerBundle(server: string): Promise<void> {
+export function fetchNewerBundle(server: string): Promise<void> {
+  fetching ??= download(server).finally(() => (fetching = null));
+  return fetching;
+}
+
+async function download(server: string): Promise<void> {
   const response = await fetch(`${server}${UPDATES_PATH}/bundle.json`, {
     cache: 'no-store',
   });
@@ -92,12 +103,22 @@ export async function applyPendingBundle(): Promise<void> {
     return;
   }
   localStorage.removeItem(PENDING_KEY);
+  // A folder that went missing would leave the app on an error page until a new APK.
+  const index = await Filesystem.stat({
+    path: `${BUNDLES_DIR}/${pending.version}/index.html`,
+    directory: Directory.Data,
+  }).catch(() => null);
+  if (!index) {
+    return;
+  }
   await WebView.setServerBasePath({path: pending.path});
   await WebView.persistServerBasePath();
 }
 
 /** The folders of interfaces neither shown nor waiting: they only take space. */
 export async function removeOldBundles(): Promise<void> {
+  // A folder being unpacked is not "pending" yet: wait for it.
+  await fetching?.catch(() => undefined);
   const keep = new Set([await currentBundle(), pendingBundle()?.version]);
   const {files} = await Filesystem.readdir({
     path: BUNDLES_DIR,
