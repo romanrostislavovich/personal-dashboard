@@ -37,5 +37,5 @@
     <string name="pulse_not_shared">The band does not share its pulse: turn on \"Heart rate sharing\"</string>
     <string name="pulse_alarm_title">🚨 Pulse %1$d</string>
     <string name="pulse_alarm_text">Your pulse has been above %1$d for more than 10 seconds. Stop and breathe. If you feel unwell, call for help.</string>
-    <string name="pulse_alarm_fine">I\'m fine</string>
+    <string name="pulse_alarm_fine">Got it</string>
 </resources>
