@@ -6,6 +6,11 @@ const DAY_MS = 24 * HOUR_MS;
 const EXPIRING_DAYS = 14;
 /** Without a threshold of its own, a connection is stale after two days without a refresh. */
 export const DEFAULT_STALE_HOURS = 48;
+/**
+ * A failed refresh is told about only when the last good one is older than this: a site that did
+ * not answer once (a timeout) mends itself at the next hourly refresh.
+ */
+const ERROR_GRACE_HOURS = 12;
 
 /** A connection as its section reports it (see IntegrationSource). */
 export interface IntegrationReport {
@@ -57,12 +62,16 @@ export function isTrouble(state: IntegrationState): boolean {
 
 /** What to tell the user about: the connections whose trouble is new since the last time. */
 export function newTroubles(
-  statuses: Pick<IntegrationStatus, 'id' | 'state'>[],
+  statuses: Pick<IntegrationStatus, 'id' | 'state' | 'lastSyncedAt'>[],
   told: ReadonlyMap<string, IntegrationState>,
+  now: Date,
 ): {tell: string[]; forget: string[]} {
   const tell = statuses
     .filter(
-      status => isTrouble(status.state) && told.get(status.id) !== status.state,
+      status =>
+        isTrouble(status.state) &&
+        told.get(status.id) !== status.state &&
+        !isBlip(status, now),
     )
     .map(status => status.id);
   // Back in order, or disconnected: the next trouble is told again.
@@ -71,4 +80,17 @@ export function newTroubles(
   );
   const forget = [...told.keys()].filter(id => !troubled.has(id));
   return {tell, forget};
+}
+
+/** An error right after a good refresh: likely a one-off, so it waits for the next check. */
+function isBlip(
+  status: Pick<IntegrationStatus, 'state' | 'lastSyncedAt'>,
+  now: Date,
+): boolean {
+  return (
+    status.state === 'error' &&
+    status.lastSyncedAt !== null &&
+    now.getTime() - new Date(status.lastSyncedAt).getTime() <
+      ERROR_GRACE_HOURS * HOUR_MS
+  );
 }

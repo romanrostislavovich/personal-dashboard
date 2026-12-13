@@ -152,7 +152,7 @@ export class IntegrationsService implements OnModuleInit {
     const told = new Map<string, IntegrationState>(
       rows.map(row => [row.integrationId, row.state]),
     );
-    const {tell, forget} = newTroubles(statuses, told);
+    const {tell, forget} = newTroubles(statuses, told, new Date());
     if (forget.length) {
       await this.db
         .delete(integrationAlerts)
