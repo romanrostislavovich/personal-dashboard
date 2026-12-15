@@ -312,7 +312,7 @@ export function projectsApi(api: ApiClient) {
 export function achievementsApi(api: ApiClient) {
   return {
     list: () => api.read<Achievement[]>(CORE_READS.achievements()),
-    /** Counts all achievements again; what is not earned today is taken back. */
+    /** Counts all achievements now; it only adds, never takes one back. */
     recount: () => api.post<void>(`${API_PATHS.achievements}/recount`, {}),
   };
 }

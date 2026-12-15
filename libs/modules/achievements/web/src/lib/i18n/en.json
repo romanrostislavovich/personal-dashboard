@@ -19,9 +19,11 @@
     "legendary": "Legendary"
   },
   "recount": "Recount",
-  "recountConfirm": "Count all achievements again? The ones whose condition is not met today are taken back (they stay in the trash for 30 days).",
   "emptyTitle": "No achievements counted yet",
   "recountNow": "Count now",
   "failed": "Could not load the achievements.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "secret": "Secret",
+  "archive": "Archive",
+  "archiveNote": "Achievements that can no longer be earned. They are yours, and their XP still counts in your level."
 }

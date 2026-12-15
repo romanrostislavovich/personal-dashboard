@@ -24,6 +24,10 @@ const messages = {
       epic: 'Epic',
       legendary: 'Legendary',
     },
+    hiddenAchievementHint: 'A secret. It opens by itself, along the way.',
+    archivedAchievementTitle: 'An achievement from the past',
+    archivedAchievementDescription:
+      'It can no longer be earned, but it is yours.',
     morningDigestTitle: '☀️ Good morning',
     aiLanguage: 'English',
     askUsage:
@@ -122,6 +126,9 @@ Settings → Sync on the computer: "Resync everything" usually fixes it.`,
       epic: 'Эпическая',
       legendary: 'Легендарная',
     },
+    hiddenAchievementHint: 'Секрет. Откроется сам, по ходу жизни.',
+    archivedAchievementTitle: 'Ачивка из прошлого',
+    archivedAchievementDescription: 'Её больше нельзя получить, но она твоя.',
     morningDigestTitle: '☀️ Доброе утро',
     aiLanguage: 'Russian',
     askUsage:

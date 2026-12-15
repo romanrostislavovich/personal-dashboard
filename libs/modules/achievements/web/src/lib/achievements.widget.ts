@@ -96,9 +96,13 @@ export class AchievementsWidget {
     });
   }
 
-  protected readonly total = computed(() => this.list().length);
+  /** "N of M" counts what can be earned now; the archive is not part of it. */
+  private readonly active = computed(() =>
+    this.list().filter(a => !a.archived),
+  );
+  protected readonly total = computed(() => this.active().length);
   protected readonly unlocked = computed(() =>
-    this.list().filter(a => a.unlockedAt),
+    this.active().filter(a => a.unlockedAt),
   );
 
   protected readonly latest = computed(() =>

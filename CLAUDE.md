@@ -20,13 +20,14 @@ Architecture and rules: `docs/architecture.md`. Quick start: `README.md`. Contri
 - After every change, check whether `README.md` needs updating (sections, integrations, features)
   and update it in the same change.
 - When a module or a tab is added or changed, update its achievements (`*.achievements.ts`): new
-  ones for what it now counts, and none left that can no longer be reached.
+  ones for what it now counts, and none left that can no longer be reached. Design them (and
+  quests) by the `quest-design` skill.
 - After adding a new library, restart `npm run dev` (path aliases are read only on start).
 
 ## Skills and hooks (`.claude/`)
 
 - Skills: `/deploy`, `/new-module`, `/new-tab`, `/architecture-review`, `/migration`,
-  `/verify-ui`, `/phone`, `/bug`, `/team-review` — the project's checklists; use them instead of
+  `/verify-ui`, `/phone`, `/bug`, `/team-review`, `/quest-design` — the project's checklists; use them instead of
   doing these from memory.
 - Agents — the development team (`.claude/agents/`): `analyst` before the code of a feature (the
   questions to the owner and a proposal); `frontend-reviewer`, `backend-reviewer`,

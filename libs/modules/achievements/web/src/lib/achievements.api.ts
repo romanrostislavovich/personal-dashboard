@@ -15,7 +15,7 @@ export class AchievementsApi {
     });
   }
 
-  /** Counts all achievements again; what is not earned today is taken back. */
+  /** Counts all achievements now; it only adds, never takes one back. */
   recount() {
     return fromCore(() => this.achievements.recount());
   }
