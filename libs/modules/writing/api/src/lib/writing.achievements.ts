@@ -31,23 +31,12 @@ export class WritingAchievements implements OnModuleInit {
           {en: 'Clean copy', ru: 'Чистовик'},
           {en: '50 fixes taken', ru: '50 принятых исправлений'},
         ],
-        [
-          250,
-          '📚',
-          {en: 'The proofreader', ru: 'Корректор'},
-          {en: '250 fixes taken', ru: '250 принятых исправлений'},
-        ],
+
         [
           1000,
           '🖋️',
           {en: 'The editor', ru: 'Редактор'},
           {en: '1,000 fixes taken', ru: '1 000 принятых исправлений'},
-        ],
-        [
-          5000,
-          '🏆',
-          {en: 'A flawless pen', ru: 'Безупречное перо'},
-          {en: '5,000 fixes taken', ru: '5 000 принятых исправлений'},
         ],
       ),
     });

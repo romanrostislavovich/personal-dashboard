@@ -8,7 +8,7 @@ import {DB, Database} from '../database/database.module';
 import {LifeService} from '../life/life.service';
 import {securityFindings} from '../security/security.schema';
 import {UsersService} from '../users/users.service';
-import {achievementTiers} from './achievement-metric';
+import {achievementTiers, hideGoals} from './achievement-metric';
 import {AchievementsService} from './achievements.service';
 
 /** How many sections tell about one day for it to be a full day. */
@@ -142,34 +142,41 @@ export class SectionsAchievements implements OnModuleInit {
           .where(eq(automationRules.userId, userId));
         return row?.value ?? 0;
       },
-      tiers: achievementTiers(
-        [
-          10,
-          '⚙️',
-          {en: 'It runs by itself', ru: 'Работает само'},
-          {
-            en: 'Automations ran 10 times',
-            ru: 'Автоматизации сработали 10 раз',
-          },
-        ],
-        [
-          100,
-          '🏭',
-          {en: 'A small factory', ru: 'Маленький завод'},
-          {
-            en: 'Automations ran 100 times',
-            ru: 'Автоматизации сработали 100 раз',
-          },
-        ],
-        [
-          1000,
-          '🤖',
-          {en: 'Autopilot', ru: 'Автопилот'},
-          {
-            en: 'Automations ran 1,000 times',
-            ru: 'Автоматизации сработали 1 000 раз',
-          },
-        ],
+      tiers: hideGoals(
+        achievementTiers(
+          [
+            10,
+            '⚙️',
+            {en: 'It runs by itself', ru: 'Работает само'},
+            {
+              en: 'Automations ran 10 times',
+              ru: 'Автоматизации сработали 10 раз',
+            },
+          ],
+          [
+            100,
+            '🏭',
+            {en: 'A small factory', ru: 'Маленький завод'},
+            {
+              en: 'Automations ran 100 times',
+              ru: 'Автоматизации сработали 100 раз',
+            },
+          ],
+          [
+            1000,
+            '🤖',
+            {en: 'Autopilot', ru: 'Автопилот'},
+            {
+              en: 'Automations ran 1,000 times',
+              ru: 'Автоматизации сработали 1 000 раз',
+            },
+          ],
+        ),
+        [1000],
+        {
+          en: 'The top of this path. Keep going to find out.',
+          ru: 'Вершина этого пути. Продолжай — и узнаешь.',
+        },
       ),
     });
   }

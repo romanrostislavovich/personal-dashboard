@@ -5,7 +5,7 @@ import {vpnDays, vpnDeviceState} from './vpn.schema';
 
 const GB = 1024 ** 3;
 
-/** The VPN's achievements: devices in it, hours through it, gigabytes through it. */
+/** The VPN's achievements: the devices it covers. */
 @Injectable()
 export class VpnAchievements implements OnModuleInit {
   constructor(
@@ -36,61 +36,6 @@ export class VpnAchievements implements OnModuleInit {
             en: 'Three devices connected to your VPN',
             ru: 'Три устройства подключались к твоему VPN',
           },
-        ),
-      ],
-    });
-
-    this.achievements.register({
-      id: 'vpn.hours',
-      module: 'vpn',
-      measure: userId => this.hours(userId),
-      tiers: [
-        achievementTier(
-          10,
-          '🛡️',
-          {en: 'Under cover', ru: 'Под прикрытием'},
-          {en: '10 hours in the VPN', ru: '10 часов в VPN'},
-        ),
-        achievementTier(
-          100,
-          '🕶️',
-          {en: 'Invisible', ru: 'Невидимка'},
-          {en: '100 hours in the VPN', ru: '100 часов в VPN'},
-        ),
-        achievementTier(
-          1000,
-          '🛰️',
-          {en: 'Off the radar', ru: 'Вне радаров'},
-          {en: '1000 hours in the VPN', ru: '1000 часов в VPN'},
-        ),
-      ],
-    });
-
-    this.achievements.register({
-      id: 'vpn.traffic',
-      module: 'vpn',
-      measure: userId => this.gigabytes(userId),
-      tiers: [
-        achievementTier(
-          1,
-          '📦',
-          {en: 'The first gigabyte', ru: 'Первый гигабайт'},
-          {
-            en: '1 GB through your VPN',
-            ru: '1 ГБ через твой VPN',
-          },
-        ),
-        achievementTier(
-          10,
-          '🚚',
-          {en: 'A full truck', ru: 'Полный грузовик'},
-          {en: '10 GB through your VPN', ru: '10 ГБ через твой VPN'},
-        ),
-        achievementTier(
-          100,
-          '🚢',
-          {en: 'A cargo ship', ru: 'Контейнеровоз'},
-          {en: '100 GB through your VPN', ru: '100 ГБ через твой VPN'},
         ),
       ],
     });

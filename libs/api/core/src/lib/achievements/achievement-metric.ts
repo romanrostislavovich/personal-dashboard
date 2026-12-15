@@ -92,6 +92,28 @@ export function achievementTiers(
 }
 
 /**
+ * Makes a tier a secret: "???" with the hint until unlocked. Wrap one tier of a ladder or map a
+ * whole list: `achievementTiers(...).map(t => hiddenTier(t, hint))`.
+ */
+export function hiddenTier(
+  tier: AchievementTier,
+  hint?: LocalizedText,
+): AchievementTier {
+  return {...tier, hidden: true, hint};
+}
+
+/** Makes the tiers with these goals secrets (see `hiddenTier`). */
+export function hideGoals(
+  tiers: AchievementTier[],
+  goals: number[],
+  hint?: LocalizedText,
+): AchievementTier[] {
+  return tiers.map(tier =>
+    goals.includes(tier.goal) ? hiddenTier(tier, hint) : tier,
+  );
+}
+
+/**
  * Rarity by position, counted from the hardest tier: the last one is legendary
  * (only when a metric has 4+ tiers), then epic, then rare; the rest are common.
  * A single-tier metric is rare.

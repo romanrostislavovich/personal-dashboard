@@ -4,6 +4,7 @@ import {
   achievementTiers,
   DB,
   Database,
+  hideGoals,
 } from '@pd/api-core';
 import {healthConditions, HealthDiagnosis} from '@pd/contracts';
 import {and, count, eq, sql} from 'drizzle-orm';
@@ -17,7 +18,7 @@ import {
 
 /**
  * Health achievements reward taking care, never an illness: taking the medications on time,
- * day after day, a diagnosis taken off, the emergency card filled in, the vaccinations, a summary
+ * day after day, a diagnosis taken off, the emergency card filled in, a summary
  * given to a doctor. Nothing counts diagnoses, visits or results — a longer history of illness is
  * not an achievement.
  */
@@ -57,26 +58,6 @@ export class HealthAchievements implements OnModuleInit {
     });
 
     this.achievements.register({
-      id: 'health.vaccinations',
-      module: 'health',
-      measure: userId => this.count(healthVaccinations, userId),
-      tiers: achievementTiers(
-        [
-          1,
-          '💉',
-          {en: 'Vaccinated', ru: 'Привит'},
-          {en: 'A vaccination written down', ru: 'Записана прививка'},
-        ],
-        [
-          5,
-          '🛡️',
-          {en: 'Protected', ru: 'Под защитой'},
-          {en: '5 vaccinations written down', ru: 'Записано 5 прививок'},
-        ],
-      ),
-    });
-
-    this.achievements.register({
       id: 'health.summary-shared',
       module: 'health',
       measure: userId => this.count(healthShares, userId),
@@ -112,87 +93,50 @@ export class HealthAchievements implements OnModuleInit {
       id: 'health.intake-streak',
       module: 'health',
       measure: userId => this.intakeStreak(userId),
-      tiers: achievementTiers(
-        [
-          7,
-          '💊',
-          {en: 'A week on schedule', ru: 'Неделя по графику'},
-          {
-            en: '7 days of medications in a row, every dose taken',
-            ru: '7 дней приёма лекарств подряд — все дозы приняты',
-          },
-        ],
-        [
-          30,
-          '🗓️',
-          {en: 'A month on schedule', ru: 'Месяц по графику'},
-          {
-            en: '30 days of medications in a row, every dose taken',
-            ru: '30 дней приёма лекарств подряд — все дозы приняты',
-          },
-        ],
-        [
-          100,
-          '🧭',
-          {en: 'Steady course', ru: 'Твёрдый курс'},
-          {
-            en: '100 days of medications in a row, every dose taken',
-            ru: '100 дней приёма лекарств подряд — все дозы приняты',
-          },
-        ],
-        [
-          365,
-          '🏔️',
-          {en: 'A year of care', ru: 'Год заботы'},
-          {
-            en: '365 days of medications in a row, every dose taken',
-            ru: '365 дней приёма лекарств подряд — все дозы приняты',
-          },
-        ],
-      ),
-    });
-
-    this.achievements.register({
-      id: 'health.intakes-taken',
-      module: 'health',
-      measure: userId => this.intakesTaken(userId),
-      tiers: achievementTiers(
-        [
-          30,
-          '✅',
-          {en: 'Thirty doses', ru: 'Тридцать доз'},
-          {
-            en: '30 doses taken on a reminder',
-            ru: '30 доз принято по напоминанию',
-          },
-        ],
-        [
-          100,
-          '📋',
-          {en: 'A hundred doses', ru: 'Сотня доз'},
-          {
-            en: '100 doses taken on a reminder',
-            ru: '100 доз принято по напоминанию',
-          },
-        ],
-        [
-          500,
-          '⏰',
-          {en: 'Like clockwork', ru: 'Как часы'},
-          {
-            en: '500 doses taken on a reminder',
-            ru: '500 доз принято по напоминанию',
-          },
-        ],
-        [
-          1000,
-          '🏅',
-          {en: 'A thousand doses', ru: 'Тысяча доз'},
-          {
-            en: '1,000 doses taken on a reminder',
-            ru: '1 000 доз принято по напоминанию',
-          },
-        ],
+      tiers: hideGoals(
+        achievementTiers(
+          [
+            7,
+            '💊',
+            {en: 'A week on schedule', ru: 'Неделя по графику'},
+            {
+              en: '7 days of medications in a row, every dose taken',
+              ru: '7 дней приёма лекарств подряд — все дозы приняты',
+            },
+          ],
+          [
+            30,
+            '🗓️',
+            {en: 'A month on schedule', ru: 'Месяц по графику'},
+            {
+              en: '30 days of medications in a row, every dose taken',
+              ru: '30 дней приёма лекарств подряд — все дозы приняты',
+            },
+          ],
+          [
+            100,
+            '🧭',
+            {en: 'Steady course', ru: 'Твёрдый курс'},
+            {
+              en: '100 days of medications in a row, every dose taken',
+              ru: '100 дней приёма лекарств подряд — все дозы приняты',
+            },
+          ],
+          [
+            365,
+            '🏔️',
+            {en: 'A year of care', ru: 'Год заботы'},
+            {
+              en: '365 days of medications in a row, every dose taken',
+              ru: '365 дней приёма лекарств подряд — все дозы приняты',
+            },
+          ],
+        ),
+        [365],
+        {
+          en: 'The top of this path. Keep going to find out.',
+          ru: 'Вершина этого пути. Продолжай — и узнаешь.',
+        },
       ),
     });
   }
@@ -246,19 +190,6 @@ export class HealthAchievements implements OnModuleInit {
       FROM (SELECT count(*) AS length FROM runs WHERE ok GROUP BY run) lengths
     `);
     return result.rows[0]?.streak ?? 0;
-  }
-
-  private async intakesTaken(userId: string): Promise<number> {
-    const [row] = await this.db
-      .select({value: count()})
-      .from(healthIntakes)
-      .where(
-        and(
-          eq(healthIntakes.userId, userId),
-          eq(healthIntakes.status, 'taken'),
-        ),
-      );
-    return row?.value ?? 0;
   }
 
   /**

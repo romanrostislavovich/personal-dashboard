@@ -1,12 +1,18 @@
 import {Inject, Injectable, OnModuleInit} from '@nestjs/common';
 import {
   AchievementsService,
+  achievementTier,
   achievementTiers,
   DB,
+  hiddenTier,
   Database,
 } from '@pd/api-core';
 import {count, eq, sql} from 'drizzle-orm';
-import {psychologyAssessments, psychologyEvents} from './psychology.schema';
+import {
+  psychologyAssessments,
+  psychologyEvents,
+  psychologyGentleDays,
+} from './psychology.schema';
 
 /**
  * Psychology achievements reward the regularity of watching oneself — a questionnaire month
@@ -21,6 +27,36 @@ export class PsychologyAchievements implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
+    // Support, not a prize for a hard day: it opens once, the first time one is gentle to oneself.
+    this.achievements.register({
+      id: 'psychology.gentle-day',
+      module: 'psychology',
+      measure: async userId =>
+        Math.min(
+          1,
+          await this.db.$count(
+            psychologyGentleDays,
+            eq(psychologyGentleDays.userId, userId),
+          ),
+        ),
+      tiers: [
+        hiddenTier(
+          achievementTier(
+            1,
+            '🫶',
+            {en: 'Gentle with myself', ru: 'Бережно к себе'},
+            {
+              en: 'The first gentle day: fewer things, more care',
+              ru: 'Первый бережный день: меньше дел, больше заботы',
+            },
+          ),
+          {
+            en: 'Not every day has to be a race.',
+            ru: 'Не каждый день должен быть гонкой.',
+          },
+        ),
+      ],
+    });
     this.achievements.register({
       id: 'psychology.checkin-months',
       module: 'psychology',

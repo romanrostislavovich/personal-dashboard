@@ -29,29 +29,12 @@ export class ScreenshotsAchievements implements OnModuleInit {
           {en: 'Snap', ru: 'Щёлк'},
           {en: 'The first screenshot', ru: 'Первый скриншот'},
         ],
-        [
-          10,
-          '🖼️',
-          {en: 'A little gallery', ru: 'Маленькая галерея'},
-          {en: '10 screenshots', ru: '10 скриншотов'},
-        ],
+
         [
           100,
           '🗂️',
           {en: 'An archive', ru: 'Архив'},
           {en: '100 screenshots', ru: '100 скриншотов'},
-        ],
-        [
-          500,
-          '🎞️',
-          {en: 'Screen archivist', ru: 'Архивариус экрана'},
-          {en: '500 screenshots', ru: '500 скриншотов'},
-        ],
-        [
-          1000,
-          '🏛️',
-          {en: 'A museum of the screen', ru: 'Музей экрана'},
-          {en: '1,000 screenshots', ru: '1 000 скриншотов'},
         ],
       ),
     });

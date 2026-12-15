@@ -5,7 +5,6 @@ import {DevelopmentLife} from './development.life';
 import {DevelopmentLinks} from './development.links';
 import {OpenSourceSearch} from './open-source/open-source.search';
 import {AccountTokensService} from './accounts/account-tokens.service';
-import {AccountsAchievements} from './accounts/accounts.achievements';
 import {AccountsAiTools} from './accounts/accounts.ai-tools';
 import {AccountsController} from './accounts/accounts.controller';
 import {AccountsDigest} from './accounts/accounts.digest';
@@ -76,7 +75,6 @@ import {WakatimeSpansService} from './wakatime/wakatime-spans.service';
     AccountsService,
     CodeAccountsService,
     AccountsJob,
-    AccountsAchievements,
     AccountsAiTools,
     AccountsDigest,
     AccountsServerActions,

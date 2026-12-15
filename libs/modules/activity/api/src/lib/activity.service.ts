@@ -98,6 +98,8 @@ export interface ActivityAllTime extends ActivityRecords {
 const INSERT_CHUNK = 500;
 /** A span is a few minutes long (the tracker cuts it); anything longer is a clock gone wrong. */
 const MAX_SPAN_SECONDS = 60 * 60;
+/** A weekend day under this long at the computer is a day of rest. */
+const REST_DAY_SECONDS = 60 * 60;
 
 /**
  * Time at the computer: what trackers send (stretches of time a window was in front) and what
@@ -634,6 +636,26 @@ export class ActivityService {
       category: categoryOf(row.app, categories, row.title),
       deviceId: row.deviceId,
     }));
+  }
+
+  /**
+   * Weekend days the computer was barely opened: the tracker saw it (so the day is known), but
+   * for less than REST_DAY_SECONDS. A rest the data can see — an achievement, never a nudge.
+   */
+  async restWeekendDays(userId: string): Promise<number> {
+    const timeZone = await this.timeZone(userId);
+    const s = activitySpans;
+    const local = sql`(${s.startedAt} AT TIME ZONE ${timeZone})`;
+    const result = await this.db.execute<{days: number}>(sql`
+      SELECT count(*)::int AS days FROM (
+        SELECT to_char(${local}, 'YYYY-MM-DD'), sum(${s.seconds}) AS seconds
+        FROM ${s}
+        WHERE ${s.userId} = ${userId} AND extract(isodow from ${local}) >= 6
+        GROUP BY 1
+      ) day
+      WHERE day.seconds < ${REST_DAY_SECONDS}
+    `);
+    return result.rows[0]?.days ?? 0;
   }
 
   /**
