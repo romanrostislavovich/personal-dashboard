@@ -28,6 +28,8 @@ export * from './lib/notifications/telegram/bot-command';
 export {TelegramBotService} from './lib/notifications/telegram/telegram-bot.service';
 export * from './lib/achievements/achievement-metric';
 export {AchievementsService} from './lib/achievements/achievements.service';
+export * from './lib/quests/quest-template';
+export {QuestsService} from './lib/quests/quests.service';
 export * from './lib/ai/ai-tool';
 export {
   type AiImage,

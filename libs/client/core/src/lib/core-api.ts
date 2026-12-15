@@ -3,6 +3,9 @@ import {
   AccessTokenInput,
   McpInfo,
   Achievement,
+  QuestSettings,
+  QuestSettingsInput,
+  QuestsOverview,
   AppInstallReport,
   AppsOverview,
   PushDeviceInput,
@@ -82,6 +85,7 @@ export const API_PATHS = {
   projects: '/api/projects',
   project: (id: string) => `/api/projects/${encodeURIComponent(id)}`,
   achievements: '/api/achievements',
+  quests: '/api/quests',
   notificationSettings: '/api/notifications/settings',
   telegram: '/api/notifications/telegram',
   telegramLink: '/api/notifications/telegram/link',
@@ -119,6 +123,9 @@ export const CORE_READS = {
   /** Search across all modules (the command palette). */
   search: (q: string) => apiRequest(API_PATHS.search, {q}),
   achievements: () => apiRequest(API_PATHS.achievements),
+  /** Today's and this week's quests, their XP and whether they wait (a gentle day). */
+  quests: () => apiRequest(API_PATHS.quests),
+  questSettings: () => apiRequest(`${API_PATHS.quests}/settings`),
   notificationSettings: () => apiRequest(API_PATHS.notificationSettings),
   /** What became of the latest notifications (sent, tried again, failed). */
   notificationLog: () => apiRequest(API_PATHS.notificationLog),
@@ -314,6 +321,20 @@ export function achievementsApi(api: ApiClient) {
     list: () => api.read<Achievement[]>(CORE_READS.achievements()),
     /** Counts all achievements now; it only adds, never takes one back. */
     recount: () => api.post<void>(`${API_PATHS.achievements}/recount`, {}),
+  };
+}
+
+/** Quests: made and completed by the server; the owner may skip one or swap today's once. */
+export function questsApi(api: ApiClient) {
+  return {
+    overview: () => api.read<QuestsOverview>(CORE_READS.quests()),
+    settings: () => api.read<QuestSettings>(CORE_READS.questSettings()),
+    saveSettings: (input: QuestSettingsInput) =>
+      api.put<QuestSettings>(`${API_PATHS.quests}/settings`, input),
+    skip: (id: string) =>
+      api.post<void>(`${API_PATHS.quests}/${encodeURIComponent(id)}/skip`, {}),
+    /** Swaps today's quests that are not done yet; once a day. */
+    reroll: () => api.post<void>(`${API_PATHS.quests}/reroll`, {}),
   };
 }
 

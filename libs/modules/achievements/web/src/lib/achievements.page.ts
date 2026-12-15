@@ -23,6 +23,7 @@ import {
 } from '@pd/web-core';
 import {firstValueFrom} from 'rxjs';
 import {AchievementCardComponent} from './achievement-card.component';
+import {AchievementsTabsComponent} from './achievements-tabs.component';
 import {AchievementsApi, lastLoaded} from './achievements.api';
 
 type Filter = 'all' | 'unlocked' | 'locked';
@@ -38,6 +39,7 @@ const RECENT_COUNT = 4;
     MatIconModule,
     TranslocoPipe,
     AchievementCardComponent,
+    AchievementsTabsComponent,
     EmptyStateComponent,
     LevelCardComponent,
   ],
@@ -65,6 +67,7 @@ const RECENT_COUNT = 4;
         {{ 'achievements.recount' | transloco }}
       </button>
     </header>
+    <pd-achievements-tabs />
 
     <div class="overview">
       <pd-level-card />

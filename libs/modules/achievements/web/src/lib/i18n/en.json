@@ -25,5 +25,35 @@
   "retry": "Try again",
   "secret": "Secret",
   "archive": "Archive",
-  "archiveNote": "Achievements that can no longer be earned. They are yours, and their XP still counts in your level."
+  "archiveNote": "Achievements that can no longer be earned. They are yours, and their XP still counts in your level.",
+  "tabs": {
+    "achievements": "Achievements",
+    "quests": "Quests"
+  },
+  "quests": {
+    "daily": "Today",
+    "weekly": "This week",
+    "done": "Done",
+    "below": "So far: {{value}}; counted when the day is over",
+    "difficulty": {
+      "easy": "easy",
+      "normal": "normal",
+      "hard": "hard"
+    },
+    "skip": "Skip — it costs nothing",
+    "reroll": "Other quests",
+    "offTitle": "Quests are off",
+    "offText": "Small goals for the day and the week, from your own usual numbers. Skipping one costs nothing.",
+    "turnOn": "Turn on",
+    "paused": "A gentle day: today's quests wait. The week's are still here, without any hurry.",
+    "overload": "There has been a lot lately: only rest quests for now.",
+    "emptyTitle": "No quests yet",
+    "empty": "They come in the morning, once the sections have a few weeks of numbers to start from.",
+    "xp": "Quests have given {{xp}} XP so far — it goes into the level.",
+    "failed": "Could not load the quests.",
+    "settings": "Quest settings",
+    "enabled": "Give quests",
+    "ai": "Let the assistant pick them (only template ids and numbers are sent)",
+    "modulesHint": "Sections quests may be about:"
+  }
 }

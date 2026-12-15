@@ -76,7 +76,8 @@
         "medium": "M",
         "large": "L"
       }
-    }
+    },
+    "quests": "Квесты на сегодня: {{done}} из {{total}}"
   },
   "projects": {
     "title": "Проекты",

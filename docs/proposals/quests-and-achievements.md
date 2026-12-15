@@ -51,10 +51,14 @@ achievements run as a background process that gives no reason to do anything.
 
 ## Stages
 
-1. Core of achievements: recount only adds, the archive, `hidden` and `hint`. ← now
+1. Core of achievements: recount only adds, the archive, `hidden` and `hint`. ✔
 2. Cut and rework the achievements module by module by the `quest-design` skill; weather gets
-   its first ones; Links achievements move to the "life" group.
-3. Quests: tables, templates, generator with the rules fallback, the tab and the widget line.
+   its first ones; Links achievements move to the "life" group. ✔
+3. Quests: tables, templates, generator with the rules fallback, the tab and the widget line. ✔
+   Templates: diary (an entry), tasks done, focus hours, a quiet night without the phone, steps,
+   sleep, a breathing session, habits kept (`habits.kept`, new). The quest XP already goes into
+   the level on the page; the server-side level is stage 4. Weather got no achievements: it
+   keeps no history of its own.
 4. Rewards: titles, the server-side level, game minutes, digest and summary.
 
 ## What else it touches

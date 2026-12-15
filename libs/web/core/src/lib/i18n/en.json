@@ -86,7 +86,8 @@
         "medium": "M",
         "large": "L"
       }
-    }
+    },
+    "quests": "Quests today: {{done}} of {{total}}"
   },
   "projects": {
     "title": "Projects",

@@ -10,6 +10,7 @@ import {
   projectOverviewQuerySchema,
 } from '@pd/contracts';
 import {AchievementsService} from '../achievements/achievements.service';
+import {QuestsService} from '../quests/quests.service';
 import {LifeService} from '../life/life.service';
 import {LinksService} from '../links/links.service';
 import {ProjectOverviewService} from '../links/project-overview.service';
@@ -62,6 +63,7 @@ export class CoreAiTools implements OnModuleInit {
     private readonly ai: AiService,
     private readonly projects: ProjectsService,
     private readonly achievements: AchievementsService,
+    private readonly quests: QuestsService,
     private readonly overviews: ProjectOverviewService,
     private readonly links: LinksService,
     private readonly life: LifeService,
@@ -97,17 +99,37 @@ export class CoreAiTools implements OnModuleInit {
       description:
         'Personal achievements: unlocked ones (unlockedAt) and progress on the rest. Some are ' +
         'for what the sections know together: a project known to several sections, a project ' +
-        'that pays for its hours, what goes with a good day, focus with music, gift ideas.',
+        'that pays for its hours, what goes with a good day, focus with music, gift ideas. ' +
+        "`quests` — today's and this week's quests (target, progress, status), the XP of done " +
+        'ones, whether they wait (a gentle day).',
       parameters: NO_PARAMETERS,
-      handler: async userId =>
-        (await this.achievements.list(userId)).map(
-          ({title, progress, goal, unlockedAt}) => ({
-            title,
-            progress,
-            goal,
-            unlockedAt,
-          }),
-        ),
+      handler: async userId => {
+        const quests = await this.quests.overview(userId);
+        return {
+          achievements: (await this.achievements.list(userId)).map(
+            ({title, progress, goal, unlockedAt}) => ({
+              title,
+              progress,
+              goal,
+              unlockedAt,
+            }),
+          ),
+          quests: {
+            xp: quests.xp,
+            paused: quests.paused,
+            list: quests.quests.map(
+              ({title, description, kind, progress, target, status}) => ({
+                title,
+                description,
+                kind,
+                progress,
+                target,
+                status,
+              }),
+            ),
+          },
+        };
+      },
     });
   }
 

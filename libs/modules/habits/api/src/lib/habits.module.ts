@@ -1,5 +1,6 @@
 import {Module} from '@nestjs/common';
 import {HabitsAchievements} from './habits.achievements';
+import {HabitsQuests} from './habits.quests';
 import {HabitsAiTools} from './habits.ai-tools';
 import {HabitsController} from './habits.controller';
 import {HabitsDigest} from './habits.digest';
@@ -18,6 +19,7 @@ import {HabitsService} from './habits.service';
     HabitsService,
     HabitsJobs,
     HabitsAchievements,
+    HabitsQuests,
     HabitsAiTools,
     HabitsDigest,
     HabitsLinks,

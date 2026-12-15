@@ -6,6 +6,7 @@ import {TasksLinks} from './tasks.links';
 import {TasksSearch} from './tasks.search';
 import {RemindersService} from './reminders.service';
 import {TasksAchievements} from './tasks.achievements';
+import {TasksQuests} from './tasks.quests';
 import {TasksAiTools} from './tasks.ai-tools';
 import {TasksController} from './tasks.controller';
 import {TasksDigest} from './tasks.digest';
@@ -30,6 +31,7 @@ import {TasksRecall} from './tasks.recall';
     RemindersService,
     TasksJobs,
     TasksAchievements,
+    TasksQuests,
     TasksAiTools,
     TasksDigest,
   ],

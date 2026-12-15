@@ -5,6 +5,7 @@ import {ActivityLife} from './activity.life';
 import {ActivityLinks} from './activity.links';
 import {ActivitySecurity} from './activity.security';
 import {ActivityAchievements} from './activity.achievements';
+import {ActivityQuests} from './activity.quests';
 import {ActivityAiTools} from './activity.ai-tools';
 import {ActivityController} from './activity.controller';
 import {ActivityDigest} from './activity.digest';
@@ -88,6 +89,7 @@ import {TelemetrySummaryService} from './telemetry-summary.service';
     ProjectTimeService,
     RuleSuggestionsService,
     ActivityAchievements,
+    ActivityQuests,
     ActivityAiTools,
     ActivityDigest,
     ActivityJobs,

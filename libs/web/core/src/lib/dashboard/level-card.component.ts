@@ -11,11 +11,12 @@ import {
 import {RouterLink} from '@angular/router';
 import {TranslocoPipe} from '@jsverse/transloco';
 import {CORE_READS} from '@pd/client-core';
-import {Achievement, levelFromXp} from '@pd/contracts';
+import {Achievement, levelFromXp, QuestsOverview} from '@pd/contracts';
 import {RealtimeClient} from '../realtime/realtime.client';
 
 /**
- * Player level from unlocked achievements: every achievement gives XP by rarity.
+ * Player level from unlocked achievements (XP by rarity) and done quests, and a line of today's
+ * quests.
  * Achievements are computed by the API core, so the web core may read them directly.
  */
 @Component({
@@ -50,6 +51,11 @@ import {RealtimeClient} from '../realtime/realtime.client';
         } @else if (achievements.error()) {
           <span class="muted">{{
             'core.dashboard.achievementsFailed' | transloco
+          }}</span>
+        }
+        @if (today(); as t) {
+          <span class="muted">{{
+            'core.dashboard.quests' | transloco: {done: t.done, total: t.total}
           }}</span>
         }
       </span>
@@ -151,20 +157,47 @@ export class LevelCardComponent {
     computation: (loaded, previous) => loaded ?? previous?.value ?? [],
   });
 
+  /** Quests add their XP to the level; their failure only leaves them out. */
+  private readonly quests = httpResource<QuestsOverview>(() =>
+    CORE_READS.quests(),
+  );
+  private readonly questXp = computed(() =>
+    this.quests.hasValue() ? (this.quests.value()?.xp ?? 0) : 0,
+  );
+  /** Today's quests done of all (none on a gentle day or when they are off). */
+  protected readonly today = computed(() => {
+    const overview = this.quests.hasValue() ? this.quests.value() : undefined;
+    if (!overview?.enabled || overview.paused) {
+      return null;
+    }
+    const daily = overview.quests.filter(q => q.kind === 'daily');
+    return daily.length
+      ? {
+          done: daily.filter(q => q.status === 'done').length,
+          total: daily.length,
+        }
+      : null;
+  });
+
   protected readonly total = computed(() => this.list().length);
   private readonly unlockedList = computed(() =>
     this.list().filter(a => a.unlockedAt),
   );
   protected readonly unlocked = computed(() => this.unlockedList().length);
   protected readonly progress = computed(() =>
-    levelFromXp(this.unlockedList().reduce((sum, a) => sum + a.xp, 0)),
+    levelFromXp(
+      this.unlockedList().reduce((sum, a) => sum + a.xp, 0) + this.questXp(),
+    ),
   );
   constructor() {
     // A new achievement changes the level right away.
     const unlocks = inject(RealtimeClient).achievementUnlocks;
     effect(() => {
       if (unlocks() > 0) {
-        untracked(() => this.achievements.reload());
+        untracked(() => {
+          this.achievements.reload();
+          this.quests.reload();
+        });
       }
     });
   }

@@ -3,6 +3,7 @@ import {DB, Database, LinksService, UsersService} from '@pd/api-core';
 import {
   addDays,
   DailyMetric,
+  isBuilding,
   LocalDate,
   parseLocalDate,
   toLocalDate,
@@ -51,7 +52,7 @@ export class HabitsLinks implements OnModuleInit {
           this.users.timeZoneOf(user),
         ).date;
         const last = period.to < today ? period.to : today;
-        return rows.flatMap((habit): DailyMetric[] => {
+        const perHabit = rows.flatMap((habit): DailyMetric[] => {
           const marked = new Map(
             marks
               .filter(
@@ -85,9 +86,52 @@ export class HabitsLinks implements OnModuleInit {
               ]
             : [];
         });
+        return [...perHabit, ...kept(rows, marks, period.from, last)];
       },
     });
   }
+}
+
+/**
+ * `habits.kept`: how many habits to build (daily, weekly) were marked on a day — the number the
+ * habits quests count. Habits to quit or cut down are not in it: a slip is never a quest.
+ */
+function kept(
+  rows: (typeof habits.$inferSelect)[],
+  marks: (typeof habitDays.$inferSelect)[],
+  from: LocalDate,
+  to: LocalDate,
+): DailyMetric[] {
+  const building = rows.filter(habit => isBuilding(habit.goal));
+  if (!building.length) {
+    return [];
+  }
+  const ids = new Set(building.map(habit => habit.id));
+  const perDay = new Map<LocalDate, number>();
+  for (const mark of marks) {
+    if (ids.has(mark.habitId) && mark.status !== 'clean') {
+      perDay.set(mark.day, (perDay.get(mark.day) ?? 0) + 1);
+    }
+  }
+  const first = building.reduce(
+    (min, habit) => (habit.startedOn < min ? habit.startedOn : min),
+    to,
+  );
+  const days: {day: LocalDate; value: number}[] = [];
+  for (let day = first > from ? first : from; day <= to; day = next(day)) {
+    days.push({day, value: perDay.get(day) ?? 0});
+  }
+  return days.length
+    ? [
+        {
+          key: 'habits.kept',
+          module: 'habits',
+          labelKey: 'habits.links.kept',
+          unit: 'count',
+          days,
+        },
+      ]
+    : [];
 }
 
 function next(day: LocalDate): LocalDate {
