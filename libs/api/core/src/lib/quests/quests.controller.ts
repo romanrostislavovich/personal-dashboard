@@ -9,6 +9,7 @@ import {
   Put,
 } from '@nestjs/common';
 import {
+  QuestReroll,
   QuestSettings,
   QuestSettingsInput,
   questSettingsInputSchema,
@@ -52,9 +53,9 @@ export class QuestsController {
 
   /** Swaps today's unfinished quests, once a day (on the server: it gives quests). */
   @Post('reroll')
-  @HttpCode(204)
-  async reroll(@CurrentUser() user: AuthUser): Promise<void> {
-    await this.actions.run(user.id, QUEST_REROLL_ACTION);
+  @HttpCode(200)
+  reroll(@CurrentUser() user: AuthUser): Promise<QuestReroll> {
+    return this.actions.run<QuestReroll>(user.id, QUEST_REROLL_ACTION);
   }
 
   @Post(':id/skip')

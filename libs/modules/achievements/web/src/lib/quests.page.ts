@@ -63,6 +63,11 @@ import {QuestCardComponent} from './quest-card.component';
         @if (o.paused) {
           <p class="note">{{ 'achievements.quests.paused' | transloco }}</p>
         }
+        @if (nothingToSwap()) {
+          <p class="note">
+            {{ 'achievements.quests.nothingToSwap' | transloco }}
+          </p>
+        }
         @if (o.overload) {
           <p class="note">{{ 'achievements.quests.overload' | transloco }}</p>
         }
@@ -181,6 +186,8 @@ export class QuestsPage {
   protected readonly quests = this.api.quests();
   protected readonly settings = this.api.questSettings();
   protected readonly busy = signal(false);
+  /** The swap found no other quests (the other sections have no numbers yet). */
+  protected readonly nothingToSwap = signal(false);
 
   /** Kept while a reload runs, so the cards do not blink after a skip. */
   protected readonly overview = computed(() =>
@@ -211,7 +218,10 @@ export class QuestsPage {
   }
 
   protected reroll(): Promise<void> {
-    return this.run(() => firstValueFrom(this.api.rerollQuests()));
+    return this.run(async () => {
+      const {swapped} = await firstValueFrom(this.api.rerollQuests());
+      this.nothingToSwap.set(swapped === 0);
+    });
   }
 
   protected save(change: Partial<QuestSettingsInput>): Promise<void> {

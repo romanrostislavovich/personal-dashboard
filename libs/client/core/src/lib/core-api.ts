@@ -3,6 +3,7 @@ import {
   AccessTokenInput,
   McpInfo,
   Achievement,
+  QuestReroll,
   QuestSettings,
   QuestSettingsInput,
   QuestsOverview,
@@ -333,8 +334,8 @@ export function questsApi(api: ApiClient) {
       api.put<QuestSettings>(`${API_PATHS.quests}/settings`, input),
     skip: (id: string) =>
       api.post<void>(`${API_PATHS.quests}/${encodeURIComponent(id)}/skip`, {}),
-    /** Swaps today's quests that are not done yet; once a day. */
-    reroll: () => api.post<void>(`${API_PATHS.quests}/reroll`, {}),
+    /** Swaps today's quests that are not done yet; once a day (not spent when nothing to swap to). */
+    reroll: () => api.post<QuestReroll>(`${API_PATHS.quests}/reroll`, {}),
   };
 }
 

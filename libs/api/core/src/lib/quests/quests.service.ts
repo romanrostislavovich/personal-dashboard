@@ -5,6 +5,7 @@ import {
   LocalDate,
   Quest,
   QUEST_COUNTS,
+  QUEST_KINDS,
   QuestKind,
   QuestSettings,
   QuestSettingsInput,
@@ -161,8 +162,13 @@ export class QuestsService implements OnModuleInit {
       );
   }
 
-  /** Swaps today's unfinished quests for others, once a day. */
-  async reroll(userId: string): Promise<void> {
+  /**
+   * Swaps today's unfinished quests for others, once a day; returns how many new ones came.
+   * With nothing to swap to (the other sections have no numbers yet) nothing changes and the
+   * day's swap is not spent.
+   */
+  async reroll(userId: string): Promise<{swapped: number}> {
+    let swapped = 0;
     await this.exclusive(userId, async () => {
       const user = await this.users.findById(userId);
       const today = this.todayOf(user);
@@ -170,7 +176,31 @@ export class QuestsService implements OnModuleInit {
       if (!settings.enabled || settings.rerolledOn === today) {
         return;
       }
-      const swapped = await this.db
+      const todays = await this.db
+        .select({templateId: quests.templateId, status: quests.status})
+        .from(quests)
+        .where(
+          and(
+            eq(quests.userId, userId),
+            eq(quests.kind, 'daily'),
+            eq(quests.startsOn, today),
+          ),
+        );
+      const open = todays.filter(q => q.status === 'active').length;
+      const overload = await this.overloaded(userId);
+      const others = (
+        await this.candidates(
+          userId,
+          'daily',
+          today,
+          settings.offModules,
+          new Set(todays.map(q => q.templateId)),
+        )
+      ).filter(c => !overload || c.template.rest);
+      if (!open || !others.length) {
+        return;
+      }
+      await this.db
         .update(quests)
         .set({status: 'skipped'})
         .where(
@@ -180,14 +210,13 @@ export class QuestsService implements OnModuleInit {
             eq(quests.startsOn, today),
             eq(quests.status, 'active'),
           ),
-        )
-        .returning({id: quests.id});
-      if (!swapped.length) {
-        return;
-      }
+        );
       await this.saveSettings(userId, {...settings, rerolledOn: today});
-      await this.give(userId, 'daily', today, swapped.length, settings);
+      swapped = await this.give(userId, 'daily', today, open, settings);
+      // A new quest may be done already, like one given in the morning (see refresh).
+      await this.check(userId, today);
     });
+    return {swapped};
   }
 
   async settings(userId: string): Promise<QuestSettings> {
@@ -229,14 +258,10 @@ export class QuestsService implements OnModuleInit {
       }
       const user = await this.users.findById(userId);
       const today = this.todayOf(user);
-      await this.check(userId, today);
       const hour = Number(
         zonedDateTime(new Date(), this.users.timeZoneOf(user)).time.slice(0, 2),
       );
-      if (hour < FIRST_HOUR) {
-        return;
-      }
-      for (const kind of ['daily', 'weekly'] as const) {
+      for (const kind of hour < FIRST_HOUR ? [] : QUEST_KINDS) {
         // A gentle day has no quests of the day; the week's stay.
         if (kind === 'daily' && (await this.paused(userId, today))) {
           continue;
@@ -254,6 +279,8 @@ export class QuestsService implements OnModuleInit {
           await this.give(userId, kind, today, QUEST_COUNTS[kind], settings);
         }
       }
+      // After giving: a quest given at noon may be done already (the morning's diary entry).
+      await this.check(userId, today);
     });
   }
 
@@ -331,7 +358,7 @@ export class QuestsService implements OnModuleInit {
     today: LocalDate,
     count: number,
     settings: typeof questSettings.$inferSelect,
-  ): Promise<void> {
+  ): Promise<number> {
     const window = windowOf(kind, today);
     const inWindow = await this.db
       .select({templateId: quests.templateId})
@@ -352,7 +379,7 @@ export class QuestsService implements OnModuleInit {
       used,
     );
     if (!candidates.length) {
-      return;
+      return 0;
     }
     const previous = await this.db
       .select({templateId: quests.templateId})
@@ -393,10 +420,10 @@ export class QuestsService implements OnModuleInit {
       picked = byRules;
     }
     if (!picked.length) {
-      return;
+      return 0;
     }
     const fromAi = new Set(byAi);
-    await this.db
+    const inserted = await this.db
       .insert(quests)
       .values(
         picked.map(c => ({
@@ -411,7 +438,9 @@ export class QuestsService implements OnModuleInit {
           pickedBy: fromAi.has(c) ? ('ai' as const) : ('rules' as const),
         })),
       )
-      .onConflictDoNothing();
+      .onConflictDoNothing()
+      .returning({id: quests.id});
+    return inserted.length;
   }
 
   /** Every template that can be given now, with its target from the owner's numbers. */

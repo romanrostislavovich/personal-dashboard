@@ -64,6 +64,11 @@ export interface QuestsOverview {
   overload: boolean;
 }
 
+/** `POST /api/quests/reroll`: how many new quests came (0 — nothing to swap to, nothing changed). */
+export interface QuestReroll {
+  swapped: number;
+}
+
 export interface QuestSettings {
   enabled: boolean;
   /** The assistant picks the quests (the light-task connection); off — the rules do. */
