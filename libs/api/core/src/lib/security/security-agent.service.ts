@@ -82,7 +82,8 @@ again under the same key, so that it stays the same finding (and stays ignored i
 chose so); one that no longer holds you simply do not record.
 
 The owner works from their own devices: "ownAddresses" of the dashboard lists the addresses
-they use, and an SSH sign-in marked "own" came from one of them. Activity from those addresses
+they use, and an SSH sign-in marked "own" came from one of them or ("viaVpn") through the owner's
+own VPN, whose container has a private address on the server. Activity from those addresses
 is the owner — deploying, signing in, mistyping a password — and is never a finding by itself;
 look instead at what comes from anywhere else.
 

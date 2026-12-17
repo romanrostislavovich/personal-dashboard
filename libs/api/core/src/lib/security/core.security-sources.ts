@@ -65,7 +65,7 @@ export class CoreSecuritySources implements OnModuleInit {
       description:
         'The server (host) as its hourly scan saw it: SSH settings, failed SSH sign-ins of ' +
         'the last day and the last ones that worked (`own: true` — from an address of the ' +
-        "owner's own devices), the firewall, sockets listening on " +
+        "owner's own devices or through their own VPN, then `viaVpn: true` too), the firewall, sockets listening on " +
         'public addresses with their processes, pending updates, fail2ban, the disk.',
       inspect: (userId, locale) => this.server(userId, locale),
     });
@@ -146,11 +146,16 @@ export class CoreSecuritySources implements OnModuleInit {
     const now = new Date();
     const {attempts, devices} = await this.visitors(userId, now);
     const own: OwnAddress[] = ownAddresses(attempts, devices, now);
-    // The owner deploys and administers from home: such a sign-in is theirs, and said so.
-    const accepted = report.ssh.accepted.map(login => ({
-      ...login,
-      own: own.some(address => address.ip === login.ip),
-    }));
+    // The owner deploys and administers from home or through their own VPN, which only devices
+    // they added can use: such a sign-in is theirs, and said so.
+    const accepted = report.ssh.accepted.map(login => {
+      const viaVpn = report.ssh.vpnAddresses.includes(login.ip);
+      return {
+        ...login,
+        viaVpn,
+        own: viaVpn || own.some(address => address.ip === login.ip),
+      };
+    });
     return {
       facts: {...report, ssh: {...report.ssh, accepted}},
       problems: hostProblems(report, securityMessages(locale), now),
