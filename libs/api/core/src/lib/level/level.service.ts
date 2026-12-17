@@ -4,7 +4,6 @@ import {AchievementsService} from '../achievements/achievements.service';
 import {MorningDigestService} from '../ai/morning-digest.service';
 import {coreMessages} from '../i18n/core.messages';
 import {QuestsService} from '../quests/quests.service';
-import {UsersService} from '../users/users.service';
 
 /**
  * The player level, counted on the server (stage 4 of docs/proposals/quests-and-achievements.md):
@@ -18,7 +17,6 @@ export class LevelService implements OnModuleInit {
     private readonly achievements: AchievementsService,
     private readonly quests: QuestsService,
     private readonly digest: MorningDigestService,
-    private readonly users: UsersService,
   ) {}
 
   onModuleInit(): void {
@@ -26,12 +24,21 @@ export class LevelService implements OnModuleInit {
       id: 'achievements.level',
       module: 'achievements',
       description:
-        "The user's player level (from achievements and quests) and its title. It is here " +
-        'only when it changed: congratulate on the new level in one warm line, with the title.',
+        "The user's player level (from achievements and quests) and its title in both " +
+        'languages (use the one of the digest). It is here only when it changed: congratulate on ' +
+        'the new level in one warm line, with the title — but only when `previous` has a lower ' +
+        'level; with `previous` null it is the first digest that knows the level: say nothing ' +
+        'of it.',
       collect: async userId => {
-        const level = await this.level(userId);
-        const text = coreMessages((await this.users.findById(userId))?.locale);
-        return {level: level.level, title: text.levelTitles[level.title]};
+        // Both languages: a change of the language is not a new level.
+        const {level, title} = await this.level(userId);
+        return {
+          level,
+          title: {
+            en: coreMessages('en').levelTitles[title],
+            ru: coreMessages('ru').levelTitles[title],
+          },
+        };
       },
     });
     this.digest.register({
@@ -41,7 +48,8 @@ export class LevelService implements OnModuleInit {
         "Today's quests (small goals from the user's own usual numbers): title, what to do. " +
         'Name them in one short line as an invitation, never as a duty; a quest may be skipped.',
       collect: async userId => {
-        const overview = await this.quests.overview(userId);
+        // Early: an owner whose digest comes before the quests' first hour gets them in it.
+        const overview = await this.quests.overview(userId, {early: true});
         const today = overview.quests.filter(
           q => q.kind === 'daily' && q.status === 'active',
         );

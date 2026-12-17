@@ -447,7 +447,9 @@
       "useAccount": "Back to the look of the account",
       "applied": "Applied on every device",
       "notApplied": "Could not save. Please try again.",
-      "locked": "Opens at level {{level}}"
+      "locked": "Opens at level {{level}}",
+      "lockedTitle": "Open with the level:",
+      "lockedItem": "{{name}} at {{level}}"
     },
     "sections": {
       "title": "Sections",
@@ -811,7 +813,7 @@
   },
   "levelTitles": {
     "newcomer": "Newcomer",
-    "explorer": "Explorer of oneself",
+    "explorer": "Explorer",
     "practitioner": "Practitioner",
     "in-rhythm": "In rhythm",
     "keeper": "Keeper of the rhythm",

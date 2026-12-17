@@ -55,6 +55,11 @@ export interface CompleteOptions {
    * fails. A section's own connection still wins.
    */
   light?: boolean;
+  /**
+   * With `light`: only the light-task connection — no answer (a failure) when there is none or
+   * it fails, never the active one (background picks not worth its money).
+   */
+  lightOnly?: boolean;
 }
 
 export interface AiAnswer {
@@ -294,6 +299,9 @@ export class AiService {
     const own = module ? await this.connections.ofModule(userId, module) : null;
     const light =
       !own && options.light ? await this.connections.light(userId) : null;
+    if (options.lightOnly && !own && !light) {
+      throw new Error('No light-task connection');
+    }
     const connection = own || light || (await this.requireConnection(userId));
     const language = options.keepLanguage
       ? null
@@ -308,6 +316,9 @@ export class AiService {
           (await this.usage.complete(userId, light, messages)).content ?? ''
         );
       } catch (error) {
+        if (options.lightOnly) {
+          throw error;
+        }
         // The local model is off (the computer sleeps): the work is not lost, the active
         // connection does it.
         this.logger.warn(

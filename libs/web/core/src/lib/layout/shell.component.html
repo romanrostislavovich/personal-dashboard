@@ -78,18 +78,21 @@
 
     @if (auth.user(); as user) {
       <div class="user">
-        <span class="avatar" aria-hidden="true"
-          >{{ initials() }}
-          <!-- The player level: a badge at the avatar, its title on hover. -->
+        <span class="avatar-wrap">
+          <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+          <!-- The player level: a badge at the avatar that leads to the achievements; its title
+               on hover and focus, and read out by a screen reader. -->
           @if (level(); as l) {
-            <span
+            @let label =
+              ('core.dashboard.level' | transloco: {level: l.level}) +
+              ' · ' +
+              ('core.levelTitles.' + l.title | transloco);
+            <a
               class="level-badge"
-              [matTooltip]="
-                ('core.dashboard.level' | transloco: {level: l.level}) +
-                ' · ' +
-                ('core.levelTitles.' + l.title | transloco)
-              "
-              >{{ l.level }}</span
+              routerLink="/achievements"
+              [matTooltip]="label"
+              [attr.aria-label]="label"
+              >{{ l.level }}</a
             >
           }
         </span>

@@ -41,7 +41,13 @@ export const quests = pgTable(
   },
   table => [
     // One quest of a template per window: two checks at once cannot give it twice.
-    uniqueIndex().on(table.userId, table.templateId, table.startsOn),
+    // The kind too: a Monday has a daily and a weekly quest of one template starting on it.
+    uniqueIndex().on(
+      table.userId,
+      table.kind,
+      table.templateId,
+      table.startsOn,
+    ),
     index().on(table.userId, table.status),
   ],
 );

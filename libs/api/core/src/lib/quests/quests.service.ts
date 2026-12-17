@@ -16,6 +16,7 @@ import {
   zonedDateTime,
 } from '@pd/contracts';
 import {and, desc, eq, gte, inArray, ne, sql} from 'drizzle-orm';
+import {AiConnectionsService} from '../ai/ai-connections.service';
 import {AiService} from '../ai/ai.service';
 import {AppConfig} from '../config/env';
 import {DB, Database} from '../database/database.module';
@@ -53,6 +54,13 @@ export const QUEST_REROLL_ACTION = 'quests.reroll';
 const FIRST_HOUR = 5;
 /** Progress is read again at most this often for one owner (the page and Home ask often). */
 const CHECK_EVERY_MS = 60_000;
+/**
+ * A quest of "no more than" (a quiet night) is judged only from this hour of the day after its
+ * window: the night lasts till 04:00 and the phone's numbers reach the server late.
+ */
+const SETTLE_HOUR = 10;
+/** The assistant gets this long to pick; then the rules do (the page waits for it). */
+const AI_PICK_TIMEOUT_MS = 20_000;
 /** How far back the numbers are read: the four whole weeks before this one, and this one. */
 const READ_DAYS = 35;
 
@@ -83,6 +91,7 @@ export class QuestsService implements OnModuleInit {
     private readonly links: LinksService,
     private readonly overload: OverloadService,
     private readonly ai: AiService,
+    private readonly connections: AiConnectionsService,
     private readonly scheduler: SchedulerService,
     private readonly actions: ServerActions,
   ) {
@@ -116,8 +125,11 @@ export class QuestsService implements OnModuleInit {
   }
 
   /** Today's and this week's quests; checks the progress first (and gives new ones if due). */
-  async overview(userId: string): Promise<QuestsOverview> {
-    await this.refresh(userId);
+  async overview(
+    userId: string,
+    options: {early?: boolean} = {},
+  ): Promise<QuestsOverview> {
+    await this.refresh(userId, false, options.early);
     const user = await this.users.findById(userId);
     const locale = user?.locale;
     const today = this.todayOf(user);
@@ -128,6 +140,7 @@ export class QuestsService implements OnModuleInit {
       .from(quests)
       .where(and(eq(quests.userId, userId), gte(quests.endsOn, today)));
     const xp = await this.doneXp(userId);
+    const paused = await this.paused(userId, today);
     const shown = rows
       .filter(row => row.status !== 'skipped' && row.startsOn >= monday)
       .flatMap(row => this.toQuest(row, locale));
@@ -141,9 +154,10 @@ export class QuestsService implements OnModuleInit {
       xp,
       rerollAvailable:
         settings.enabled &&
+        !paused &&
         settings.rerolledOn !== today &&
         shown.some(q => q.kind === 'daily' && q.status === 'active'),
-      paused: await this.paused(userId, today),
+      paused,
       overload: await this.overloaded(userId),
     };
   }
@@ -173,11 +187,19 @@ export class QuestsService implements OnModuleInit {
       const user = await this.users.findById(userId);
       const today = this.todayOf(user);
       const settings = await this.settingsRow(userId);
-      if (!settings.enabled || settings.rerolledOn === today) {
+      if (
+        !settings.enabled ||
+        settings.rerolledOn === today ||
+        (await this.paused(userId, today))
+      ) {
         return;
       }
       const todays = await this.db
-        .select({templateId: quests.templateId, status: quests.status})
+        .select({
+          id: quests.id,
+          templateId: quests.templateId,
+          status: quests.status,
+        })
         .from(quests)
         .where(
           and(
@@ -186,7 +208,7 @@ export class QuestsService implements OnModuleInit {
             eq(quests.startsOn, today),
           ),
         );
-      const open = todays.filter(q => q.status === 'active').length;
+      const open = todays.filter(q => q.status === 'active');
       const overload = await this.overloaded(userId);
       const others = (
         await this.candidates(
@@ -197,7 +219,13 @@ export class QuestsService implements OnModuleInit {
           new Set(todays.map(q => q.templateId)),
         )
       ).filter(c => !overload || c.template.rest);
-      if (!open || !others.length) {
+      if (!open.length || !others.length) {
+        return;
+      }
+      // New ones first: as many old ones are put aside as new ones came (fewer alternatives
+      // than open quests swap only some), so the day never ends up with fewer quests.
+      swapped = await this.give(userId, 'daily', today, open.length, settings);
+      if (!swapped) {
         return;
       }
       await this.db
@@ -206,15 +234,22 @@ export class QuestsService implements OnModuleInit {
         .where(
           and(
             eq(quests.userId, userId),
-            eq(quests.kind, 'daily'),
-            eq(quests.startsOn, today),
+            inArray(
+              quests.id,
+              open.slice(0, swapped).map(q => q.id),
+            ),
             eq(quests.status, 'active'),
           ),
         );
-      await this.saveSettings(userId, {...settings, rerolledOn: today});
-      swapped = await this.give(userId, 'daily', today, open, settings);
+      await this.saveSettings(userId, {rerolledOn: today});
       // A new quest may be done already, like one given in the morning (see refresh).
-      await this.check(userId, today);
+      const timeZone = this.users.timeZoneOf(user);
+      await this.check(
+        userId,
+        today,
+        Number(zonedDateTime(new Date(), timeZone).time.slice(0, 2)),
+        timeZone,
+      );
     });
     return {swapped};
   }
@@ -270,7 +305,11 @@ export class QuestsService implements OnModuleInit {
     };
   }
 
-  /** The quests done on a day of the owner's own (by when they were done). */
+  /**
+   * The quests done on a day of the owner's own: by when they were done, but never after their
+   * window — a quiet night is judged the next morning, a daily one checked at 00:50, and both
+   * still belong to their own day.
+   */
   private async doneOn(userId: string, day: LocalDate) {
     const user = await this.users.findById(userId);
     const timeZone = this.users.timeZoneOf(user);
@@ -280,6 +319,7 @@ export class QuestsService implements OnModuleInit {
       .select({
         kind: quests.kind,
         xp: quests.xp,
+        endsOn: quests.endsOn,
         completedAt: quests.completedAt,
       })
       .from(quests)
@@ -290,11 +330,13 @@ export class QuestsService implements OnModuleInit {
           gte(quests.completedAt, since),
         ),
       );
-    return rows.filter(
-      row =>
-        row.completedAt &&
-        zonedDateTime(row.completedAt, timeZone).date === day,
-    );
+    return rows.filter(row => {
+      if (!row.completedAt) {
+        return false;
+      }
+      const doneOn = zonedDateTime(row.completedAt, timeZone).date;
+      return (doneOn < row.endsOn ? doneOn : row.endsOn) === day;
+    });
   }
 
   async settings(userId: string): Promise<QuestSettings> {
@@ -311,8 +353,12 @@ export class QuestsService implements OnModuleInit {
     userId: string,
     input: QuestSettingsInput,
   ): Promise<QuestSettings> {
-    const row = await this.settingsRow(userId);
-    await this.saveSettings(userId, {...row, ...input});
+    const known = new Set(this.templates.map(t => t.module));
+    await this.saveSettings(userId, {
+      enabled: input.enabled,
+      ai: input.ai,
+      offModules: input.offModules.filter(module => known.has(module)),
+    });
     return this.settings(userId);
   }
 
@@ -320,7 +366,7 @@ export class QuestsService implements OnModuleInit {
    * Checks the progress of the active quests, lets the ones whose window is over expire and
    * gives new ones when due. `force` — the hourly job, not limited by CHECK_EVERY_MS.
    */
-  async refresh(userId: string, force = false): Promise<void> {
+  async refresh(userId: string, force = false, early = false): Promise<void> {
     if (this.isSyncClient) {
       return;
     }
@@ -339,7 +385,8 @@ export class QuestsService implements OnModuleInit {
       const hour = Number(
         zonedDateTime(new Date(), this.users.timeZoneOf(user)).time.slice(0, 2),
       );
-      for (const kind of hour < FIRST_HOUR ? [] : QUEST_KINDS) {
+      // `early` — the morning digest of an owner who set it before FIRST_HOUR.
+      for (const kind of hour < FIRST_HOUR && !early ? [] : QUEST_KINDS) {
         // A gentle day has no quests of the day; the week's stay.
         if (kind === 'daily' && (await this.paused(userId, today))) {
           continue;
@@ -358,12 +405,17 @@ export class QuestsService implements OnModuleInit {
         }
       }
       // After giving: a quest given at noon may be done already (the morning's diary entry).
-      await this.check(userId, today);
+      await this.check(userId, today, hour, this.users.timeZoneOf(user));
     });
   }
 
   /** The progress of the active quests; done when reached, expired when the window is over. */
-  private async check(userId: string, today: LocalDate): Promise<void> {
+  private async check(
+    userId: string,
+    today: LocalDate,
+    hour: number,
+    timeZone: string,
+  ): Promise<void> {
     const active = await this.db
       .select()
       .from(quests)
@@ -387,17 +439,21 @@ export class QuestsService implements OnModuleInit {
         await this.finish(quest, 'expired');
         continue;
       }
-      const over = quest.endsOn < today;
+      const below = template.direction === 'below';
+      // "No more than" waits till its night is over and its numbers have come.
+      const over = below
+        ? shift(quest.endsOn, 1) < today ||
+          (shift(quest.endsOn, 1) === today && hour >= SETTLE_HOUR)
+        : quest.endsOn < today;
       const {value, known} = progressOf(
         template,
         metrics.get(template.metric) ?? null,
-        quest.startsOn,
+        this.countsFrom(quest, timeZone),
         quest.endsOn,
       );
-      const reached =
-        template.direction === 'below'
-          ? over && known > 0 && value <= quest.target
-          : value >= quest.target;
+      const reached = below
+        ? over && known > 0 && value <= quest.target
+        : value >= quest.target;
       if (reached) {
         await this.finish(quest, 'done', value);
       } else if (over) {
@@ -409,7 +465,7 @@ export class QuestsService implements OnModuleInit {
         await this.db
           .update(quests)
           .set({progress: value})
-          .where(eq(quests.id, quest.id));
+          .where(and(eq(quests.userId, userId), eq(quests.id, quest.id)));
       }
     }
   }
@@ -426,7 +482,24 @@ export class QuestsService implements OnModuleInit {
         progress,
         completedAt: status === 'done' ? new Date() : null,
       })
-      .where(and(eq(quests.id, quest.id), eq(quests.status, 'active')));
+      .where(
+        and(
+          eq(quests.userId, quest.userId),
+          eq(quests.id, quest.id),
+          eq(quests.status, 'active'),
+        ),
+      );
+  }
+
+  /**
+   * The first day a quest counts: its window's, or the day it was given if later — a week given
+   * on a Thursday has a target for the days left of it, so Monday to Wednesday do not count.
+   */
+  private countsFrom(quest: QuestRow, timeZone: string): LocalDate {
+    const given = zonedDateTime(quest.createdAt, timeZone).date;
+    return given > quest.startsOn && given <= quest.endsOn
+      ? given
+      : quest.startsOn;
   }
 
   /** Gives `count` quests of a kind for the window that holds `today`. */
@@ -629,15 +702,23 @@ export class QuestsService implements OnModuleInit {
       if (offered.length <= count) {
         return [];
       }
-      const answer = await this.ai.complete(
-        userId,
-        QUEST_PICK_INSTRUCTION,
-        questPickContent(kind, count, offered, {
-          weekday: new Date(`${context.today}T00:00:00Z`).getUTCDay(),
-          givenLastTime: [...context.givenLastTime],
-        }),
-        undefined,
-        {light: true, keepLanguage: true},
+      // Only the light-task connection (a local model, free): the picks are not worth the
+      // active connection's money, and the rules pick well enough.
+      if (!(await this.connections.light(userId))) {
+        return [];
+      }
+      const answer = await withTimeout(
+        this.ai.complete(
+          userId,
+          QUEST_PICK_INSTRUCTION,
+          questPickContent(kind, count, offered, {
+            weekday: new Date(`${context.today}T00:00:00Z`).getUTCDay(),
+            givenLastTime: [...context.givenLastTime],
+          }),
+          undefined,
+          {light: true, lightOnly: true, keepLanguage: true},
+        ),
+        AI_PICK_TIMEOUT_MS,
       );
       return parseQuestPicks(answer, offered);
     } catch (error) {
@@ -731,16 +812,11 @@ export class QuestsService implements OnModuleInit {
     );
   }
 
+  /** Writes only the fields given: the owner's toggles and the server's day of the swap apart. */
   private async saveSettings(
     userId: string,
-    row: Omit<typeof questSettings.$inferSelect, 'userId'>,
+    values: Partial<Omit<typeof questSettings.$inferSelect, 'userId'>>,
   ): Promise<void> {
-    const values = {
-      enabled: row.enabled,
-      ai: row.ai,
-      offModules: row.offModules,
-      rerolledOn: row.rerolledOn,
-    };
     await this.db
       .insert(questSettings)
       .values({userId, ...values})
@@ -774,4 +850,15 @@ function knownDays(metric: DailyMetric | null, today: LocalDate): number {
 
 function dayNumber(day: LocalDate): number {
   return Date.parse(`${day}T00:00:00Z`) / 86_400_000;
+}
+
+/** The promise's answer, or a failure after `ms` (the work itself may still finish later). */
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`no answer in ${ms} ms`)), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
 }

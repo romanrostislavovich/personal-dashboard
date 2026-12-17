@@ -2,12 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   output,
 } from '@angular/core';
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
-import {TranslocoPipe} from '@jsverse/transloco';
+import {toSignal} from '@angular/core/rxjs-interop';
+import {TranslocoPipe, TranslocoService} from '@jsverse/transloco';
 import {Quest} from '@pd/contracts';
 
 /** One quest: what to do, how far along, its XP; an active one can be skipped. */
@@ -33,19 +35,22 @@ import {Quest} from '@pd/contracts';
         } @else if (q.direction === 'below') {
           <!-- Judged once the day is over: no bar to fill. -->
           <span class="state muted">{{
-            'achievements.quests.below' | transloco: {value: q.progress}
+            'achievements.quests.below'
+              | transloco: {value: format()(q.progress)}
           }}</span>
         } @else {
           <div
             class="bar"
             role="progressbar"
+            aria-valuemin="0"
             [attr.aria-valuenow]="q.progress"
             [attr.aria-valuemax]="q.target"
+            [attr.aria-label]="q.title"
           >
             <span [style.width.%]="percent()"></span>
           </div>
           <span class="state muted"
-            >{{ q.progress }} / {{ q.target }} ·
+            >{{ format()(q.progress) }} / {{ format()(q.target) }} ·
             {{ 'achievements.quests.difficulty.' + q.difficulty | transloco }}
           </span>
         }
@@ -55,6 +60,7 @@ import {Quest} from '@pd/contracts';
           matIconButton
           [attr.aria-label]="'achievements.quests.skip' | transloco"
           [title]="'achievements.quests.skip' | transloco"
+          [disabled]="busy()"
           (click)="skip.emit(q.id)"
         >
           <mat-icon>close</mat-icon>
@@ -139,7 +145,18 @@ import {Quest} from '@pd/contracts';
 })
 export class QuestCardComponent {
   readonly quest = input.required<Quest>();
+  /** Another action of the page runs: no second skip meanwhile. */
+  readonly busy = input(false);
   readonly skip = output<string>();
+
+  /** Numbers as the server writes {target} in the description: by the language, one decimal. */
+  private readonly lang = toSignal(inject(TranslocoService).langChanges$);
+  protected readonly format = computed(() => {
+    const formatter = new Intl.NumberFormat(this.lang(), {
+      maximumFractionDigits: 1,
+    });
+    return (value: number) => formatter.format(value);
+  });
 
   protected readonly percent = computed(() => {
     const {progress, target} = this.quest();

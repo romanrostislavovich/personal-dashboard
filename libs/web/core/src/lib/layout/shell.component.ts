@@ -9,10 +9,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import {httpResource} from '@angular/common/http';
 import {toSignal} from '@angular/core/rxjs-interop';
-import {CORE_READS} from '@pd/client-core';
-import {PlayerLevel} from '@pd/contracts';
 import {MatButtonModule} from '@angular/material/button';
 import {MatDialog} from '@angular/material/dialog';
 import {MatIconModule} from '@angular/material/icon';
@@ -36,6 +33,7 @@ import {DASHBOARD_MODULES, NAV_GROUPS, NavGroupId} from '../dashboard-module';
 import {CommandPaletteComponent} from '../palette/command-palette.component';
 import {OfflineService} from '../offline/offline.service';
 import {InboxBellComponent} from '../inbox/inbox-bell.component';
+import {PlayerLevelService} from '../level/player-level.service';
 import {LayoutService} from './layout.service';
 
 interface NavItem {
@@ -147,12 +145,7 @@ export class ShellComponent {
   }
 
   /** The player level for the badge at the avatar; nothing until signed in or if it fails. */
-  private readonly levelResource = httpResource<PlayerLevel>(() =>
-    this.auth.user() ? CORE_READS.level() : undefined,
-  );
-  protected readonly level = computed(() =>
-    this.levelResource.hasValue() ? this.levelResource.value() : undefined,
-  );
+  protected readonly level = inject(PlayerLevelService).level;
 
   /** "Roman Rostislavovich" → "RR"; a single word gives its first two letters. */
   protected readonly initials = computed(() => {

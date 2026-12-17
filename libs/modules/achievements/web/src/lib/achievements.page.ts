@@ -23,6 +23,7 @@ import {
 } from '@pd/web-core';
 import {firstValueFrom} from 'rxjs';
 import {AchievementCardComponent} from './achievement-card.component';
+import {AchievementsArchiveComponent} from './achievements-archive.component';
 import {AchievementsTabsComponent} from './achievements-tabs.component';
 import {AchievementsApi, lastLoaded} from './achievements.api';
 
@@ -39,6 +40,7 @@ const RECENT_COUNT = 4;
     MatIconModule,
     TranslocoPipe,
     AchievementCardComponent,
+    AchievementsArchiveComponent,
     AchievementsTabsComponent,
     EmptyStateComponent,
     LevelCardComponent,
@@ -149,20 +151,7 @@ const RECENT_COUNT = 4;
 
     <!-- Removed achievements the owner earned: collapsed, they still count in the level. -->
     @if (archived().length && filter() !== 'locked' && !rarity()) {
-      <details class="group archive">
-        <summary class="group-title">
-          {{ 'achievements.archive' | transloco }}
-          <span class="group-count">{{ archived().length }}</span>
-        </summary>
-        <p class="archive-note">
-          {{ 'achievements.archiveNote' | transloco }}
-        </p>
-        <div class="grid">
-          @for (achievement of archived(); track achievement.id) {
-            <pd-achievement-card [achievement]="achievement" />
-          }
-        </div>
-      </details>
+      <pd-achievements-archive [achievements]="archived()" />
     }
   `,
   styles: `
@@ -244,14 +233,6 @@ const RECENT_COUNT = 4;
     }
     .group-count {
       font: 600 0.8rem / 1 var(--pd-font);
-      color: var(--mat-sys-on-surface-variant);
-    }
-    .archive summary {
-      cursor: pointer;
-    }
-    .archive-note {
-      margin: 0 0 12px;
-      font: 0.8rem / 1.35 var(--pd-font);
       color: var(--mat-sys-on-surface-variant);
     }
     .grid {

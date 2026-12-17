@@ -11,12 +11,8 @@ import {
 import {RouterLink} from '@angular/router';
 import {TranslocoPipe} from '@jsverse/transloco';
 import {CORE_READS} from '@pd/client-core';
-import {
-  Achievement,
-  levelFromXp,
-  PlayerLevel,
-  QuestsOverview,
-} from '@pd/contracts';
+import {Achievement, levelFromXp, QuestsOverview} from '@pd/contracts';
+import {PlayerLevelService} from '../level/player-level.service';
 import {RealtimeClient} from '../realtime/realtime.client';
 
 /**
@@ -197,16 +193,21 @@ export class LevelCardComponent {
       : null;
   });
 
-  protected readonly total = computed(() => this.list().length);
+  /** "N of M" counts the catalogue as it is now, like the widget: archived ones apart. */
+  private readonly current = computed(() =>
+    this.list().filter(a => !a.archived),
+  );
+  protected readonly total = computed(() => this.current().length);
+  protected readonly unlocked = computed(
+    () => this.current().filter(a => a.unlockedAt).length,
+  );
+  /** Every unlocked one, archived too: the fallback level counts them, as the server does. */
   private readonly unlockedList = computed(() =>
     this.list().filter(a => a.unlockedAt),
   );
-  protected readonly unlocked = computed(() => this.unlockedList().length);
   /** The level counted by the server (achievements, archived ones, quests) and its title. */
-  private readonly level = httpResource<PlayerLevel>(() => CORE_READS.level());
-  protected readonly server = computed(() =>
-    this.level.hasValue() ? this.level.value() : undefined,
-  );
+  private readonly levels = inject(PlayerLevelService);
+  protected readonly server = this.levels.level;
   /** The server's level; until it answers (or if it fails), the same sum counted here. */
   protected readonly progress = computed(
     () =>
@@ -223,8 +224,14 @@ export class LevelCardComponent {
         untracked(() => {
           this.achievements.reload();
           this.quests.reload();
-          this.level.reload();
         });
+      }
+    });
+    // Reading the achievements and quests may unlock and complete some (on a fresh instance the
+    // level is read before they are): the level is read again once they have answered.
+    effect(() => {
+      if (this.achievements.hasValue() && this.quests.hasValue()) {
+        untracked(() => this.levels.reload());
       }
     });
   }

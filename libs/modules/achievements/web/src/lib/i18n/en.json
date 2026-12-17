@@ -55,6 +55,7 @@
     "enabled": "Give quests",
     "ai": "Let the assistant pick them (only template ids and numbers are sent)",
     "modulesHint": "Sections quests may be about:",
-    "nothingToSwap": "No other quests yet: the other sections have too few numbers. Today's stay as they were, and the swap is still yours."
+    "nothingToSwap": "No other quests yet: the other sections have too few numbers. Today's stay as they were, and the swap is still yours.",
+    "actionFailed": "It did not work — try again a little later."
   }
 }

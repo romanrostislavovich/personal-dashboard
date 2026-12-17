@@ -25,5 +25,5 @@ CREATE TABLE "quests" (
 --> statement-breakpoint
 ALTER TABLE "quest_settings" ADD CONSTRAINT "quest_settings_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "quests" ADD CONSTRAINT "quests_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-CREATE UNIQUE INDEX "quests_user_id_template_id_starts_on_index" ON "quests" USING btree ("user_id","template_id","starts_on");--> statement-breakpoint
+CREATE UNIQUE INDEX "quests_user_id_kind_template_id_starts_on_index" ON "quests" USING btree ("user_id","kind","template_id","starts_on");--> statement-breakpoint
 CREATE INDEX "quests_user_id_status_index" ON "quests" USING btree ("user_id","status");

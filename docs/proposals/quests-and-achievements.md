@@ -69,4 +69,5 @@ achievements run as a background process that gives no reason to do anything.
 
 README (achievements section), `docs/roadmap.md`, `docs/telemetry.md`, `docs/architecture.md`,
 `docs/sync.md`, the `core_achievements` AI tool (extended with quests, no new tool), the
-notification source `quests` (mutable in calm settings), demo data.
+demo (quests are made from the demo data by the same hourly job). No notification source:
+quests send no notifications of their own (decision above), only the digest and the summary.

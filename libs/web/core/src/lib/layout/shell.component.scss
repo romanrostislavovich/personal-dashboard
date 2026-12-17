@@ -141,7 +141,11 @@
   background: var(--pd-gradient);
   color: var(--mat-sys-on-primary);
   font: 700 0.85rem / 1 var(--pd-font-heading);
+}
+
+.avatar-wrap {
   position: relative;
+  flex: none;
 }
 
 /* The player level on the avatar (stage 4 of the quests proposal). */
@@ -160,7 +164,7 @@
   background: var(--mat-sys-primary);
   color: var(--mat-sys-on-primary);
   font: 800 0.62rem / 1 var(--pd-font);
-  pointer-events: auto;
+  text-decoration: none;
 }
 
 .user-text {

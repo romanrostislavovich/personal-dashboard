@@ -20,7 +20,7 @@ const messages = {
     achievementsTitle: '🏆 New achievements',
     levelTitles: {
       newcomer: 'Newcomer',
-      explorer: 'Explorer of oneself',
+      explorer: 'Explorer',
       practitioner: 'Practitioner',
       'in-rhythm': 'In rhythm',
       keeper: 'Keeper of the rhythm',
@@ -134,7 +134,7 @@ Settings → Sync on the computer: "Resync everything" usually fixes it.`,
     achievementsTitle: '🏆 Новые ачивки',
     levelTitles: {
       newcomer: 'Новичок',
-      explorer: 'Исследователь себя',
+      explorer: 'Исследователь',
       practitioner: 'Практик',
       'in-rhythm': 'В ритме',
       keeper: 'Хранитель ритма',

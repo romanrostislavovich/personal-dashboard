@@ -8,9 +8,13 @@ import {
 import {MatButtonModule} from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import {MatSlideToggleModule} from '@angular/material/slide-toggle';
-import {TranslocoPipe} from '@jsverse/transloco';
+import {TranslocoPipe, TranslocoService} from '@jsverse/transloco';
 import {QuestSettings, QuestSettingsInput} from '@pd/contracts';
-import {EmptyStateComponent} from '@pd/web-core';
+import {
+  EmptyStateComponent,
+  PlayerLevelService,
+  ToastService,
+} from '@pd/web-core';
 import {firstValueFrom} from 'rxjs';
 import {AchievementsTabsComponent} from './achievements-tabs.component';
 import {AchievementsApi} from './achievements.api';
@@ -81,16 +85,23 @@ import {QuestCardComponent} from './quest-card.component';
             </h2>
             <div class="grid">
               @for (quest of group.items; track quest.id) {
-                <pd-quest-card [quest]="quest" (skip)="skip($event)" />
+                <pd-quest-card
+                  [quest]="quest"
+                  [busy]="busy()"
+                  (skip)="skip($event)"
+                />
               }
             </div>
           </section>
         } @empty {
-          <pd-empty-state
-            icon="flag"
-            [title]="'achievements.quests.emptyTitle' | transloco"
-            [text]="'achievements.quests.empty' | transloco"
-          />
+          <!-- On a gentle day the note above already tells why there are none. -->
+          @if (!o.paused) {
+            <pd-empty-state
+              icon="flag"
+              [title]="'achievements.quests.emptyTitle' | transloco"
+              [text]="'achievements.quests.empty' | transloco"
+            />
+          }
         }
         <p class="xp">
           {{ 'achievements.quests.xp' | transloco: {xp: o.xp} }}
@@ -183,6 +194,9 @@ import {QuestCardComponent} from './quest-card.component';
 })
 export class QuestsPage {
   private readonly api = inject(AchievementsApi);
+  private readonly toasts = inject(ToastService);
+  private readonly transloco = inject(TranslocoService);
+  private readonly levels = inject(PlayerLevelService);
   protected readonly quests = this.api.quests();
   protected readonly settings = this.api.questSettings();
   protected readonly busy = signal(false);
@@ -238,7 +252,6 @@ export class QuestsPage {
           ...change,
         }),
       );
-      this.settings.reload();
     });
   }
 
@@ -256,12 +269,27 @@ export class QuestsPage {
     return this.save({offModules: [...off]});
   }
 
+  /**
+   * One action at a time. A failure is told, and the settings are read again either way, so a
+   * toggle that flipped before the server refused goes back to what the server has.
+   */
   private async run(work: () => Promise<unknown>): Promise<void> {
+    if (this.busy()) {
+      return;
+    }
     this.busy.set(true);
     try {
       await work();
+    } catch {
+      this.toasts.show({
+        icon: '⚠️',
+        title: this.transloco.translate('achievements.quests.actionFailed'),
+      });
     } finally {
       this.quests.reload();
+      this.settings.reload();
+      // A done or swapped quest changes the level at the avatar and on Home.
+      this.levels.reload();
       this.busy.set(false);
     }
   }

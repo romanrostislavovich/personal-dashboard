@@ -5,7 +5,6 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import {httpResource} from '@angular/common/http';
 import {MatButtonModule} from '@angular/material/button';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import {MatCardModule} from '@angular/material/card';
@@ -19,7 +18,6 @@ import {TranslocoPipe, TranslocoService} from '@jsverse/transloco';
 import {
   accentOpen,
   LEVEL_ACCENTS,
-  PlayerLevel,
   THEME_DENSITIES,
   THEME_FONTS,
   THEME_MODES,
@@ -28,7 +26,7 @@ import {
   THEME_RADIUS,
   ThemePreset,
 } from '@pd/contracts';
-import {CORE_READS} from '@pd/client-core';
+import {PlayerLevelService} from '../level/player-level.service';
 import {LayoutService} from '../layout/layout.service';
 import {ThemeService} from '../theme/theme.service';
 
@@ -85,28 +83,37 @@ import {ThemeService} from '../theme/theme.service';
           }}</span>
           <div class="swatches" role="radiogroup">
             @for (preset of presets; track preset) {
+              @let isOpen = open().has(preset);
+              @let name = 'core.settings.theme.presets.' + preset | transloco;
+              <!-- A locked accent keeps its focus (aria-disabled, not disabled), so the
+                   keyboard and a screen reader learn why it is locked. -->
               <button
                 type="button"
                 class="swatch"
                 role="radio"
                 [class.selected]="!t.accent && t.preset === preset"
                 [attr.aria-checked]="!t.accent && t.preset === preset"
-                [class.locked]="!isOpen(preset)"
-                [disabled]="!isOpen(preset)"
+                [class.locked]="!isOpen"
+                [attr.aria-disabled]="!isOpen"
                 [attr.aria-label]="
-                  'core.settings.theme.presets.' + preset | transloco
+                  isOpen
+                    ? name
+                    : name +
+                      ' — ' +
+                      ('core.settings.theme.locked'
+                        | transloco: {level: accents[preset]})
                 "
                 [title]="
-                  isOpen(preset)
-                    ? ('core.settings.theme.presets.' + preset | transloco)
+                  isOpen
+                    ? name
                     : ('core.settings.theme.locked'
                       | transloco: {level: accents[preset]})
                 "
                 [style.background]="colors[preset]"
-                (click)="pick(preset)"
+                (click)="isOpen && pick(preset)"
               >
-                @if (!isOpen(preset)) {
-                  <mat-icon>lock</mat-icon>
+                @if (!isOpen) {
+                  <mat-icon aria-hidden="true">lock</mat-icon>
                 }
               </button>
             }
@@ -126,6 +133,24 @@ import {ThemeService} from '../theme/theme.service';
               />
             </label>
           </div>
+          <!-- Said in words too: a phone has no hover for the title. -->
+          @if (locked().length) {
+            <p class="hint">
+              {{ 'core.settings.theme.lockedTitle' | transloco }}
+              @for (item of locked(); track item.preset) {
+                {{
+                  'core.settings.theme.lockedItem'
+                    | transloco
+                      : {
+                          name:
+                            'core.settings.theme.presets.' + item.preset
+                            | transloco,
+                          level: item.level,
+                        }
+                }}{{ $last ? '' : ',' }}
+              }
+            </p>
+          }
         </div>
 
         <mat-slide-toggle
@@ -268,7 +293,7 @@ import {ThemeService} from '../theme/theme.service';
       place-items: center;
       opacity: 0.45;
       cursor: not-allowed;
-      color: #fff;
+      color: var(--mat-sys-on-primary);
     }
     .swatch.locked mat-icon {
       font-size: 16px;
@@ -323,13 +348,24 @@ export class ThemeSettingsComponent {
   protected readonly busy = signal(false);
   protected readonly accents = LEVEL_ACCENTS;
   /** The player level: some accents open with it (LEVEL_ACCENTS). */
-  private readonly level = httpResource<PlayerLevel>(() => CORE_READS.level());
+  private readonly levels = inject(PlayerLevelService);
 
-  /** Open from the start, or opened by the level; closed while the level is not known. */
-  protected isOpen(preset: ThemePreset): boolean {
-    const level = this.level.hasValue() ? this.level.value()?.level : undefined;
-    return accentOpen(preset, level ?? 0);
-  }
+  /**
+   * The accents open now: from the start, or opened by the level. While the level is not known
+   * (it loads or failed) all are, so the owner's own chosen accent is never shown locked.
+   */
+  protected readonly open = computed(() => {
+    const level = this.levels.level()?.level;
+    return new Set(
+      this.presets.filter(p => level === undefined || accentOpen(p, level)),
+    );
+  });
+  /** The locked accents with the level each opens at, said in words under the swatches. */
+  protected readonly locked = computed(() =>
+    this.presets
+      .filter(p => !this.open().has(p))
+      .map(preset => ({preset, level: this.accents[preset] ?? 0})),
+  );
 
   /** This device differs from the account in the theme or in the layout. */
   protected readonly isOwn = computed(
