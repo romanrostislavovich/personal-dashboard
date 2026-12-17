@@ -239,6 +239,10 @@ updates and writes `security/host.json`, which the Security section shows. It on
 changes nothing on the server. To look at the report: `bash /opt/dashboard/security-scan.sh -`.
 To stop it: `rm /etc/cron.d/dashboard-security`.
 
+A sign-in over SSH through your own VPN reaches the server from the address of the VPN's
+container (`172.*`). The script writes that address down too (`ssh.vpnAddresses`), so the agent
+knows such a sign-in as yours.
+
 A firewall of the hosting (Hetzner Cloud Firewall) is outside the server and not visible to the
 script: with one in place, mark the "no firewall" finding as known.
 

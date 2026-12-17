@@ -52,6 +52,20 @@ if have journalctl; then
     END { printf "]" }')
 fi
 
+# --- The owner's own VPN (the `vpn` service of compose.yml): who signs in to this server through
+# it comes from the address of its container, not from their own. Empty without the VPN ---
+vpn_addresses='[]'
+if have docker; then
+  vpn_addresses=$(docker ps -q \
+    --filter "label=com.docker.compose.project.working_dir=$(cd "$(dirname "$0")" && pwd)" \
+    --filter 'label=com.docker.compose.service=vpn' 2>/dev/null |
+    xargs -r docker inspect -f '{{range .NetworkSettings.Networks}}{{println .IPAddress}}{{end}}' 2>/dev/null |
+    awk '
+      BEGIN { printf "[" }
+      { gsub(/[^0-9a-fA-F.:]/, ""); if ($0 != "") printf "%s\"%s\"", (n++ ? "," : ""), $0 }
+      END { printf "]" }')
+fi
+
 # --- The firewall: ufw, or any rules of nftables / iptables ---
 firewall=null
 tool=null
@@ -125,7 +139,8 @@ report=$(
     "passwordAuthentication": $password_auth,
     "permitRootLogin": $root_login,
     "failed24h": $(number "$failed"),
-    "accepted": $accepted
+    "accepted": $accepted,
+    "vpnAddresses": $vpn_addresses
   },
   "firewall": { "active": $firewall, "tool": $tool },
   "listening": $listening,

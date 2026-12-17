@@ -30,6 +30,11 @@ export const hostReportSchema = z.object({
       )
       .max(20)
       .catch([]),
+    /**
+     * The addresses of the owner's own VPN container: a sign-in through the VPN comes from it.
+     * Empty — no VPN, or a report of an older script.
+     */
+    vpnAddresses: z.array(z.string().max(60)).max(10).catch([]),
   }),
   firewall: z.object({
     active: flag,

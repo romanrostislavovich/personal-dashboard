@@ -305,6 +305,10 @@ under **Updating**.
 
 ### Fixed
 
+- WakaTime (and any far service) no longer fails with `ETIMEDOUT` when one packet is lost: an
+  address gets 2 seconds to answer, not Node's 250 ms.
+- The security agent knows a sign-in over SSH through your own VPN as yours: it took the address
+  of the VPN's container for a stranger's.
 - **The macOS app opens** — the downloaded app was "damaged" on Apple Silicon: the installer
   carried only the linker's signature of the Electron binary, which covers neither Info.plist
   nor the app's files. It is now signed ad-hoc (`apps/desktop/electron-builder.yml`); the first
