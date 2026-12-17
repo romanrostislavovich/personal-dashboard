@@ -4,6 +4,7 @@ import {BriefService} from './brief.service';
 import {GentleDayController} from './gentle-day.controller';
 import {GentleDayService} from './gentle-day.service';
 import {PsychologyAchievements} from './psychology.achievements';
+import {PsychologyQuests} from './psychology.quests';
 import {PsychologyAiTools} from './psychology.ai-tools';
 import {PsychologyController} from './psychology.controller';
 import {PsychologyDemo} from './psychology.demo';
@@ -26,6 +27,7 @@ import {PsychologyRecall} from './psychology.recall';
     PsychologyLinks,
     PsychologyDemo,
     PsychologyAchievements,
+    PsychologyQuests,
     PsychologyReminders,
     PsychologyRecall,
     GentleDayService,

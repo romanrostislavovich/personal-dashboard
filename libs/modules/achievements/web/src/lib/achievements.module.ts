@@ -13,6 +13,10 @@ export const achievementsModule: WebDashboardModule = {
       loadComponent: () =>
         import('./achievements.page').then(m => m.AchievementsPage),
     },
+    {
+      path: 'quests',
+      loadComponent: () => import('./quests.page').then(m => m.QuestsPage),
+    },
   ],
   translations: {
     en: () => import('./i18n/en.json'),

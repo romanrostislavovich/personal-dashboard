@@ -34,6 +34,12 @@ import {Achievement} from '@pd/contracts';
             <span>{{ a.unlockedAt | date: 'd MMM y' }}</span>
             <span class="xp">+{{ a.xp }} XP</span>
           </span>
+        } @else if (a.hidden) {
+          <!-- A secret has no progress to show: the server sends none. -->
+          <span class="footer">
+            <span>{{ 'achievements.secret' | transloco }}</span>
+            <span class="xp">{{ a.xp }} XP</span>
+          </span>
         } @else {
           <span
             class="bar"

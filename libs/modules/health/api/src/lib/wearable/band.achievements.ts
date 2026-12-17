@@ -4,6 +4,7 @@ import {
   achievementTiers,
   DB,
   Database,
+  hideGoals,
 } from '@pd/api-core';
 import {sql} from 'drizzle-orm';
 import {healthBandDays, healthBandReactions} from './band.schema';
@@ -14,8 +15,8 @@ const GOOD_SLEEP_SCORE = 80;
 const STEPS_GOAL = 10_000;
 
 /**
- * Band achievements, in the spirit of the module's: they reward looking after yourself — wearing
- * the band, sleeping well, walking, taking a breath, noticing what the body says — never a
+ * Band achievements, in the spirit of the module's: they reward looking after yourself — sleeping
+ * well, walking, taking a breath, noticing what the body says — never a
  * number of the body itself (a pulse, a stress index) as good or bad.
  */
 @Injectable()
@@ -26,45 +27,6 @@ export class BandAchievements implements OnModuleInit {
   ) {}
 
   onModuleInit(): void {
-    this.achievements.register({
-      id: 'health.band-days',
-      module: 'health',
-      measure: userId =>
-        this.countDays(
-          userId,
-          sql`steps IS NOT NULL OR sleep_minutes IS NOT NULL`,
-        ),
-      tiers: achievementTiers(
-        [
-          7,
-          '⌚',
-          {en: 'On the wrist', ru: 'На запястье'},
-          {
-            en: '7 days with the band',
-            ru: '7 дней с браслетом',
-          },
-        ],
-        [
-          30,
-          '📈',
-          {en: 'A month of data', ru: 'Месяц данных'},
-          {en: '30 days with the band', ru: '30 дней с браслетом'},
-        ],
-        [
-          100,
-          '🛰️',
-          {en: 'Never takes it off', ru: 'Всегда на руке'},
-          {en: '100 days with the band', ru: '100 дней с браслетом'},
-        ],
-        [
-          365,
-          '🌍',
-          {en: 'A year on the wrist', ru: 'Год на запястье'},
-          {en: '365 days with the band', ru: '365 дней с браслетом'},
-        ],
-      ),
-    });
-
     this.achievements.register({
       id: 'health.good-nights',
       module: 'health',
@@ -105,34 +67,41 @@ export class BandAchievements implements OnModuleInit {
       id: 'health.walking-days',
       module: 'health',
       measure: userId => this.countDays(userId, sql`steps >= ${STEPS_GOAL}`),
-      tiers: achievementTiers(
-        [
-          1,
-          '👟',
-          {en: 'Ten thousand steps', ru: 'Десять тысяч шагов'},
-          {
-            en: 'A day of 10,000 steps or more',
-            ru: 'День в 10 000 шагов и больше',
-          },
-        ],
-        [
-          30,
-          '🚶',
-          {en: 'A walker', ru: 'Ходок'},
-          {
-            en: '30 days of 10,000 steps or more',
-            ru: '30 дней по 10 000 шагов и больше',
-          },
-        ],
-        [
-          100,
-          '🥾',
-          {en: 'Miles behind', ru: 'Километры позади'},
-          {
-            en: '100 days of 10,000 steps or more',
-            ru: '100 дней по 10 000 шагов и больше',
-          },
-        ],
+      tiers: hideGoals(
+        achievementTiers(
+          [
+            1,
+            '👟',
+            {en: 'Ten thousand steps', ru: 'Десять тысяч шагов'},
+            {
+              en: 'A day of 10,000 steps or more',
+              ru: 'День в 10 000 шагов и больше',
+            },
+          ],
+          [
+            30,
+            '🚶',
+            {en: 'A walker', ru: 'Ходок'},
+            {
+              en: '30 days of 10,000 steps or more',
+              ru: '30 дней по 10 000 шагов и больше',
+            },
+          ],
+          [
+            100,
+            '🥾',
+            {en: 'Miles behind', ru: 'Километры позади'},
+            {
+              en: '100 days of 10,000 steps or more',
+              ru: '100 дней по 10 000 шагов и больше',
+            },
+          ],
+        ),
+        [100],
+        {
+          en: 'The top of this path. Keep going to find out.',
+          ru: 'Вершина этого пути. Продолжай — и узнаешь.',
+        },
       ),
     });
 

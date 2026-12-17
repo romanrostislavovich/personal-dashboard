@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import {ConfigService} from '@nestjs/config';
 import {Achievement, RARITY_XP} from '@pd/contracts';
-import {and, eq, inArray} from 'drizzle-orm';
+import {eq} from 'drizzle-orm';
 import {debounceTime, groupBy, mergeMap, Subscription} from 'rxjs';
 import {AppConfig} from '../config/env';
 import {DB, Database} from '../database/database.module';
@@ -27,6 +27,7 @@ import {
   tierRarity,
 } from './achievement-metric';
 import {unlockedAchievements} from './achievements.schema';
+import {RETIRED_ACHIEVEMENTS} from './archive.achievements';
 import {
   dashboardAchievementMetrics,
   markActiveDay,
@@ -147,7 +148,7 @@ export class AchievementsService
     const {values, unlocked} = await this.evaluate(userId);
     const locale = (await this.users.findById(userId))?.locale;
 
-    return this.metrics.flatMap(metric =>
+    const current = this.metrics.flatMap(metric =>
       metric.tiers.map((tier, index) =>
         this.toAchievement(metric, tier, index, locale, {
           progress: values.get(metric.id) ?? 0,
@@ -155,6 +156,11 @@ export class AchievementsService
         }),
       ),
     );
+    const currentIds = new Set(current.map(a => a.id));
+    const archived = [...unlocked]
+      .filter(([id]) => !currentIds.has(id))
+      .map(([id, unlockedAt]) => archivedAchievement(id, unlockedAt, locale));
+    return [...current, ...archived];
   }
 
   /**
@@ -203,49 +209,37 @@ export class AchievementsService
   }
 
   /**
-   * Counts every achievement again after the rules changed: the ones whose goal is above today's
-   * value are taken back (they land in the trash), the achievements that count achievements
-   * after the rest. An ordinary check never does this — an achievement stays even when the
-   * value drops; this runs only when the user asks for it.
+   * The XP of every unlocked achievement, the archived ones too, read from the saved unlocks
+   * without measuring anything (the level asks often).
    */
-  async recount(userId: string): Promise<void> {
-    await this.takeBack(
-      userId,
-      this.metrics.filter(m => !m.countsAchievements),
+  async unlockedXp(userId: string): Promise<number> {
+    const rows = await this.db
+      .select({id: unlockedAchievements.achievementId})
+      .from(unlockedAchievements)
+      .where(eq(unlockedAchievements.userId, userId));
+    const current = new Map(
+      this.metrics.flatMap(metric =>
+        metric.tiers.map(
+          (tier, index) =>
+            [achievementId(metric, tier), tierRarity(metric, index)] as const,
+        ),
+      ),
     );
-    await this.takeBack(
-      userId,
-      this.metrics.filter(m => m.countsAchievements),
+    return rows.reduce(
+      (sum, {id}) =>
+        sum +
+        RARITY_XP[current.get(id) ?? retiredById.get(id)?.rarity ?? 'common'],
+      0,
     );
-    // What is still earned (or newly earned under the new rules) is unlocked as usual.
-    await this.evaluate(userId);
   }
 
-  /** Deletes unlocked tiers the metrics no longer reach. A metric that failed is left alone. */
-  private async takeBack(
-    userId: string,
-    metrics: AchievementMetric[],
-  ): Promise<void> {
-    const values = new Map<string, number>();
-    await this.measure(userId, metrics, values);
-    const lost = metrics.flatMap(metric => {
-      const value = values.get(metric.id);
-      return value === undefined
-        ? []
-        : metric.tiers
-            .filter(tier => value < tier.goal)
-            .map(tier => achievementId(metric, tier));
-    });
-    if (lost.length > 0) {
-      await this.db
-        .delete(unlockedAchievements)
-        .where(
-          and(
-            eq(unlockedAchievements.userId, userId),
-            inArray(unlockedAchievements.achievementId, lost),
-          ),
-        );
-    }
+  /**
+   * Counts every achievement now, on the user's request. It only adds: an achievement is never
+   * taken back, even when the value has dropped or the rules changed (the owner's decision,
+   * docs/proposals/quests-and-achievements.md).
+   */
+  async recount(userId: string): Promise<void> {
+    await this.evaluate(userId);
   }
 
   /** Measures the metrics and saves reached tiers; returns the ones this call inserted. */
@@ -357,17 +351,56 @@ export class AchievementsService
     state: {progress: number; unlockedAt: Date | null},
   ): Achievement {
     const rarity = tierRarity(metric, index);
+    // A hidden tier gives nothing away until unlocked: not its title, not how close it is.
+    const secret = Boolean(tier.hidden) && !state.unlockedAt;
     return {
       id: achievementId(metric, tier),
       module: metric.module,
-      icon: tier.icon,
-      title: localize(tier.title, locale),
-      description: localize(tier.description, locale),
+      icon: secret ? '❔' : tier.icon,
+      title: secret ? '???' : localize(tier.title, locale),
+      description: secret
+        ? tier.hint
+          ? localize(tier.hint, locale)
+          : coreMessages(locale).hiddenAchievementHint
+        : localize(tier.description, locale),
       rarity,
       xp: RARITY_XP[rarity],
-      goal: tier.goal,
-      progress: Math.min(state.progress, tier.goal),
+      goal: secret ? 1 : tier.goal,
+      progress: secret ? 0 : Math.min(state.progress, tier.goal),
       unlockedAt: state.unlockedAt?.toISOString() ?? null,
+      hidden: Boolean(tier.hidden),
+      archived: false,
     };
   }
+}
+
+const retiredById = new Map(RETIRED_ACHIEVEMENTS.map(a => [a.id, a]));
+
+/** An unlock that no current tier matches: shown in the archive and still counted in the level. */
+function archivedAchievement(
+  id: string,
+  unlockedAt: Date,
+  locale: string | undefined,
+): Achievement {
+  const retired = retiredById.get(id);
+  const text = coreMessages(locale);
+  const rarity = retired?.rarity ?? 'common';
+  return {
+    id,
+    module: retired?.module ?? 'dashboard',
+    icon: retired?.icon ?? '🗄️',
+    title: retired
+      ? localize(retired.title, locale)
+      : text.archivedAchievementTitle,
+    description: retired
+      ? localize(retired.description, locale)
+      : text.archivedAchievementDescription,
+    rarity,
+    xp: RARITY_XP[rarity],
+    goal: 1,
+    progress: 1,
+    unlockedAt: unlockedAt.toISOString(),
+    hidden: false,
+    archived: true,
+  };
 }

@@ -69,7 +69,7 @@ The server must be reachable over HTTPS: the token and your data travel in these
 ### The server does the work, the computer keeps a copy
 
 Everything that runs by itself or reaches outside services happens on the server: scheduled jobs,
-the Telegram bot, unlocking achievements, imports from Last.fm, GitHub, OpenDota and the cost
+the Telegram bot, unlocking achievements, giving and completing quests, imports from Last.fm, GitHub, OpenDota and the cost
 providers. The computer only keeps a copy and edits your own data (diary, finance, birthdays…).
 
 Buttons such as "connect", "add a repository" or "refresh now" work in the local copy too: the

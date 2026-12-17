@@ -50,15 +50,6 @@ export class VaultAchievements implements OnModuleInit {
             ru: '50 записей в хранилище паролей',
           },
         ],
-        [
-          100,
-          '🏰',
-          {en: 'Fortress', ru: 'Крепость'},
-          {
-            en: '100 items in the password vault',
-            ru: '100 записей в хранилище паролей',
-          },
-        ],
       ),
     });
   }

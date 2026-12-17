@@ -17,7 +17,7 @@ export class AchievementsController {
     return this.achievements.list(user.id);
   }
 
-  /** Counts all achievements again: the ones whose condition is not met today are taken back. */
+  /** Counts all achievements now; it only adds, never takes one back. */
   @Post('recount')
   @HttpCode(204)
   async recount(@CurrentUser() user: AuthUser): Promise<void> {

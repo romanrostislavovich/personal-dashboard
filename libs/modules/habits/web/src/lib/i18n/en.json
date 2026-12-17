@@ -77,5 +77,8 @@
   "errors": {
     "load": "The habits could not be loaded."
   },
-  "emptyTitle": "Track what you give up or build"
+  "emptyTitle": "Track what you give up or build",
+  "links": {
+    "kept": "Habits kept"
+  }
 }

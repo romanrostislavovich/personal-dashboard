@@ -4,6 +4,10 @@ import {APP_FILTER, APP_GUARD, APP_INTERCEPTOR} from '@nestjs/core';
 import {JwtModule} from '@nestjs/jwt';
 import {AchievementsController} from './achievements/achievements.controller';
 import {AchievementsService} from './achievements/achievements.service';
+import {LevelController} from './level/level.controller';
+import {LevelService} from './level/level.service';
+import {QuestsController} from './quests/quests.controller';
+import {QuestsService} from './quests/quests.service';
 import {AiConnectionsService} from './ai/ai-connections.service';
 import {AiUsageService} from './ai/ai-usage.service';
 import {AiController} from './ai/ai.controller';
@@ -156,6 +160,8 @@ import {UserActivityService} from './realtime/user-activity.service';
     McpController,
     AccessTokensController,
     AchievementsController,
+    QuestsController,
+    LevelController,
     AiController,
     RealtimeController,
     SyncController,
@@ -240,6 +246,8 @@ import {UserActivityService} from './realtime/user-activity.service';
     UserActivityService,
     InAppChannel,
     AchievementsService,
+    QuestsService,
+    LevelService,
     AiService,
     AiConnectionsService,
     AiUsageService,
@@ -290,6 +298,8 @@ import {UserActivityService} from './realtime/user-activity.service';
     TelegramBotService,
     // For achievements: modules register their metrics via register().
     AchievementsService,
+    // For quests: modules register their templates (and a gentle day its pause).
+    QuestsService,
     // For AI: modules expose their data via registerTool().
     AiService,
     // For the morning digest: modules add their sections via register().

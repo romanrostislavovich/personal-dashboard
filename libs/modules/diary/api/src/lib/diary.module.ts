@@ -7,6 +7,7 @@ import {DiaryLinks} from './diary.links';
 import {DiaryExport} from './diary.export';
 import {DiarySearch} from './diary.search';
 import {DiaryAchievements} from './diary.achievements';
+import {DiaryQuests} from './diary.quests';
 import {DiaryAiTools} from './diary.ai-tools';
 import {DiaryDigest} from './diary.digest';
 import {DiaryPhotosService} from './diary-photos.service';
@@ -37,6 +38,7 @@ import {DiaryRecall} from './diary.recall';
     DiarySummaryService,
     DiaryJobs,
     DiaryAchievements,
+    DiaryQuests,
     DiaryAiTools,
     DiaryDigest,
   ],

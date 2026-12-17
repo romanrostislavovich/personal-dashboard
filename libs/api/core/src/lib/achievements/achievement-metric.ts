@@ -11,6 +11,24 @@ export interface AchievementTier {
   description: LocalizedText;
   /** By default it follows the tier's position in the metric (see `tierRarity`). */
   rarity?: AchievementRarity;
+  /** Shown as "???" with `hint` (or a general hint) until unlocked. */
+  hidden?: boolean;
+  /** A nudge for a hidden tier that does not give it away: "Somewhere after midnight…". */
+  hint?: LocalizedText;
+}
+
+/**
+ * An achievement that can no longer be earned. Kept so the ones already unlocked still show
+ * (in the archive) with their title and XP. See `archive.achievements.ts`.
+ */
+export interface RetiredAchievement {
+  /** The unlock id it had: `<metric>.<goal>`. */
+  id: string;
+  module: string;
+  icon: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  rarity: AchievementRarity;
 }
 
 /**
@@ -28,8 +46,8 @@ export interface AchievementTier {
  * ```
  *
  * An unlocked achievement never disappears, even if the metric value later drops
- * (for example, repository stars), so a metric may also be a current value. The exception is
- * the user counting the achievements again after the rules changed (`AchievementsService.recount`).
+ * (for example, repository stars), so a metric may also be a current value. A tier that is
+ * removed or whose goal changes goes to the archive (`archive.achievements.ts`), never away.
  */
 export interface AchievementMetric {
   /** Unique id prefixed with the module id. */
@@ -71,6 +89,28 @@ export function achievementTiers(
   ...tiers: AchievementTierTuple[]
 ): AchievementTier[] {
   return tiers.map(tier => achievementTier(...tier));
+}
+
+/**
+ * Makes a tier a secret: "???" with the hint until unlocked. Wrap one tier of a ladder or map a
+ * whole list: `achievementTiers(...).map(t => hiddenTier(t, hint))`.
+ */
+export function hiddenTier(
+  tier: AchievementTier,
+  hint?: LocalizedText,
+): AchievementTier {
+  return {...tier, hidden: true, hint};
+}
+
+/** Makes the tiers with these goals secrets (see `hiddenTier`). */
+export function hideGoals(
+  tiers: AchievementTier[],
+  goals: number[],
+  hint?: LocalizedText,
+): AchievementTier[] {
+  return tiers.map(tier =>
+    goals.includes(tier.goal) ? hiddenTier(tier, hint) : tier,
+  );
 }
 
 /**

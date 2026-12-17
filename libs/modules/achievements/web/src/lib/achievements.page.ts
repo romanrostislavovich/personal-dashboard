@@ -10,7 +10,7 @@ import {
 import {MatButtonModule} from '@angular/material/button';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import {MatIconModule} from '@angular/material/icon';
-import {TranslocoPipe, TranslocoService} from '@jsverse/transloco';
+import {TranslocoPipe} from '@jsverse/transloco';
 import {
   Achievement,
   ACHIEVEMENT_RARITIES,
@@ -23,6 +23,8 @@ import {
 } from '@pd/web-core';
 import {firstValueFrom} from 'rxjs';
 import {AchievementCardComponent} from './achievement-card.component';
+import {AchievementsArchiveComponent} from './achievements-archive.component';
+import {AchievementsTabsComponent} from './achievements-tabs.component';
 import {AchievementsApi, lastLoaded} from './achievements.api';
 
 type Filter = 'all' | 'unlocked' | 'locked';
@@ -38,6 +40,8 @@ const RECENT_COUNT = 4;
     MatIconModule,
     TranslocoPipe,
     AchievementCardComponent,
+    AchievementsArchiveComponent,
+    AchievementsTabsComponent,
     EmptyStateComponent,
     LevelCardComponent,
   ],
@@ -59,12 +63,13 @@ const RECENT_COUNT = 4;
           {{ 'achievements.filter.locked' | transloco }}
         </mat-button-toggle>
       </mat-button-toggle-group>
-      <!-- After the rules of achievements change: take back what is not earned today. -->
+      <!-- Counts now instead of waiting for the hourly check; it only adds. -->
       <button matButton [disabled]="recounting()" (click)="recount()">
         <mat-icon>restart_alt</mat-icon>
         {{ 'achievements.recount' | transloco }}
       </button>
     </header>
+    <pd-achievements-tabs />
 
     <div class="overview">
       <pd-level-card />
@@ -142,6 +147,11 @@ const RECENT_COUNT = 4;
           </button>
         </pd-empty-state>
       }
+    }
+
+    <!-- Removed achievements the owner earned: collapsed, they still count in the level. -->
+    @if (archived().length && filter() !== 'locked' && !rarity()) {
+      <pd-achievements-archive [achievements]="archived()" />
     }
   `,
   styles: `
@@ -234,9 +244,15 @@ const RECENT_COUNT = 4;
 })
 export class AchievementsPage {
   private readonly api = inject(AchievementsApi);
-  private readonly transloco = inject(TranslocoService);
   protected readonly achievements = this.api.list();
   protected readonly list = lastLoaded(this.achievements);
+  /** What can still be earned; the archived ones only count XP and live in their own block. */
+  protected readonly active = computed(() =>
+    this.list().filter(a => !a.archived),
+  );
+  protected readonly archived = computed(() =>
+    this.list().filter(a => a.archived),
+  );
 
   protected readonly recounting = signal(false);
 
@@ -245,7 +261,7 @@ export class AchievementsPage {
 
   protected readonly rarityStats = computed(() =>
     ACHIEVEMENT_RARITIES.map(rarity => {
-      const items = this.list().filter(a => a.rarity === rarity);
+      const items = this.active().filter(a => a.rarity === rarity);
       return {
         rarity,
         total: items.length,
@@ -269,7 +285,7 @@ export class AchievementsPage {
       string,
       {all: Achievement[]; visible: Achievement[]}
     >();
-    for (const achievement of this.list()) {
+    for (const achievement of this.active()) {
       const group = groups.get(achievement.module) ?? {all: [], visible: []};
       group.all.push(achievement);
       const statusMatches =
@@ -305,9 +321,6 @@ export class AchievementsPage {
   }
 
   protected async recount(): Promise<void> {
-    if (!confirm(this.transloco.translate('achievements.recountConfirm'))) {
-      return;
-    }
     this.recounting.set(true);
     try {
       await firstValueFrom(this.api.recount());

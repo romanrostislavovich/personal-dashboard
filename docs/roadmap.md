@@ -137,7 +137,9 @@ follows the code and its limits: a file that exists is not yet a feature that wo
   clothing advice that follows how you take the cold —
   on its page, on the home page and in the morning digest; the city comes from the browser's
   location until you pick another
-- **Achievements:** 400+ achievements across all modules, rarities, XP and player level; in
+- **Achievements:** ~260 achievements across all modules (reworked in December 2026: no
+  overwork, no counters of clicks, a sixth secret until earned, retired ones kept in an
+  archive with their XP), rarities, XP and player level; in
   Health and Psychology only care counts — medications taken on time, a diagnosis taken off, a
   questionnaire month after month — never an illness or a score
 - **AI:** chat over your data (DeepSeek / OpenAI / Ollama / any OpenAI-compatible API), which

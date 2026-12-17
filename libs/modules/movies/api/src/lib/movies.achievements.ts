@@ -4,6 +4,7 @@ import {
   achievementTiers,
   DB,
   Database,
+  hideGoals,
 } from '@pd/api-core';
 import {sql} from 'drizzle-orm';
 import {movieTitles} from './movies.schema';
@@ -24,31 +25,38 @@ export class MoviesAchievements implements OnModuleInit {
       id: 'movies.films',
       module: 'movies',
       measure: userId => this.count(userId, sql`kind = 'movie'`),
-      tiers: achievementTiers(
-        [
-          1,
-          '🎬',
-          {en: 'Lights down', ru: 'Свет гаснет'},
-          {en: 'The first film seen', ru: 'Первый просмотренный фильм'},
-        ],
-        [
-          25,
-          '🎟️',
-          {en: 'Season ticket', ru: 'Абонемент'},
-          {en: '25 films seen', ru: '25 просмотренных фильмов'},
-        ],
-        [
-          100,
-          '📽️',
-          {en: 'Film buff', ru: 'Синефил'},
-          {en: '100 films seen', ru: '100 просмотренных фильмов'},
-        ],
-        [
-          500,
-          '🏛️',
-          {en: 'Cinematheque', ru: 'Синематека'},
-          {en: '500 films seen', ru: '500 просмотренных фильмов'},
-        ],
+      tiers: hideGoals(
+        achievementTiers(
+          [
+            1,
+            '🎬',
+            {en: 'Lights down', ru: 'Свет гаснет'},
+            {en: 'The first film seen', ru: 'Первый просмотренный фильм'},
+          ],
+          [
+            25,
+            '🎟️',
+            {en: 'Season ticket', ru: 'Абонемент'},
+            {en: '25 films seen', ru: '25 просмотренных фильмов'},
+          ],
+          [
+            100,
+            '📽️',
+            {en: 'Film buff', ru: 'Синефил'},
+            {en: '100 films seen', ru: '100 просмотренных фильмов'},
+          ],
+          [
+            500,
+            '🏛️',
+            {en: 'Cinematheque', ru: 'Синематека'},
+            {en: '500 films seen', ru: '500 просмотренных фильмов'},
+          ],
+        ),
+        [500],
+        {
+          en: 'The top of this path. Keep going to find out.',
+          ru: 'Вершина этого пути. Продолжай — и узнаешь.',
+        },
       ),
     });
 
@@ -102,19 +110,26 @@ export class MoviesAchievements implements OnModuleInit {
       id: 'movies.genres',
       module: 'movies',
       measure: userId => this.genres(userId),
-      tiers: achievementTiers(
-        [
-          5,
-          '🎭',
-          {en: 'Every taste', ru: 'На любой вкус'},
-          {en: 'Films of 5 genres seen', ru: 'Просмотрены фильмы 5 жанров'},
-        ],
-        [
-          12,
-          '🌍',
-          {en: 'The whole catalogue', ru: 'Весь каталог'},
-          {en: 'Films of 12 genres seen', ru: 'Просмотрены фильмы 12 жанров'},
-        ],
+      tiers: hideGoals(
+        achievementTiers(
+          [
+            5,
+            '🎭',
+            {en: 'Every taste', ru: 'На любой вкус'},
+            {en: 'Films of 5 genres seen', ru: 'Просмотрены фильмы 5 жанров'},
+          ],
+          [
+            12,
+            '🌍',
+            {en: 'The whole catalogue', ru: 'Весь каталог'},
+            {en: 'Films of 12 genres seen', ru: 'Просмотрены фильмы 12 жанров'},
+          ],
+        ),
+        [12],
+        {
+          en: 'Try a genre you never watch.',
+          ru: 'Попробуй жанр, который никогда не смотришь.',
+        },
       ),
     });
   }

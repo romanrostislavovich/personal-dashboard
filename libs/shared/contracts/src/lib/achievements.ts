@@ -29,6 +29,16 @@ export interface Achievement {
   progress: number;
   /** `null` — not unlocked yet. */
   unlockedAt: string | null;
+  /**
+   * A surprise: until unlocked the server sends "???" as the title, the hint as the description
+   * and no progress, so nothing (the page, the AI) can see what it is.
+   */
+  hidden: boolean;
+  /**
+   * Can no longer be earned (removed or its goal changed) but was unlocked: it stays, with its
+   * XP, in the archive block of the page.
+   */
+  archived: boolean;
 }
 
 export interface LevelProgress {

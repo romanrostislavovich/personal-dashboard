@@ -2,6 +2,7 @@ import {Module} from '@nestjs/common';
 import {DocumentReaderService} from './documents/document-reader.service';
 import {HealthTelegram} from './documents/health-telegram';
 import {HealthAchievements} from './health.achievements';
+import {HealthQuests} from './health.quests';
 import {BandAchievements} from './wearable/band.achievements';
 import {BandLife} from './wearable/band.life';
 import {HealthAiTools} from './health.ai-tools';
@@ -66,6 +67,7 @@ import {WearableService} from './wearable/wearable.service';
     IntakesService,
     IntakesJobs,
     HealthAchievements,
+    HealthQuests,
     BandAchievements,
     WearableService,
     WearableJob,

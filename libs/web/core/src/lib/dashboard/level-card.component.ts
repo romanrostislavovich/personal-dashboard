@@ -11,11 +11,13 @@ import {
 import {RouterLink} from '@angular/router';
 import {TranslocoPipe} from '@jsverse/transloco';
 import {CORE_READS} from '@pd/client-core';
-import {Achievement, levelFromXp} from '@pd/contracts';
+import {Achievement, levelFromXp, QuestsOverview} from '@pd/contracts';
+import {PlayerLevelService} from '../level/player-level.service';
 import {RealtimeClient} from '../realtime/realtime.client';
 
 /**
- * Player level from unlocked achievements: every achievement gives XP by rarity.
+ * Player level from unlocked achievements (XP by rarity) and done quests, and a line of today's
+ * quests.
  * Achievements are computed by the API core, so the web core may read them directly.
  */
 @Component({
@@ -29,9 +31,12 @@ import {RealtimeClient} from '../realtime/realtime.client';
         <span class="level-number">{{ p.level }}</span>
       </span>
       <span class="text">
-        <span class="title">{{
-          'core.dashboard.level' | transloco: {level: p.level}
-        }}</span>
+        <span class="title"
+          >{{ 'core.dashboard.level' | transloco: {level: p.level} }}
+          @if (server(); as s) {
+            · {{ 'core.levelTitles.' + s.title | transloco }}
+          }
+        </span>
         <span class="bar"><span [style.width.%]="percent()"></span></span>
         <span class="muted">
           {{
@@ -50,6 +55,21 @@ import {RealtimeClient} from '../realtime/realtime.client';
         } @else if (achievements.error()) {
           <span class="muted">{{
             'core.dashboard.achievementsFailed' | transloco
+          }}</span>
+        }
+        @if (server()?.nextTitle; as next) {
+          <span class="muted">{{
+            'core.dashboard.nextTitle'
+              | transloco
+                : {
+                    title: 'core.levelTitles.' + next.id | transloco,
+                    level: next.level,
+                  }
+          }}</span>
+        }
+        @if (today(); as t) {
+          <span class="muted">{{
+            'core.dashboard.quests' | transloco: {done: t.done, total: t.total}
           }}</span>
         }
       </span>
@@ -151,20 +171,67 @@ export class LevelCardComponent {
     computation: (loaded, previous) => loaded ?? previous?.value ?? [],
   });
 
-  protected readonly total = computed(() => this.list().length);
+  /** Quests add their XP to the level; their failure only leaves them out. */
+  private readonly quests = httpResource<QuestsOverview>(() =>
+    CORE_READS.quests(),
+  );
+  private readonly questXp = computed(() =>
+    this.quests.hasValue() ? (this.quests.value()?.xp ?? 0) : 0,
+  );
+  /** Today's quests done of all (none on a gentle day or when they are off). */
+  protected readonly today = computed(() => {
+    const overview = this.quests.hasValue() ? this.quests.value() : undefined;
+    if (!overview?.enabled || overview.paused) {
+      return null;
+    }
+    const daily = overview.quests.filter(q => q.kind === 'daily');
+    return daily.length
+      ? {
+          done: daily.filter(q => q.status === 'done').length,
+          total: daily.length,
+        }
+      : null;
+  });
+
+  /** "N of M" counts the catalogue as it is now, like the widget: archived ones apart. */
+  private readonly current = computed(() =>
+    this.list().filter(a => !a.archived),
+  );
+  protected readonly total = computed(() => this.current().length);
+  protected readonly unlocked = computed(
+    () => this.current().filter(a => a.unlockedAt).length,
+  );
+  /** Every unlocked one, archived too: the fallback level counts them, as the server does. */
   private readonly unlockedList = computed(() =>
     this.list().filter(a => a.unlockedAt),
   );
-  protected readonly unlocked = computed(() => this.unlockedList().length);
-  protected readonly progress = computed(() =>
-    levelFromXp(this.unlockedList().reduce((sum, a) => sum + a.xp, 0)),
+  /** The level counted by the server (achievements, archived ones, quests) and its title. */
+  private readonly levels = inject(PlayerLevelService);
+  protected readonly server = this.levels.level;
+  /** The server's level; until it answers (or if it fails), the same sum counted here. */
+  protected readonly progress = computed(
+    () =>
+      this.server() ??
+      levelFromXp(
+        this.unlockedList().reduce((sum, a) => sum + a.xp, 0) + this.questXp(),
+      ),
   );
   constructor() {
     // A new achievement changes the level right away.
     const unlocks = inject(RealtimeClient).achievementUnlocks;
     effect(() => {
       if (unlocks() > 0) {
-        untracked(() => this.achievements.reload());
+        untracked(() => {
+          this.achievements.reload();
+          this.quests.reload();
+        });
+      }
+    });
+    // Reading the achievements and quests may unlock and complete some (on a fresh instance the
+    // level is read before they are): the level is read again once they have answered.
+    effect(() => {
+      if (this.achievements.hasValue() && this.quests.hasValue()) {
+        untracked(() => this.levels.reload());
       }
     });
   }

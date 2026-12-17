@@ -136,6 +136,12 @@ Say it is `strava`.
      Rarity (common → legendary) follows the tier position unless set explicitly; it gives XP, and
      XP gives the player level shown on the home page. The achievements page picks them up
      automatically and groups them by `module`;
+   - quests: `strava.quests.ts` — a template on one of the module's Links daily metrics (`metric`,
+     `count` sum or days, `step`, `min`, `work`/`rest`, a title and a description per kind with
+     `{target}`), registered with `QuestsService.register()` (example —
+     `libs/modules/diary/api/src/lib/diary.quests.ts`); a day off for quests (a gentle day) with
+     `QuestsService.registerPause()` (example — `psychology.quests.ts`). The core picks the
+     quests and their targets from the owner's own numbers (the `quest-design` skill);
    - AI access: `strava.ai-tools.ts` — `AiService.registerTool({ name, module, description,
 parameters (JSON Schema), handler })`. Write the description for the model: what it returns and
      when it is useful (example — `libs/modules/finance/api/src/lib/finance.ai-tools.ts`).
@@ -228,6 +234,13 @@ To add a service (e.g. DigitalOcean):
 ## Core services
 
 - **Secrets:** `SecretsService` — an encrypted per-user key-value store.
+- **Quests:** `QuestsService` — 3 daily and 2 weekly quests from the modules' templates, targets
+  from the owner's last four weeks, picked by the light-task AI connection or by rules; given and
+  completed only on the server (hourly and when read), skipped or swapped through `ServerActions`.
+  A done quest adds game minutes to Activity's limit of games (`gameMinutes`).
+- **Player level:** `LevelService` (`GET /api/level`) — XP of unlocked achievements, archived ones
+  too, and of done quests; the title of the level, accents that open with it; a new level is told
+  in the morning digest only.
 - **Achievements:** `AchievementsService` — modules register metrics with tiers; the engine evaluates
   them hourly, after the user's changes and on page load, and sends one notification with all new
   achievements. With sync on, only the server unlocks achievements; a client shows progress.

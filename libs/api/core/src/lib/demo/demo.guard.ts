@@ -37,6 +37,8 @@ const ALLOWED_WRITES = [
   '/api/weather',
   '/api/trash',
   '/api/achievements/recount',
+  // Skip, swap, settings; the assistant is never asked on a demo (it has no connection).
+  '/api/quests',
 ];
 
 /** Uploads are not for a demo, wherever they go: a file is the easiest thing to abuse. */

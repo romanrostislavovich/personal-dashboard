@@ -33,6 +33,7 @@ import {DASHBOARD_MODULES, NAV_GROUPS, NavGroupId} from '../dashboard-module';
 import {CommandPaletteComponent} from '../palette/command-palette.component';
 import {OfflineService} from '../offline/offline.service';
 import {InboxBellComponent} from '../inbox/inbox-bell.component';
+import {PlayerLevelService} from '../level/player-level.service';
 import {LayoutService} from './layout.service';
 
 interface NavItem {
@@ -142,6 +143,9 @@ export class ShellComponent {
       panelClass: 'pd-palette-panel',
     });
   }
+
+  /** The player level for the badge at the avatar; nothing until signed in or if it fails. */
+  protected readonly level = inject(PlayerLevelService).level;
 
   /** "Roman Rostislavovich" → "RR"; a single word gives its first two letters. */
   protected readonly initials = computed(() => {

@@ -1,0 +1,4664 @@
+[
+  {
+    "id": "dashboard.age.7",
+    "module": "dashboard",
+    "icon": "🏠",
+    "title": {
+      "en": "Housewarming",
+      "ru": "Новоселье"
+    },
+    "description": {
+      "en": "A week with the dashboard",
+      "ru": "Неделя с дашбордом"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "dashboard.age.100",
+    "module": "dashboard",
+    "icon": "🕯️",
+    "title": {
+      "en": "Old-timer",
+      "ru": "Старожил"
+    },
+    "description": {
+      "en": "100 days with the dashboard",
+      "ru": "100 дней с дашбордом"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "dashboard.active-days.10",
+    "module": "dashboard",
+    "icon": "👀",
+    "title": {
+      "en": "Dropping by",
+      "ru": "Заглядываю"
+    },
+    "description": {
+      "en": "Use the dashboard on 10 days",
+      "ru": "Пользоваться дашбордом 10 дней"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "dashboard.active-days.50",
+    "module": "dashboard",
+    "icon": "☕",
+    "title": {
+      "en": "Morning ritual",
+      "ru": "Утренний ритуал"
+    },
+    "description": {
+      "en": "Use the dashboard on 50 days",
+      "ru": "Пользоваться дашбордом 50 дней"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "dashboard.active-days.150",
+    "module": "dashboard",
+    "icon": "🧭",
+    "title": {
+      "en": "Control center",
+      "ru": "Центр управления"
+    },
+    "description": {
+      "en": "Use the dashboard on 150 days",
+      "ru": "Пользоваться дашбордом 150 дней"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "dashboard.active-days.365",
+    "module": "dashboard",
+    "icon": "🏰",
+    "title": {
+      "en": "Home base",
+      "ru": "Родная гавань"
+    },
+    "description": {
+      "en": "Use the dashboard on 365 days",
+      "ru": "Пользоваться дашбордом 365 дней"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "dashboard.projects.5",
+    "module": "dashboard",
+    "icon": "🗂️",
+    "title": {
+      "en": "Portfolio",
+      "ru": "Портфолио"
+    },
+    "description": {
+      "en": "Add 5 projects",
+      "ru": "Добавить 5 проектов"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "dashboard.changes-explored.1",
+    "module": "dashboard",
+    "icon": "📈",
+    "title": {
+      "en": "Turning point",
+      "ru": "Точка перелома"
+    },
+    "description": {
+      "en": "Look at a day a number of yours changed its level (Links → What changed)",
+      "ru": "Посмотреть день, когда одно из ваших чисел сменило уровень (Links → Что менялось)"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "dashboard.changes-explored.10",
+    "module": "dashboard",
+    "icon": "🗺️",
+    "title": {
+      "en": "Chronicler",
+      "ru": "Летописец"
+    },
+    "description": {
+      "en": "Look at ten changes",
+      "ru": "Посмотреть десять переломов"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "dashboard.changes-explored.50",
+    "module": "dashboard",
+    "icon": "📜",
+    "title": {
+      "en": "Historian of oneself",
+      "ru": "Историк самого себя"
+    },
+    "description": {
+      "en": "Look at fifty changes",
+      "ru": "Посмотреть пятьдесят переломов"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "dashboard.doses-explored.1",
+    "module": "dashboard",
+    "icon": "⚖️",
+    "title": {
+      "en": "How much is enough",
+      "ru": "Сколько — в самый раз"
+    },
+    "description": {
+      "en": "Open how one number goes with another, group by group (Links → a pair)",
+      "ru": "Открыть, как одно число идёт с другим по группам (Links → пара)"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "dashboard.doses-explored.10",
+    "module": "dashboard",
+    "icon": "🧪",
+    "title": {
+      "en": "Measured dose",
+      "ru": "Выверенная доза"
+    },
+    "description": {
+      "en": "Open ten pairs this way",
+      "ru": "Открыть так десять пар"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "dashboard.doses-explored.50",
+    "module": "dashboard",
+    "icon": "🔬",
+    "title": {
+      "en": "Own laboratory",
+      "ru": "Своя лаборатория"
+    },
+    "description": {
+      "en": "Open fifty pairs this way",
+      "ru": "Открыть так пятьдесят пар"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "dashboard.even-days.50",
+    "module": "dashboard",
+    "icon": "⛰️",
+    "title": {
+      "en": "Calm waters",
+      "ru": "Тихая вода"
+    },
+    "description": {
+      "en": "Fifty even days",
+      "ru": "Пятьдесят ровных дней"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "dashboard.forecasts-explored.1",
+    "module": "dashboard",
+    "icon": "🔮",
+    "title": {
+      "en": "Why so?",
+      "ru": "Почему так?"
+    },
+    "description": {
+      "en": "Open what drove a forecast of one of your numbers (Links → Forecasts)",
+      "ru": "Открыть, что повлияло на прогноз одного из ваших чисел (Links → Прогнозы)"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "dashboard.forecasts-explored.10",
+    "module": "dashboard",
+    "icon": "🌦️",
+    "title": {
+      "en": "Weather of oneself",
+      "ru": "Своя погода"
+    },
+    "description": {
+      "en": "Open ten forecasts this way",
+      "ru": "Открыть так десять прогнозов"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "dashboard.forecasts-explored.50",
+    "module": "dashboard",
+    "icon": "🛰️",
+    "title": {
+      "en": "Own forecaster",
+      "ru": "Свой синоптик"
+    },
+    "description": {
+      "en": "Open fifty forecasts this way",
+      "ru": "Открыть так пятьдесят прогнозов"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "dashboard.rhythms-explored.1",
+    "module": "dashboard",
+    "icon": "🕰️",
+    "title": {
+      "en": "Clockwork",
+      "ru": "Как часы"
+    },
+    "description": {
+      "en": "Look at the day’s rhythm of one of your numbers (Links → Rhythm)",
+      "ru": "Посмотреть ритм дня одного из ваших чисел (Links → Ритм)"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "dashboard.rhythms-explored.5",
+    "module": "dashboard",
+    "icon": "🎼",
+    "title": {
+      "en": "Own tempo",
+      "ru": "Свой темп"
+    },
+    "description": {
+      "en": "Look at the rhythm of five numbers",
+      "ru": "Посмотреть ритм пяти чисел"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "dashboard.hours-after-explored.1",
+    "module": "dashboard",
+    "icon": "⏱️",
+    "title": {
+      "en": "An hour later",
+      "ru": "Час спустя"
+    },
+    "description": {
+      "en": "Open what the hour after an event looks like (Links → The hour after)",
+      "ru": "Открыть, каким бывает час после события (Links → Час после)"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "dashboard.hours-after-explored.5",
+    "module": "dashboard",
+    "icon": "🧭",
+    "title": {
+      "en": "Cause and course",
+      "ru": "Причины и следствия"
+    },
+    "description": {
+      "en": "Open the hour after five kinds of events",
+      "ru": "Открыть час после пяти видов событий"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "dashboard.in-window.1",
+    "module": "dashboard",
+    "icon": "🪟",
+    "title": {
+      "en": "In my window",
+      "ru": "В своём окне"
+    },
+    "description": {
+      "en": "A day whose deep work went mostly into your productive window",
+      "ru": "День, когда глубокая работа пришлась в основном на ваше продуктивное окно"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "dashboard.in-window.50",
+    "module": "dashboard",
+    "icon": "⛵",
+    "title": {
+      "en": "With the wind",
+      "ru": "По ветру"
+    },
+    "description": {
+      "en": "Fifty such days",
+      "ru": "Пятьдесят таких дней"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "dashboard.insights-explored.1",
+    "module": "dashboard",
+    "icon": "💡",
+    "title": {
+      "en": "Show me",
+      "ru": "А докажи"
+    },
+    "description": {
+      "en": "Open the proof of a finding about yourself (Links → Insights)",
+      "ru": "Открыть доказательства вывода о себе (Links → Выводы)"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "dashboard.insights-explored.10",
+    "module": "dashboard",
+    "icon": "🧐",
+    "title": {
+      "en": "Sceptic",
+      "ru": "Скептик"
+    },
+    "description": {
+      "en": "Open the proof of ten findings",
+      "ru": "Открыть доказательства десяти выводов"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "dashboard.insights-explored.50",
+    "module": "dashboard",
+    "icon": "⚖️",
+    "title": {
+      "en": "Own judge",
+      "ru": "Сам себе судья"
+    },
+    "description": {
+      "en": "Open the proof of fifty findings",
+      "ru": "Открыть доказательства пятидесяти выводов"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "dashboard.own-questions.5",
+    "module": "dashboard",
+    "icon": "🔭",
+    "title": {
+      "en": "Researcher",
+      "ru": "Исследователь"
+    },
+    "description": {
+      "en": "Five questions of your own",
+      "ru": "Пять своих вопросов"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "dashboard.lapse-kept.50",
+    "module": "dashboard",
+    "icon": "🗿",
+    "title": {
+      "en": "Unshakable",
+      "ru": "Непоколебимый"
+    },
+    "description": {
+      "en": "Fifty such days",
+      "ru": "Пятьдесят таких дней"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "dashboard.experiment-days.10",
+    "module": "dashboard",
+    "icon": "📋",
+    "title": {
+      "en": "By the plan",
+      "ru": "По плану"
+    },
+    "description": {
+      "en": "Ten days of an experiment kept as planned",
+      "ru": "Десять дней эксперимента по плану"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "dashboard.experiment-days.50",
+    "module": "dashboard",
+    "icon": "📐",
+    "title": {
+      "en": "Clean trial",
+      "ru": "Чистый опыт"
+    },
+    "description": {
+      "en": "Fifty days kept as planned",
+      "ru": "Пятьдесят дней по плану"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.focus-music.10",
+    "module": "activity",
+    "icon": "🎧",
+    "title": {
+      "en": "In the zone",
+      "ru": "В потоке"
+    },
+    "description": {
+      "en": "10 focus sessions with music playing, within a year",
+      "ru": "10 фокус-сессий под музыку за год"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.focus-music.100",
+    "module": "activity",
+    "icon": "🎼",
+    "title": {
+      "en": "Soundtrack of work",
+      "ru": "Саундтрек работы"
+    },
+    "description": {
+      "en": "100 focus sessions with music playing, within a year",
+      "ru": "100 фокус-сессий под музыку за год"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.hours.1",
+    "module": "activity",
+    "icon": "👀",
+    "title": {
+      "en": "Being watched",
+      "ru": "Под присмотром"
+    },
+    "description": {
+      "en": "The first hour at the computer recorded",
+      "ru": "Записан первый час за компьютером"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "activity.hours.10",
+    "module": "activity",
+    "icon": "🖥️",
+    "title": {
+      "en": "On the record",
+      "ru": "Под запись"
+    },
+    "description": {
+      "en": "10 hours at the computer recorded",
+      "ru": "Записано 10 часов за компьютером"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "activity.hours.100",
+    "module": "activity",
+    "icon": "⌨️",
+    "title": {
+      "en": "A hundred hours",
+      "ru": "Сотня часов"
+    },
+    "description": {
+      "en": "100 hours at the computer",
+      "ru": "100 часов за компьютером"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "activity.hours.500",
+    "module": "activity",
+    "icon": "🪑",
+    "title": {
+      "en": "Worn-out chair",
+      "ru": "Просиженное кресло"
+    },
+    "description": {
+      "en": "500 hours at the computer",
+      "ru": "500 часов за компьютером"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.hours.1000",
+    "module": "activity",
+    "icon": "🕰️",
+    "title": {
+      "en": "A thousand hours",
+      "ru": "Тысяча часов"
+    },
+    "description": {
+      "en": "1,000 hours at the computer",
+      "ru": "1 000 часов за компьютером"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.hours.5000",
+    "module": "activity",
+    "icon": "🧙",
+    "title": {
+      "en": "One with the machine",
+      "ru": "Единое целое с машиной"
+    },
+    "description": {
+      "en": "5,000 hours at the computer",
+      "ru": "5 000 часов за компьютером"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "activity.days.7",
+    "module": "activity",
+    "icon": "📅",
+    "title": {
+      "en": "A week of records",
+      "ru": "Неделя записей"
+    },
+    "description": {
+      "en": "7 days with recorded activity",
+      "ru": "7 дней с записанной активностью"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "activity.days.30",
+    "module": "activity",
+    "icon": "🗓️",
+    "title": {
+      "en": "A month of records",
+      "ru": "Месяц записей"
+    },
+    "description": {
+      "en": "30 days with recorded activity",
+      "ru": "30 дней с записанной активностью"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.days.100",
+    "module": "activity",
+    "icon": "📚",
+    "title": {
+      "en": "A hundred days",
+      "ru": "Сто дней"
+    },
+    "description": {
+      "en": "100 days with recorded activity",
+      "ru": "100 дней с записанной активностью"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.days.365",
+    "module": "activity",
+    "icon": "🎂",
+    "title": {
+      "en": "A year on the record",
+      "ru": "Год под запись"
+    },
+    "description": {
+      "en": "365 days with recorded activity",
+      "ru": "365 дней с записанной активностью"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "activity.streak.7",
+    "module": "activity",
+    "icon": "🔥",
+    "title": {
+      "en": "Not a day off",
+      "ru": "Ни дня без компьютера"
+    },
+    "description": {
+      "en": "7 days in a row at the computer",
+      "ru": "7 дней подряд за компьютером"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "activity.streak.30",
+    "module": "activity",
+    "icon": "⚡",
+    "title": {
+      "en": "Always online",
+      "ru": "Всегда на связи"
+    },
+    "description": {
+      "en": "30 days in a row at the computer",
+      "ru": "30 дней подряд за компьютером"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.streak.100",
+    "module": "activity",
+    "icon": "🌋",
+    "title": {
+      "en": "Time for a holiday",
+      "ru": "Пора в отпуск"
+    },
+    "description": {
+      "en": "100 days in a row at the computer",
+      "ru": "100 дней подряд за компьютером"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.day-hours.6",
+    "module": "activity",
+    "icon": "☕",
+    "title": {
+      "en": "A whole day",
+      "ru": "Полный день"
+    },
+    "description": {
+      "en": "6 hours at the computer in one day",
+      "ru": "6 часов за компьютером за один день"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "activity.day-hours.10",
+    "module": "activity",
+    "icon": "🏃",
+    "title": {
+      "en": "Marathon",
+      "ru": "Марафон"
+    },
+    "description": {
+      "en": "10 hours at the computer in one day",
+      "ru": "10 часов за компьютером за один день"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.day-hours.14",
+    "module": "activity",
+    "icon": "🧟",
+    "title": {
+      "en": "Go to sleep",
+      "ru": "Иди спать"
+    },
+    "description": {
+      "en": "14 hours at the computer in one day",
+      "ru": "14 часов за компьютером за один день"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.development-hours.10",
+    "module": "activity",
+    "icon": "🧑‍💻",
+    "title": {
+      "en": "Hello, world",
+      "ru": "Hello, world"
+    },
+    "description": {
+      "en": "10 hours in development tools",
+      "ru": "10 часов в инструментах разработки"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "activity.development-hours.50",
+    "module": "activity",
+    "icon": "👨‍💻",
+    "title": {
+      "en": "In the editor",
+      "ru": "В редакторе"
+    },
+    "description": {
+      "en": "50 hours in development tools",
+      "ru": "50 часов в инструментах разработки"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.development-hours.500",
+    "module": "activity",
+    "icon": "🧑‍🔬",
+    "title": {
+      "en": "Deep work",
+      "ru": "Глубокая работа"
+    },
+    "description": {
+      "en": "500 hours in development tools",
+      "ru": "500 часов в инструментах разработки"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.development-hours.2000",
+    "module": "activity",
+    "icon": "🏛️",
+    "title": {
+      "en": "A year of full-time code",
+      "ru": "Год кода на полную ставку"
+    },
+    "description": {
+      "en": "2,000 hours in development tools",
+      "ru": "2 000 часов в инструментах разработки"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "activity.development-day.4",
+    "module": "activity",
+    "icon": "🎯",
+    "title": {
+      "en": "A day in the tools",
+      "ru": "День в инструментах"
+    },
+    "description": {
+      "en": "4 hours in development tools in one day",
+      "ru": "4 часа в инструментах разработки за один день"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.development-day.8",
+    "module": "activity",
+    "icon": "🚀",
+    "title": {
+      "en": "Crunch",
+      "ru": "Кранч"
+    },
+    "description": {
+      "en": "8 hours in development tools in one day",
+      "ru": "8 часов в инструментах разработки за один день"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.games-hours.10",
+    "module": "activity",
+    "icon": "🕹️",
+    "title": {
+      "en": "Just one more",
+      "ru": "Ещё одну катку"
+    },
+    "description": {
+      "en": "10 hours in games",
+      "ru": "10 часов в играх"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "activity.games-hours.100",
+    "module": "activity",
+    "icon": "🎮",
+    "title": {
+      "en": "Player",
+      "ru": "Игрок"
+    },
+    "description": {
+      "en": "100 hours in games",
+      "ru": "100 часов в играх"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.games-hours.500",
+    "module": "activity",
+    "icon": "🐲",
+    "title": {
+      "en": "No-lifer",
+      "ru": "Задрот"
+    },
+    "description": {
+      "en": "500 hours in games",
+      "ru": "500 часов в играх"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.games-hours.1000",
+    "module": "activity",
+    "icon": "👾",
+    "title": {
+      "en": "The second life",
+      "ru": "Вторая жизнь"
+    },
+    "description": {
+      "en": "1,000 hours in games",
+      "ru": "1 000 часов в играх"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "activity.communication-hours.10",
+    "module": "activity",
+    "icon": "💬",
+    "title": {
+      "en": "Chatty",
+      "ru": "Разговорчивый"
+    },
+    "description": {
+      "en": "10 hours in messengers and mail",
+      "ru": "10 часов в мессенджерах и почте"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.communication-hours.100",
+    "module": "activity",
+    "icon": "📣",
+    "title": {
+      "en": "The soul of the chat",
+      "ru": "Душа чата"
+    },
+    "description": {
+      "en": "100 hours in messengers and mail",
+      "ru": "100 часов в мессенджерах и почте"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.browsing-hours.50",
+    "module": "activity",
+    "icon": "🌐",
+    "title": {
+      "en": "Surfer",
+      "ru": "Сёрфер"
+    },
+    "description": {
+      "en": "50 hours in the browser",
+      "ru": "50 часов в браузере"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.browsing-hours.500",
+    "module": "activity",
+    "icon": "🕸️",
+    "title": {
+      "en": "Lives on the web",
+      "ru": "Живёт в интернете"
+    },
+    "description": {
+      "en": "500 hours in the browser",
+      "ru": "500 часов в браузере"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.media-hours.10",
+    "module": "activity",
+    "icon": "🍿",
+    "title": {
+      "en": "Popcorn",
+      "ru": "Попкорн"
+    },
+    "description": {
+      "en": "10 hours in players",
+      "ru": "10 часов в плеерах"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.media-hours.100",
+    "module": "activity",
+    "icon": "🎬",
+    "title": {
+      "en": "Movie lover",
+      "ru": "Киноман"
+    },
+    "description": {
+      "en": "100 hours in players",
+      "ru": "100 часов в плеерах"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.office-hours.10",
+    "module": "activity",
+    "icon": "📝",
+    "title": {
+      "en": "Paperwork",
+      "ru": "Бумажная работа"
+    },
+    "description": {
+      "en": "10 hours in documents and notes",
+      "ru": "10 часов в документах и заметках"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.office-hours.100",
+    "module": "activity",
+    "icon": "🗂️",
+    "title": {
+      "en": "Clerk",
+      "ru": "Канцелярист"
+    },
+    "description": {
+      "en": "100 hours in documents and notes",
+      "ru": "100 часов в документах и заметках"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.design-hours.10",
+    "module": "activity",
+    "icon": "🎨",
+    "title": {
+      "en": "Move it two pixels",
+      "ru": "Подвинь на два пикселя"
+    },
+    "description": {
+      "en": "10 hours in design tools",
+      "ru": "10 часов в инструментах дизайна"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.design-hours.100",
+    "module": "activity",
+    "icon": "🖌️",
+    "title": {
+      "en": "Artist",
+      "ru": "Художник"
+    },
+    "description": {
+      "en": "100 hours in design tools",
+      "ru": "100 часов в инструментах дизайна"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.night-hours.10",
+    "module": "activity",
+    "icon": "🦉",
+    "title": {
+      "en": "Night owl",
+      "ru": "Сова"
+    },
+    "description": {
+      "en": "10 hours at the computer between midnight and 5 a.m.",
+      "ru": "10 часов за компьютером с полуночи до 5 утра"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.night-hours.100",
+    "module": "activity",
+    "icon": "🌙",
+    "title": {
+      "en": "The night shift",
+      "ru": "Ночная смена"
+    },
+    "description": {
+      "en": "100 hours at the computer between midnight and 5 a.m.",
+      "ru": "100 часов за компьютером с полуночи до 5 утра"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.early-hours.10",
+    "module": "activity",
+    "icon": "🐦",
+    "title": {
+      "en": "Early bird",
+      "ru": "Жаворонок"
+    },
+    "description": {
+      "en": "10 hours at the computer between 5 and 8 a.m.",
+      "ru": "10 часов за компьютером с 5 до 8 утра"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.early-hours.100",
+    "module": "activity",
+    "icon": "🌅",
+    "title": {
+      "en": "Up before the sun",
+      "ru": "Раньше солнца"
+    },
+    "description": {
+      "en": "100 hours at the computer between 5 and 8 a.m.",
+      "ru": "100 часов за компьютером с 5 до 8 утра"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.weekend-hours.20",
+    "module": "activity",
+    "icon": "🛋️",
+    "title": {
+      "en": "What weekend?",
+      "ru": "Какие ещё выходные"
+    },
+    "description": {
+      "en": "20 hours at the computer on weekends",
+      "ru": "20 часов за компьютером по выходным"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.weekend-hours.200",
+    "module": "activity",
+    "icon": "🏝️",
+    "title": {
+      "en": "No days off",
+      "ru": "Без выходных"
+    },
+    "description": {
+      "en": "200 hours at the computer on weekends",
+      "ru": "200 часов за компьютером по выходным"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.apps.10",
+    "module": "activity",
+    "icon": "🧰",
+    "title": {
+      "en": "Toolbox",
+      "ru": "Набор инструментов"
+    },
+    "description": {
+      "en": "10 different programs used",
+      "ru": "10 разных программ"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "activity.apps.30",
+    "module": "activity",
+    "icon": "🗃️",
+    "title": {
+      "en": "A program for everything",
+      "ru": "На всё своя программа"
+    },
+    "description": {
+      "en": "30 different programs used",
+      "ru": "30 разных программ"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "activity.apps.75",
+    "module": "activity",
+    "icon": "🧪",
+    "title": {
+      "en": "Tried it all",
+      "ru": "Перепробовал всё"
+    },
+    "description": {
+      "en": "75 different programs used",
+      "ru": "75 разных программ"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "activity.devices.2",
+    "module": "activity",
+    "icon": "💻",
+    "title": {
+      "en": "On two chairs",
+      "ru": "На двух стульях"
+    },
+    "description": {
+      "en": "Activity is tracked on 2 devices",
+      "ru": "Активность отслеживается на 2 устройствах"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "birthdays.saved.50",
+    "module": "birthdays",
+    "icon": "🏡",
+    "title": {
+      "en": "Big family",
+      "ru": "Большая семья"
+    },
+    "description": {
+      "en": "50 birthdays saved",
+      "ru": "50 дней рождения в списке"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.gitlab-contributions.100",
+    "module": "development",
+    "icon": "🦊",
+    "title": {
+      "en": "At home on GitLab",
+      "ru": "Свой на GitLab"
+    },
+    "description": {
+      "en": "100 contributions on GitLab",
+      "ru": "100 контрибуций на GitLab"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "development.gitlab-contributions.1000",
+    "module": "development",
+    "icon": "🏗️",
+    "title": {
+      "en": "GitLab regular",
+      "ru": "Завсегдатай GitLab"
+    },
+    "description": {
+      "en": "1,000 contributions on GitLab",
+      "ru": "1 000 контрибуций на GitLab"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.gitlab-contributions.5000",
+    "module": "development",
+    "icon": "🏰",
+    "title": {
+      "en": "GitLab veteran",
+      "ru": "Ветеран GitLab"
+    },
+    "description": {
+      "en": "5,000 contributions on GitLab",
+      "ru": "5 000 контрибуций на GitLab"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.gitlab-commits.100",
+    "module": "development",
+    "icon": "💾",
+    "title": {
+      "en": "Committed to GitLab",
+      "ru": "Коммитил в GitLab"
+    },
+    "description": {
+      "en": "100 commits on GitLab",
+      "ru": "100 коммитов на GitLab"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.gitlab-commits.1000",
+    "module": "development",
+    "icon": "📚",
+    "title": {
+      "en": "A long GitLab history",
+      "ru": "Длинная история на GitLab"
+    },
+    "description": {
+      "en": "1,000 commits on GitLab",
+      "ru": "1 000 коммитов на GitLab"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.gitlab-streak.7",
+    "module": "development",
+    "icon": "🔥",
+    "title": {
+      "en": "A week on GitLab",
+      "ru": "Неделя на GitLab"
+    },
+    "description": {
+      "en": "7 days in a row on GitLab",
+      "ru": "7 дней подряд на GitLab"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.gitlab-streak.30",
+    "module": "development",
+    "icon": "☄️",
+    "title": {
+      "en": "A month on GitLab",
+      "ru": "Месяц на GitLab"
+    },
+    "description": {
+      "en": "30 days in a row on GitLab",
+      "ru": "30 дней подряд на GitLab"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.bitbucket-contributions.100",
+    "module": "development",
+    "icon": "🪣",
+    "title": {
+      "en": "At home on Bitbucket",
+      "ru": "Свой на Bitbucket"
+    },
+    "description": {
+      "en": "100 contributions on Bitbucket",
+      "ru": "100 контрибуций на Bitbucket"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "development.bitbucket-contributions.1000",
+    "module": "development",
+    "icon": "🏗️",
+    "title": {
+      "en": "Bitbucket regular",
+      "ru": "Завсегдатай Bitbucket"
+    },
+    "description": {
+      "en": "1,000 contributions on Bitbucket",
+      "ru": "1 000 контрибуций на Bitbucket"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.bitbucket-contributions.5000",
+    "module": "development",
+    "icon": "🏰",
+    "title": {
+      "en": "Bitbucket veteran",
+      "ru": "Ветеран Bitbucket"
+    },
+    "description": {
+      "en": "5,000 contributions on Bitbucket",
+      "ru": "5 000 контрибуций на Bitbucket"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.bitbucket-commits.100",
+    "module": "development",
+    "icon": "💾",
+    "title": {
+      "en": "Committed to Bitbucket",
+      "ru": "Коммитил в Bitbucket"
+    },
+    "description": {
+      "en": "100 commits on Bitbucket",
+      "ru": "100 коммитов на Bitbucket"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.bitbucket-commits.1000",
+    "module": "development",
+    "icon": "📚",
+    "title": {
+      "en": "A long Bitbucket history",
+      "ru": "Длинная история на Bitbucket"
+    },
+    "description": {
+      "en": "1,000 commits on Bitbucket",
+      "ru": "1 000 коммитов на Bitbucket"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.bitbucket-streak.7",
+    "module": "development",
+    "icon": "🔥",
+    "title": {
+      "en": "A week on Bitbucket",
+      "ru": "Неделя на Bitbucket"
+    },
+    "description": {
+      "en": "7 days in a row on Bitbucket",
+      "ru": "7 дней подряд на Bitbucket"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.bitbucket-streak.30",
+    "module": "development",
+    "icon": "☄️",
+    "title": {
+      "en": "A month on Bitbucket",
+      "ru": "Месяц на Bitbucket"
+    },
+    "description": {
+      "en": "30 days in a row on Bitbucket",
+      "ru": "30 дней подряд на Bitbucket"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.services.2",
+    "module": "development",
+    "icon": "🔗",
+    "title": {
+      "en": "Two homes",
+      "ru": "На два дома"
+    },
+    "description": {
+      "en": "Two code hosting services connected",
+      "ru": "Подключено два сервиса с кодом"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.services.3",
+    "module": "development",
+    "icon": "🧭",
+    "title": {
+      "en": "Everywhere at once",
+      "ru": "Везде и сразу"
+    },
+    "description": {
+      "en": "GitHub, GitLab and Bitbucket connected",
+      "ru": "Подключены GitHub, GitLab и Bitbucket"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.all-contributions.1000",
+    "module": "development",
+    "icon": "🧱",
+    "title": {
+      "en": "Brick by brick",
+      "ru": "Кирпичик к кирпичику"
+    },
+    "description": {
+      "en": "1,000 contributions across all services",
+      "ru": "1 000 контрибуций на всех сервисах"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "development.all-contributions.5000",
+    "module": "development",
+    "icon": "🏙️",
+    "title": {
+      "en": "A city of code",
+      "ru": "Город из кода"
+    },
+    "description": {
+      "en": "5,000 contributions across all services",
+      "ru": "5 000 контрибуций на всех сервисах"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.all-contributions.20000",
+    "module": "development",
+    "icon": "🌍",
+    "title": {
+      "en": "A world of code",
+      "ru": "Мир из кода"
+    },
+    "description": {
+      "en": "20,000 contributions across all services",
+      "ru": "20 000 контрибуций на всех сервисах"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.all-streak.30",
+    "module": "development",
+    "icon": "🔥",
+    "title": {
+      "en": "Not a day without code",
+      "ru": "Ни дня без кода"
+    },
+    "description": {
+      "en": "30 days in a row with a contribution on any service",
+      "ru": "30 дней подряд с контрибуцией на любом из сервисов"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "development.all-streak.100",
+    "module": "development",
+    "icon": "🌋",
+    "title": {
+      "en": "A hundred days of code",
+      "ru": "Сто дней кода"
+    },
+    "description": {
+      "en": "100 days in a row on any service",
+      "ru": "100 дней подряд на любом из сервисов"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.all-streak.365",
+    "module": "development",
+    "icon": "☀️",
+    "title": {
+      "en": "A year without a gap",
+      "ru": "Год без пропусков"
+    },
+    "description": {
+      "en": "365 days in a row on any service",
+      "ru": "365 дней подряд на любом из сервисов"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.contributions.100",
+    "module": "development",
+    "icon": "🌱",
+    "title": {
+      "en": "First sprouts",
+      "ru": "Первые ростки"
+    },
+    "description": {
+      "en": "100 contributions on GitHub",
+      "ru": "100 контрибуций на GitHub"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "development.contributions.500",
+    "module": "development",
+    "icon": "🌿",
+    "title": {
+      "en": "Taking root",
+      "ru": "Пустил корни"
+    },
+    "description": {
+      "en": "500 contributions",
+      "ru": "500 контрибуций"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "development.contributions.1000",
+    "module": "development",
+    "icon": "🌳",
+    "title": {
+      "en": "A thousand squares",
+      "ru": "Тысяча квадратиков"
+    },
+    "description": {
+      "en": "1,000 contributions",
+      "ru": "1 000 контрибуций"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.contributions.5000",
+    "module": "development",
+    "icon": "🌲",
+    "title": {
+      "en": "Green forest",
+      "ru": "Зелёный лес"
+    },
+    "description": {
+      "en": "5,000 contributions",
+      "ru": "5 000 контрибуций"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.contributions.10000",
+    "module": "development",
+    "icon": "🏞️",
+    "title": {
+      "en": "National park",
+      "ru": "Заповедник"
+    },
+    "description": {
+      "en": "10,000 contributions",
+      "ru": "10 000 контрибуций"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "development.busiest-day.10",
+    "module": "development",
+    "icon": "⚡",
+    "title": {
+      "en": "Busy day",
+      "ru": "Продуктивный день"
+    },
+    "description": {
+      "en": "10 contributions in one day",
+      "ru": "10 контрибуций за один день"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "development.busiest-day.25",
+    "module": "development",
+    "icon": "🚀",
+    "title": {
+      "en": "Contribution spree",
+      "ru": "Россыпь контрибуций"
+    },
+    "description": {
+      "en": "25 contributions in one day",
+      "ru": "25 контрибуций за один день"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.busiest-day.50",
+    "module": "development",
+    "icon": "🌋",
+    "title": {
+      "en": "Eruption",
+      "ru": "Извержение"
+    },
+    "description": {
+      "en": "50 contributions in one day",
+      "ru": "50 контрибуций за один день"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.contribution-streak.7",
+    "module": "development",
+    "icon": "🔥",
+    "title": {
+      "en": "A week of code",
+      "ru": "Неделя кода"
+    },
+    "description": {
+      "en": "7 days in a row with a contribution",
+      "ru": "7 дней подряд с контрибуцией"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "development.contribution-streak.30",
+    "module": "development",
+    "icon": "📅",
+    "title": {
+      "en": "A month without a gap",
+      "ru": "Месяц без пропусков"
+    },
+    "description": {
+      "en": "30 days in a row",
+      "ru": "30 дней подряд"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.contribution-streak.100",
+    "module": "development",
+    "icon": "💯",
+    "title": {
+      "en": "Green streak",
+      "ru": "Зелёная полоса"
+    },
+    "description": {
+      "en": "100 days in a row",
+      "ru": "100 дней подряд"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.contribution-streak.365",
+    "module": "development",
+    "icon": "🗓️",
+    "title": {
+      "en": "A green year",
+      "ru": "Зелёный год"
+    },
+    "description": {
+      "en": "365 days in a row",
+      "ru": "365 дней подряд"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "development.pull-requests.1000",
+    "module": "development",
+    "icon": "🏭",
+    "title": {
+      "en": "PR factory",
+      "ru": "Фабрика PR"
+    },
+    "description": {
+      "en": "1,000 pull requests",
+      "ru": "1 000 пулл-реквестов"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "development.issues.10",
+    "module": "development",
+    "icon": "🐛",
+    "title": {
+      "en": "Bug hunter",
+      "ru": "Охотник за багами"
+    },
+    "description": {
+      "en": "10 issues opened",
+      "ru": "10 открытых issues"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.issues.100",
+    "module": "development",
+    "icon": "🕵️",
+    "title": {
+      "en": "Nothing escapes",
+      "ru": "Ничего не скроется"
+    },
+    "description": {
+      "en": "100 issues opened",
+      "ru": "100 открытых issues"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.followers.10",
+    "module": "development",
+    "icon": "👋",
+    "title": {
+      "en": "Not alone",
+      "ru": "Не один"
+    },
+    "description": {
+      "en": "10 followers on GitHub",
+      "ru": "10 подписчиков на GitHub"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "development.followers.50",
+    "module": "development",
+    "icon": "👥",
+    "title": {
+      "en": "Audience",
+      "ru": "Аудитория"
+    },
+    "description": {
+      "en": "50 followers",
+      "ru": "50 подписчиков"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.followers.100",
+    "module": "development",
+    "icon": "📣",
+    "title": {
+      "en": "A hundred followers",
+      "ru": "Сотня подписчиков"
+    },
+    "description": {
+      "en": "100 followers",
+      "ru": "100 подписчиков"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.followers.500",
+    "module": "development",
+    "icon": "🌐",
+    "title": {
+      "en": "Known in the community",
+      "ru": "Известен в сообществе"
+    },
+    "description": {
+      "en": "500 followers",
+      "ru": "500 подписчиков"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "development.stars.10",
+    "module": "development",
+    "icon": "⭐",
+    "title": {
+      "en": "First stars",
+      "ru": "Первые звёзды"
+    },
+    "description": {
+      "en": "10 stars across your repositories",
+      "ru": "10 звёзд суммарно на твоих репозиториях"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "development.stars.50",
+    "module": "development",
+    "icon": "🌟",
+    "title": {
+      "en": "Noticed",
+      "ru": "Замечен"
+    },
+    "description": {
+      "en": "50 stars in total",
+      "ru": "50 звёзд суммарно"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "development.stars.100",
+    "module": "development",
+    "icon": "✨",
+    "title": {
+      "en": "A hundred stars",
+      "ru": "Сотня звёзд"
+    },
+    "description": {
+      "en": "100 stars in total",
+      "ru": "100 звёзд суммарно"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.stars.500",
+    "module": "development",
+    "icon": "🌠",
+    "title": {
+      "en": "Constellation",
+      "ru": "Созвездие"
+    },
+    "description": {
+      "en": "500 stars in total",
+      "ru": "500 звёзд суммарно"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.stars.1000",
+    "module": "development",
+    "icon": "🌌",
+    "title": {
+      "en": "Galaxy",
+      "ru": "Галактика"
+    },
+    "description": {
+      "en": "1000 stars in total",
+      "ru": "1000 звёзд суммарно"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "development.npm-weekly.1000",
+    "module": "development",
+    "icon": "📦",
+    "title": {
+      "en": "A thousand installs",
+      "ru": "Тысяча установок"
+    },
+    "description": {
+      "en": "1,000 npm downloads a week",
+      "ru": "1 000 загрузок npm за неделю"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "development.npm-weekly.10000",
+    "module": "development",
+    "icon": "🚚",
+    "title": {
+      "en": "Flow",
+      "ru": "Поток"
+    },
+    "description": {
+      "en": "10,000 npm downloads a week",
+      "ru": "10 000 загрузок npm за неделю"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.npm-weekly.100000",
+    "module": "development",
+    "icon": "🏭",
+    "title": {
+      "en": "Infrastructure",
+      "ru": "Инфраструктура"
+    },
+    "description": {
+      "en": "100,000 npm downloads a week",
+      "ru": "100 000 загрузок npm за неделю"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.forks.10",
+    "module": "development",
+    "icon": "🍴",
+    "title": {
+      "en": "Forked",
+      "ru": "Форкнули"
+    },
+    "description": {
+      "en": "10 forks in total",
+      "ru": "10 форков суммарно"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.forks.50",
+    "module": "development",
+    "icon": "🌳",
+    "title": {
+      "en": "Family tree",
+      "ru": "Родословная"
+    },
+    "description": {
+      "en": "50 forks in total",
+      "ru": "50 форков суммарно"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.coding-hours.500",
+    "module": "development",
+    "icon": "🧑‍💻",
+    "title": {
+      "en": "Half a thousand",
+      "ru": "Полтысячи"
+    },
+    "description": {
+      "en": "500 hours of coding",
+      "ru": "500 часов кодинга"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.coding-day.4",
+    "module": "development",
+    "icon": "☕",
+    "title": {
+      "en": "Heads down",
+      "ru": "С головой в коде"
+    },
+    "description": {
+      "en": "4 hours of coding in one day",
+      "ru": "4 часа кодинга за один день"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "development.coding-day.8",
+    "module": "development",
+    "icon": "🌙",
+    "title": {
+      "en": "A full shift",
+      "ru": "Полная смена"
+    },
+    "description": {
+      "en": "8 hours of coding in one day",
+      "ru": "8 часов кодинга за один день"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.coding-day.12",
+    "module": "development",
+    "icon": "🦉",
+    "title": {
+      "en": "Code marathon",
+      "ru": "Кодинг-марафон"
+    },
+    "description": {
+      "en": "12 hours of coding in one day",
+      "ru": "12 часов кодинга за один день"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.coding-days.7",
+    "module": "development",
+    "icon": "📆",
+    "title": {
+      "en": "First week",
+      "ru": "Первая неделя"
+    },
+    "description": {
+      "en": "7 days with coding",
+      "ru": "7 дней с кодингом"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "development.coding-days.30",
+    "module": "development",
+    "icon": "🗓️",
+    "title": {
+      "en": "A month at the keyboard",
+      "ru": "Месяц за клавиатурой"
+    },
+    "description": {
+      "en": "30 days with coding",
+      "ru": "30 дней с кодингом"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.coding-days.100",
+    "module": "development",
+    "icon": "💯",
+    "title": {
+      "en": "A hundred coding days",
+      "ru": "Сто дней за кодом"
+    },
+    "description": {
+      "en": "100 days with coding",
+      "ru": "100 дней с кодингом"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.coding-days.365",
+    "module": "development",
+    "icon": "🎂",
+    "title": {
+      "en": "A year of code",
+      "ru": "Год кода"
+    },
+    "description": {
+      "en": "365 days with coding",
+      "ru": "365 дней с кодингом"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "development.coding-streak.100",
+    "module": "development",
+    "icon": "🏔️",
+    "title": {
+      "en": "Summit",
+      "ru": "Вершина"
+    },
+    "description": {
+      "en": "Coding 100 days in a row",
+      "ru": "Кодинг 100 дней подряд"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "development.coding-projects.1",
+    "module": "development",
+    "icon": "📂",
+    "title": {
+      "en": "A project of my own",
+      "ru": "Свой проект"
+    },
+    "description": {
+      "en": "A project coded in on 10 days",
+      "ru": "Над проектом работал 10 дней"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "development.coding-projects.3",
+    "module": "development",
+    "icon": "🗂️",
+    "title": {
+      "en": "Several fronts",
+      "ru": "Несколько фронтов"
+    },
+    "description": {
+      "en": "3 projects coded in on 10 days each",
+      "ru": "3 проекта, над каждым — 10 дней работы"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "development.coding-projects.5",
+    "module": "development",
+    "icon": "🏭",
+    "title": {
+      "en": "A workshop",
+      "ru": "Мастерская"
+    },
+    "description": {
+      "en": "5 projects coded in on 10 days each",
+      "ru": "5 проектов, над каждым — 10 дней работы"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "diary.longest-streak.3",
+    "module": "diary",
+    "icon": "🌱",
+    "title": {
+      "en": "Off to a start",
+      "ru": "Начало положено"
+    },
+    "description": {
+      "en": "3 days in a row with a diary entry",
+      "ru": "3 дня подряд с записью в дневнике"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "diary.entries.50",
+    "module": "diary",
+    "icon": "📖",
+    "title": {
+      "en": "Chronicler",
+      "ru": "Летописец"
+    },
+    "description": {
+      "en": "50 diary entries",
+      "ru": "50 записей в дневнике"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "diary.tags.10",
+    "module": "diary",
+    "icon": "🏷️",
+    "title": {
+      "en": "Organizer",
+      "ru": "Систематизатор"
+    },
+    "description": {
+      "en": "10 different tags",
+      "ru": "10 разных тегов"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "diary.tags.50",
+    "module": "diary",
+    "icon": "🗃️",
+    "title": {
+      "en": "Archivist",
+      "ru": "Архивариус"
+    },
+    "description": {
+      "en": "50 different tags",
+      "ru": "50 разных тегов"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "diary.marks.10",
+    "module": "diary",
+    "icon": "🖍️",
+    "title": {
+      "en": "Highlighter",
+      "ru": "Маркер"
+    },
+    "description": {
+      "en": "10 marked fragments",
+      "ru": "10 отмеченных фрагментов"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "diary.marks.100",
+    "module": "diary",
+    "icon": "🌈",
+    "title": {
+      "en": "Colourful memories",
+      "ru": "Яркие воспоминания"
+    },
+    "description": {
+      "en": "100 marked fragments",
+      "ru": "100 отмеченных фрагментов"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "diary.photos.10",
+    "module": "diary",
+    "icon": "📷",
+    "title": {
+      "en": "Photo album",
+      "ru": "Фотоальбом"
+    },
+    "description": {
+      "en": "10 photos in the diary",
+      "ru": "10 фото в дневнике"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "diary.photos.100",
+    "module": "diary",
+    "icon": "🎞️",
+    "title": {
+      "en": "Photo chronicle",
+      "ru": "Фотолетопись"
+    },
+    "description": {
+      "en": "100 photos in the diary",
+      "ru": "100 фото в дневнике"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "finance.transactions.50",
+    "module": "finance",
+    "icon": "📒",
+    "title": {
+      "en": "Bookkeeper",
+      "ru": "Бухгалтер"
+    },
+    "description": {
+      "en": "50 transactions recorded",
+      "ru": "50 записанных операций"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "finance.transactions.500",
+    "module": "finance",
+    "icon": "🧾",
+    "title": {
+      "en": "Accountant",
+      "ru": "Счетовод"
+    },
+    "description": {
+      "en": "500 transactions recorded",
+      "ru": "500 записанных операций"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "finance.transactions.2000",
+    "module": "finance",
+    "icon": "📚",
+    "title": {
+      "en": "Chief accountant",
+      "ru": "Главбух"
+    },
+    "description": {
+      "en": "2,000 transactions recorded",
+      "ru": "2 000 записанных операций"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "finance.recurring.3",
+    "module": "finance",
+    "icon": "🔁",
+    "title": {
+      "en": "On autopilot",
+      "ru": "На автопилоте"
+    },
+    "description": {
+      "en": "3 active recurring payments",
+      "ru": "3 активных регулярных платежа"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "finance.cost-sources.1",
+    "module": "finance",
+    "icon": "🤖",
+    "title": {
+      "en": "Automation",
+      "ru": "Автоматизация"
+    },
+    "description": {
+      "en": "Connect automatic cost import",
+      "ru": "Подключить автоимпорт затрат"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "finance.cost-sources.3",
+    "module": "finance",
+    "icon": "🏭",
+    "title": {
+      "en": "Cost control",
+      "ru": "Контроль затрат"
+    },
+    "description": {
+      "en": "3 connected cost sources",
+      "ru": "3 подключённых источника затрат"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "finance.subscriptions-used.2",
+    "module": "finance",
+    "icon": "♻️",
+    "title": {
+      "en": "Nothing wasted",
+      "ru": "Ничего зря"
+    },
+    "description": {
+      "en": "Two or more subscriptions whose use is known, and every one of them was used in the last 30 days",
+      "ru": "Две и больше подписок, использование которых известно, — и каждой пользовались за последние 30 дней"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-matches.10",
+    "module": "games",
+    "icon": "🎮",
+    "title": {
+      "en": "Rookie",
+      "ru": "Новобранец"
+    },
+    "description": {
+      "en": "10 Dota 2 matches",
+      "ru": "10 матчей в Dota 2"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.dota-matches.100",
+    "module": "games",
+    "icon": "🕹️",
+    "title": {
+      "en": "Regular",
+      "ru": "Завсегдатай"
+    },
+    "description": {
+      "en": "100 matches",
+      "ru": "100 матчей"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-matches.1000",
+    "module": "games",
+    "icon": "🏟️",
+    "title": {
+      "en": "Thousand battles",
+      "ru": "Тысяча битв"
+    },
+    "description": {
+      "en": "1,000 matches",
+      "ru": "1 000 матчей"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.dota-matches.5000",
+    "module": "games",
+    "icon": "🧙",
+    "title": {
+      "en": "Dota is life",
+      "ru": "Жизнь в Доте"
+    },
+    "description": {
+      "en": "5,000 matches",
+      "ru": "5 000 матчей"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "games.dota-wins.500",
+    "module": "games",
+    "icon": "🐉",
+    "title": {
+      "en": "Arena legend",
+      "ru": "Легенда арены"
+    },
+    "description": {
+      "en": "500 wins in Dota 2",
+      "ru": "500 побед в Dota 2"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.dota-win-streak.5",
+    "module": "games",
+    "icon": "🔥",
+    "title": {
+      "en": "Streak",
+      "ru": "Серия"
+    },
+    "description": {
+      "en": "5 wins in a row",
+      "ru": "5 побед подряд"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-win-streak.10",
+    "module": "games",
+    "icon": "☄️",
+    "title": {
+      "en": "Unstoppable",
+      "ru": "Неудержимый"
+    },
+    "description": {
+      "en": "10 wins in a row",
+      "ru": "10 побед подряд"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.dota-turbo-wins.10",
+    "module": "games",
+    "icon": "⚡",
+    "title": {
+      "en": "Turbo",
+      "ru": "Турбо"
+    },
+    "description": {
+      "en": "10 Turbo wins",
+      "ru": "10 побед в Турбо"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.dota-turbo-wins.100",
+    "module": "games",
+    "icon": "🏎️",
+    "title": {
+      "en": "Nitro",
+      "ru": "Нитро"
+    },
+    "description": {
+      "en": "100 Turbo wins",
+      "ru": "100 побед в Турбо"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-turbo-wins.500",
+    "module": "games",
+    "icon": "🚀",
+    "title": {
+      "en": "Warp speed",
+      "ru": "Варп-скорость"
+    },
+    "description": {
+      "en": "500 Turbo wins",
+      "ru": "500 побед в Турбо"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.dota-ranked-wins.10",
+    "module": "games",
+    "icon": "🎯",
+    "title": {
+      "en": "Ranked",
+      "ru": "Рейтинговый"
+    },
+    "description": {
+      "en": "10 ranked wins",
+      "ru": "10 рейтинговых побед"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-ranked-wins.100",
+    "module": "games",
+    "icon": "🥋",
+    "title": {
+      "en": "Grinder",
+      "ru": "Гриндер"
+    },
+    "description": {
+      "en": "100 ranked wins",
+      "ru": "100 рейтинговых побед"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.dota-heroes.10",
+    "module": "games",
+    "icon": "🎭",
+    "title": {
+      "en": "Many faces",
+      "ru": "Многоликий"
+    },
+    "description": {
+      "en": "10 different heroes",
+      "ru": "10 разных героев"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.dota-heroes.50",
+    "module": "games",
+    "icon": "🃏",
+    "title": {
+      "en": "Versatile",
+      "ru": "Универсал"
+    },
+    "description": {
+      "en": "50 different heroes",
+      "ru": "50 разных героев"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-heroes.100",
+    "module": "games",
+    "icon": "🦸",
+    "title": {
+      "en": "Hero collector",
+      "ru": "Коллекционер героев"
+    },
+    "description": {
+      "en": "100 different heroes",
+      "ru": "100 разных героев"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.dota-hero-games.50",
+    "module": "games",
+    "icon": "💞",
+    "title": {
+      "en": "Main",
+      "ru": "Мейнер"
+    },
+    "description": {
+      "en": "50 matches on one hero",
+      "ru": "50 матчей на одном герое"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.dota-hero-games.200",
+    "module": "games",
+    "icon": "🤝",
+    "title": {
+      "en": "One with the hero",
+      "ru": "Единое целое"
+    },
+    "description": {
+      "en": "200 matches on one hero",
+      "ru": "200 матчей на одном герое"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-hero-games.500",
+    "module": "games",
+    "icon": "🧬",
+    "title": {
+      "en": "Hero spammer",
+      "ru": "Спамер героя"
+    },
+    "description": {
+      "en": "500 matches on one hero",
+      "ru": "500 матчей на одном герое"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.dota-max-kills.15",
+    "module": "games",
+    "icon": "💀",
+    "title": {
+      "en": "Killing spree",
+      "ru": "Серия убийств"
+    },
+    "description": {
+      "en": "15 kills in a match",
+      "ru": "15 убийств за матч"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.dota-max-kills.25",
+    "module": "games",
+    "icon": "☠️",
+    "title": {
+      "en": "Godlike",
+      "ru": "Божественно"
+    },
+    "description": {
+      "en": "25 kills in a match",
+      "ru": "25 убийств за матч"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-max-kills.35",
+    "module": "games",
+    "icon": "🩸",
+    "title": {
+      "en": "Beyond godlike",
+      "ru": "За гранью"
+    },
+    "description": {
+      "en": "35 kills in a match",
+      "ru": "35 убийств за матч"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.dota-max-assists.25",
+    "module": "games",
+    "icon": "🤲",
+    "title": {
+      "en": "Team player",
+      "ru": "Командный игрок"
+    },
+    "description": {
+      "en": "25 assists in a match",
+      "ru": "25 помощи за матч"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-max-assists.40",
+    "module": "games",
+    "icon": "🫶",
+    "title": {
+      "en": "Heart of the team",
+      "ru": "Душа команды"
+    },
+    "description": {
+      "en": "40 assists in a match",
+      "ru": "40 помощи за матч"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.dota-flawless.10",
+    "module": "games",
+    "icon": "🧊",
+    "title": {
+      "en": "Ice cold",
+      "ru": "Хладнокровный"
+    },
+    "description": {
+      "en": "10 wins without dying",
+      "ru": "10 побед без смертей"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.dota-max-gpm.700",
+    "module": "games",
+    "icon": "💰",
+    "title": {
+      "en": "Farmer",
+      "ru": "Фармила"
+    },
+    "description": {
+      "en": "700 GPM in a match",
+      "ru": "700 золота в минуту"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-max-gpm.1000",
+    "module": "games",
+    "icon": "🏦",
+    "title": {
+      "en": "Gold rush",
+      "ru": "Золотая лихорадка"
+    },
+    "description": {
+      "en": "1,000 GPM in a match",
+      "ru": "1 000 золота в минуту"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.dota-max-damage.50000",
+    "module": "games",
+    "icon": "💥",
+    "title": {
+      "en": "Nuker",
+      "ru": "Нюкер"
+    },
+    "description": {
+      "en": "50,000 hero damage in a match",
+      "ru": "50 000 урона по героям"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-max-damage.80000",
+    "module": "games",
+    "icon": "🌪️",
+    "title": {
+      "en": "Devastator",
+      "ru": "Опустошитель"
+    },
+    "description": {
+      "en": "80,000 hero damage in a match",
+      "ru": "80 000 урона по героям"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.dota-max-last-hits.400",
+    "module": "games",
+    "icon": "🌾",
+    "title": {
+      "en": "Last hit master",
+      "ru": "Мастер добиваний"
+    },
+    "description": {
+      "en": "400 last hits in a match",
+      "ru": "400 добиваний за матч"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-max-last-hits.700",
+    "module": "games",
+    "icon": "🚜",
+    "title": {
+      "en": "Harvester",
+      "ru": "Комбайн"
+    },
+    "description": {
+      "en": "700 last hits in a match",
+      "ru": "700 добиваний за матч"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.dota-marathon.60",
+    "module": "games",
+    "icon": "⏳",
+    "title": {
+      "en": "Endless match",
+      "ru": "Бесконечный матч"
+    },
+    "description": {
+      "en": "A 60-minute match",
+      "ru": "Матч на 60 минут"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-marathon.90",
+    "module": "games",
+    "icon": "🕰️",
+    "title": {
+      "en": "Endless game",
+      "ru": "Бесконечная игра"
+    },
+    "description": {
+      "en": "A 90-minute match",
+      "ru": "Матч на 90 минут"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.dota-fast-wins.1",
+    "module": "games",
+    "icon": "🏃",
+    "title": {
+      "en": "Speedrun",
+      "ru": "Спидран"
+    },
+    "description": {
+      "en": "Win in under 20 minutes (not Turbo)",
+      "ru": "Победа быстрее 20 минут (не Турбо)"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-fast-wins.10",
+    "module": "games",
+    "icon": "⏱️",
+    "title": {
+      "en": "Blitz",
+      "ru": "Блиц"
+    },
+    "description": {
+      "en": "10 wins in under 20 minutes",
+      "ru": "10 побед быстрее 20 минут"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.dota-years.1",
+    "module": "games",
+    "icon": "🎂",
+    "title": {
+      "en": "Anniversary",
+      "ru": "Годовщина"
+    },
+    "description": {
+      "en": "A year since the first match",
+      "ru": "Год с первого матча"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.dota-years.5",
+    "module": "games",
+    "icon": "🧓",
+    "title": {
+      "en": "Veteran of the Ancients",
+      "ru": "Ветеран Древних"
+    },
+    "description": {
+      "en": "5 years since the first match",
+      "ru": "5 лет с первого матча"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-years.10",
+    "module": "games",
+    "icon": "🏛️",
+    "title": {
+      "en": "Decade of Dota",
+      "ru": "Десятилетие в Доте"
+    },
+    "description": {
+      "en": "10 years since the first match",
+      "ru": "10 лет с первого матча"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.wow-alts.5",
+    "module": "games",
+    "icon": "👥",
+    "title": {
+      "en": "A few alts",
+      "ru": "Пара альтов"
+    },
+    "description": {
+      "en": "5 WoW characters",
+      "ru": "5 персонажей в WoW"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.wow-alts.10",
+    "module": "games",
+    "icon": "🛡️",
+    "title": {
+      "en": "Army of alts",
+      "ru": "Армия альтов"
+    },
+    "description": {
+      "en": "10 WoW characters",
+      "ru": "10 персонажей в WoW"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.wow-alts.20",
+    "module": "games",
+    "icon": "🏰",
+    "title": {
+      "en": "A whole guild of alts",
+      "ru": "Целая гильдия альтов"
+    },
+    "description": {
+      "en": "20 WoW characters",
+      "ru": "20 персонажей в WoW"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.wow-versions.2",
+    "module": "games",
+    "icon": "⏳",
+    "title": {
+      "en": "Two eras",
+      "ru": "Две эпохи"
+    },
+    "description": {
+      "en": "WoW characters in 2 versions of the game",
+      "ru": "Персонажи в 2 версиях WoW"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.wow-versions.3",
+    "module": "games",
+    "icon": "🕰️",
+    "title": {
+      "en": "Through the ages",
+      "ru": "Сквозь эпохи"
+    },
+    "description": {
+      "en": "WoW characters in 3 versions of the game",
+      "ru": "Персонажи в 3 версиях WoW"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.wow-forever.60",
+    "module": "games",
+    "icon": "♾️",
+    "title": {
+      "en": "Forever",
+      "ru": "Forever"
+    },
+    "description": {
+      "en": "A WoW Forever character at level 60",
+      "ru": "Персонаж WoW Forever на 60 уровне"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-medal.5",
+    "module": "games",
+    "icon": "🎖️",
+    "title": {
+      "en": "Legend",
+      "ru": "Легенда"
+    },
+    "description": {
+      "en": "Legend medal in Dota 2",
+      "ru": "Медаль «Легенда» в Dota 2"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.dota-medal.6",
+    "module": "games",
+    "icon": "🏅",
+    "title": {
+      "en": "Ancient",
+      "ru": "Властелин"
+    },
+    "description": {
+      "en": "Ancient medal in Dota 2",
+      "ru": "Медаль «Властелин» в Dota 2"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.dota-medal.7",
+    "module": "games",
+    "icon": "💎",
+    "title": {
+      "en": "Divine",
+      "ru": "Божество"
+    },
+    "description": {
+      "en": "Divine medal in Dota 2",
+      "ru": "Медаль «Божество» в Dota 2"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.dota-medal.8",
+    "module": "games",
+    "icon": "👑",
+    "title": {
+      "en": "Immortal",
+      "ru": "Титан"
+    },
+    "description": {
+      "en": "Immortal medal in Dota 2",
+      "ru": "Медаль «Титан» в Dota 2"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "games.wow-mythic.1000",
+    "module": "games",
+    "icon": "🗝️",
+    "title": {
+      "en": "Keystone runner",
+      "ru": "Бегун по ключам"
+    },
+    "description": {
+      "en": "Mythic+ rating 1,000 in WoW",
+      "ru": "Рейтинг Mythic+ 1 000 в WoW"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.wow-mythic.2000",
+    "module": "games",
+    "icon": "⏱️",
+    "title": {
+      "en": "Keystone master",
+      "ru": "Мастер ключей"
+    },
+    "description": {
+      "en": "Mythic+ rating 2,000",
+      "ru": "Рейтинг Mythic+ 2 000"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.wow-mythic.3000",
+    "module": "games",
+    "icon": "🌠",
+    "title": {
+      "en": "Keystone legend",
+      "ru": "Легенда ключей"
+    },
+    "description": {
+      "en": "Mythic+ rating 3,000",
+      "ru": "Рейтинг Mythic+ 3 000"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.wow-mounts.50",
+    "module": "games",
+    "icon": "🐎",
+    "title": {
+      "en": "Stable keeper",
+      "ru": "Хозяин конюшни"
+    },
+    "description": {
+      "en": "50 mounts in WoW",
+      "ru": "50 средств передвижения в WoW"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.wow-mounts.200",
+    "module": "games",
+    "icon": "🦄",
+    "title": {
+      "en": "Mount collector",
+      "ru": "Коллекционер транспорта"
+    },
+    "description": {
+      "en": "200 mounts",
+      "ru": "200 средств передвижения"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.wow-mounts.500",
+    "module": "games",
+    "icon": "🐉",
+    "title": {
+      "en": "Lord of the reins",
+      "ru": "Повелитель поводьев"
+    },
+    "description": {
+      "en": "500 mounts",
+      "ru": "500 средств передвижения"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.wow-pets.50",
+    "module": "games",
+    "icon": "🐾",
+    "title": {
+      "en": "Pet lover",
+      "ru": "Любитель питомцев"
+    },
+    "description": {
+      "en": "50 battle pets in WoW",
+      "ru": "50 боевых питомцев в WoW"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.wow-pets.300",
+    "module": "games",
+    "icon": "🐇",
+    "title": {
+      "en": "Menagerie",
+      "ru": "Зверинец"
+    },
+    "description": {
+      "en": "300 battle pets",
+      "ru": "300 боевых питомцев"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.wow-pets.1000",
+    "module": "games",
+    "icon": "🦜",
+    "title": {
+      "en": "Gotta catch them all",
+      "ru": "Собери их всех"
+    },
+    "description": {
+      "en": "1,000 battle pets",
+      "ru": "1 000 боевых питомцев"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.wow-toys.50",
+    "module": "games",
+    "icon": "🧸",
+    "title": {
+      "en": "Toy box",
+      "ru": "Коробка с игрушками"
+    },
+    "description": {
+      "en": "50 toys in WoW",
+      "ru": "50 игрушек в WoW"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.wow-toys.200",
+    "module": "games",
+    "icon": "🪀",
+    "title": {
+      "en": "Toy collector",
+      "ru": "Коллекционер игрушек"
+    },
+    "description": {
+      "en": "200 toys",
+      "ru": "200 игрушек"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.wow-toys.500",
+    "module": "games",
+    "icon": "🎪",
+    "title": {
+      "en": "Toy shop",
+      "ru": "Магазин игрушек"
+    },
+    "description": {
+      "en": "500 toys",
+      "ru": "500 игрушек"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.wow-quests.1000",
+    "module": "games",
+    "icon": "📜",
+    "title": {
+      "en": "Errand runner",
+      "ru": "На побегушках"
+    },
+    "description": {
+      "en": "1,000 quests completed in WoW",
+      "ru": "1 000 выполненных заданий в WoW"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.wow-quests.5000",
+    "module": "games",
+    "icon": "🧭",
+    "title": {
+      "en": "Loremaster",
+      "ru": "Хранитель мудрости"
+    },
+    "description": {
+      "en": "5,000 quests completed",
+      "ru": "5 000 выполненных заданий"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.wow-quests.15000",
+    "module": "games",
+    "icon": "🗺️",
+    "title": {
+      "en": "Seen it all",
+      "ru": "Повидал всё"
+    },
+    "description": {
+      "en": "15,000 quests completed",
+      "ru": "15 000 выполненных заданий"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.wow-titles.10",
+    "module": "games",
+    "icon": "🎗️",
+    "title": {
+      "en": "Titled",
+      "ru": "Титулованный"
+    },
+    "description": {
+      "en": "10 titles in WoW",
+      "ru": "10 званий в WoW"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.wow-titles.50",
+    "module": "games",
+    "icon": "🎩",
+    "title": {
+      "en": "A wall of titles",
+      "ru": "Стена званий"
+    },
+    "description": {
+      "en": "50 titles",
+      "ru": "50 званий"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.wow-titles.100",
+    "module": "games",
+    "icon": "👑",
+    "title": {
+      "en": "The Insane",
+      "ru": "Безумец"
+    },
+    "description": {
+      "en": "100 titles",
+      "ru": "100 званий"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.wow-kills.1000",
+    "module": "games",
+    "icon": "⚔️",
+    "title": {
+      "en": "Brawler",
+      "ru": "Задира"
+    },
+    "description": {
+      "en": "1,000 honorable kills in WoW",
+      "ru": "1 000 почётных побед в WoW"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.wow-kills.10000",
+    "module": "games",
+    "icon": "🩸",
+    "title": {
+      "en": "Veteran of the battlegrounds",
+      "ru": "Ветеран полей боя"
+    },
+    "description": {
+      "en": "10,000 honorable kills",
+      "ru": "10 000 почётных побед"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.wow-kills.100000",
+    "module": "games",
+    "icon": "💀",
+    "title": {
+      "en": "Bloodthirsty",
+      "ru": "Кровожадный"
+    },
+    "description": {
+      "en": "100,000 honorable kills",
+      "ru": "100 000 почётных побед"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.steam-hours.100",
+    "module": "games",
+    "icon": "🎮",
+    "title": {
+      "en": "Warm-up",
+      "ru": "Разогрев"
+    },
+    "description": {
+      "en": "100 hours in Steam games",
+      "ru": "100 часов в играх Steam"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.steam-hours.1000",
+    "module": "games",
+    "icon": "🕹️",
+    "title": {
+      "en": "A thousand hours in game",
+      "ru": "Тысяча часов в игре"
+    },
+    "description": {
+      "en": "1,000 hours in Steam games",
+      "ru": "1 000 часов в играх Steam"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.steam-hours.5000",
+    "module": "games",
+    "icon": "🛋️",
+    "title": {
+      "en": "Second home",
+      "ru": "Второй дом"
+    },
+    "description": {
+      "en": "5,000 hours in Steam games",
+      "ru": "5 000 часов в играх Steam"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "games.steam-hours.10000",
+    "module": "games",
+    "icon": "🧙",
+    "title": {
+      "en": "Ten thousand hours",
+      "ru": "Десять тысяч часов"
+    },
+    "description": {
+      "en": "10,000 hours in Steam games",
+      "ru": "10 000 часов в играх Steam"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "games.steam-favourites.1",
+    "module": "games",
+    "icon": "❤️",
+    "title": {
+      "en": "A favourite game",
+      "ru": "Любимая игра"
+    },
+    "description": {
+      "en": "A Steam game played on 10 different days",
+      "ru": "Игра Steam, в которую играл 10 разных дней"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "games.steam-favourites.3",
+    "module": "games",
+    "icon": "🎮",
+    "title": {
+      "en": "A rotation of favourites",
+      "ru": "Любимая подборка"
+    },
+    "description": {
+      "en": "3 Steam games played on 10 days each",
+      "ru": "3 игры Steam, в каждую — 10 дней"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "games.steam-favourites.5",
+    "module": "games",
+    "icon": "🕹️",
+    "title": {
+      "en": "A true collection",
+      "ru": "Настоящая коллекция"
+    },
+    "description": {
+      "en": "5 Steam games played on 10 days each",
+      "ru": "5 игр Steam, в каждую — 10 дней"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "habits.alcohol-streak.1",
+    "module": "habits",
+    "icon": "🌱",
+    "title": {
+      "en": "The first day without alcohol",
+      "ru": "Первый день без алкоголя"
+    },
+    "description": {
+      "en": "1 day in a row without alcohol",
+      "ru": "1 день подряд без алкоголя"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "habits.alcohol-streak.90",
+    "module": "habits",
+    "icon": "🌳",
+    "title": {
+      "en": "Three months without alcohol",
+      "ru": "Три месяца без алкоголя"
+    },
+    "description": {
+      "en": "90 days in a row without alcohol",
+      "ru": "90 дней подряд без алкоголя"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "habits.alcohol-streak.180",
+    "module": "habits",
+    "icon": "🏞️",
+    "title": {
+      "en": "Half a year without alcohol",
+      "ru": "Полгода без алкоголя"
+    },
+    "description": {
+      "en": "180 days in a row without alcohol",
+      "ru": "180 дней подряд без алкоголя"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "habits.smoking-streak.1",
+    "module": "habits",
+    "icon": "🫁",
+    "title": {
+      "en": "The first day without smoking",
+      "ru": "Первый день без сигарет"
+    },
+    "description": {
+      "en": "1 day in a row without smoking",
+      "ru": "1 день подряд без сигарет"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "habits.smoking-streak.90",
+    "module": "habits",
+    "icon": "🌲",
+    "title": {
+      "en": "Three months without smoking",
+      "ru": "Три месяца без сигарет"
+    },
+    "description": {
+      "en": "90 days in a row without smoking",
+      "ru": "90 дней подряд без сигарет"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "habits.smoking-streak.180",
+    "module": "habits",
+    "icon": "🏃",
+    "title": {
+      "en": "Half a year without smoking",
+      "ru": "Полгода без сигарет"
+    },
+    "description": {
+      "en": "180 days in a row without smoking",
+      "ru": "180 дней подряд без сигарет"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "habits.custom-streak.1",
+    "module": "habits",
+    "icon": "✨",
+    "title": {
+      "en": "The first day without a habit you quit",
+      "ru": "Первый день без привычки, которую бросаешь"
+    },
+    "description": {
+      "en": "1 day in a row without a habit you quit",
+      "ru": "1 день подряд без привычки, которую бросаешь"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "habits.custom-streak.90",
+    "module": "habits",
+    "icon": "💫",
+    "title": {
+      "en": "Three months without a habit you quit",
+      "ru": "Три месяца без привычки, которую бросаешь"
+    },
+    "description": {
+      "en": "90 days in a row without a habit you quit",
+      "ru": "90 дней подряд без привычки, которую бросаешь"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "habits.custom-streak.180",
+    "module": "habits",
+    "icon": "🌠",
+    "title": {
+      "en": "Half a year without a habit you quit",
+      "ru": "Полгода без привычки, которую бросаешь"
+    },
+    "description": {
+      "en": "180 days in a row without a habit you quit",
+      "ru": "180 дней подряд без привычки, которую бросаешь"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "habits.gym-visits.50",
+    "module": "habits",
+    "icon": "🦾",
+    "title": {
+      "en": "Gym regular",
+      "ru": "Свой в зале"
+    },
+    "description": {
+      "en": "50 days at the gym",
+      "ru": "50 дней в спортзале"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "habits.gym-visits.250",
+    "module": "habits",
+    "icon": "🥇",
+    "title": {
+      "en": "Iron habit",
+      "ru": "Железная привычка"
+    },
+    "description": {
+      "en": "250 days at the gym",
+      "ru": "250 дней в спортзале"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "habits.clean-days-year.200",
+    "module": "habits",
+    "icon": "📆",
+    "title": {
+      "en": "Two hundred clean days",
+      "ru": "Двести чистых дней"
+    },
+    "description": {
+      "en": "200 clean days of one habit in a year",
+      "ru": "200 чистых дней одной привычки за год"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "health.intakes-taken.30",
+    "module": "health",
+    "icon": "✅",
+    "title": {
+      "en": "Thirty doses",
+      "ru": "Тридцать доз"
+    },
+    "description": {
+      "en": "30 doses taken on a reminder",
+      "ru": "30 доз принято по напоминанию"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "health.intakes-taken.100",
+    "module": "health",
+    "icon": "📋",
+    "title": {
+      "en": "A hundred doses",
+      "ru": "Сотня доз"
+    },
+    "description": {
+      "en": "100 doses taken on a reminder",
+      "ru": "100 доз принято по напоминанию"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "health.intakes-taken.500",
+    "module": "health",
+    "icon": "⏰",
+    "title": {
+      "en": "Like clockwork",
+      "ru": "Как часы"
+    },
+    "description": {
+      "en": "500 doses taken on a reminder",
+      "ru": "500 доз принято по напоминанию"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "health.intakes-taken.1000",
+    "module": "health",
+    "icon": "🏅",
+    "title": {
+      "en": "A thousand doses",
+      "ru": "Тысяча доз"
+    },
+    "description": {
+      "en": "1,000 doses taken on a reminder",
+      "ru": "1 000 доз принято по напоминанию"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "health.vaccinations.1",
+    "module": "health",
+    "icon": "💉",
+    "title": {
+      "en": "Vaccinated",
+      "ru": "Привит"
+    },
+    "description": {
+      "en": "A vaccination written down",
+      "ru": "Записана прививка"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "health.vaccinations.5",
+    "module": "health",
+    "icon": "🛡️",
+    "title": {
+      "en": "Protected",
+      "ru": "Под защитой"
+    },
+    "description": {
+      "en": "5 vaccinations written down",
+      "ru": "Записано 5 прививок"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "health.band-days.7",
+    "module": "health",
+    "icon": "⌚",
+    "title": {
+      "en": "On the wrist",
+      "ru": "На запястье"
+    },
+    "description": {
+      "en": "7 days with the band",
+      "ru": "7 дней с браслетом"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "health.band-days.30",
+    "module": "health",
+    "icon": "📈",
+    "title": {
+      "en": "A month of data",
+      "ru": "Месяц данных"
+    },
+    "description": {
+      "en": "30 days with the band",
+      "ru": "30 дней с браслетом"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "health.band-days.100",
+    "module": "health",
+    "icon": "🛰️",
+    "title": {
+      "en": "Never takes it off",
+      "ru": "Всегда на руке"
+    },
+    "description": {
+      "en": "100 days with the band",
+      "ru": "100 дней с браслетом"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "health.band-days.365",
+    "module": "health",
+    "icon": "🌍",
+    "title": {
+      "en": "A year on the wrist",
+      "ru": "Год на запястье"
+    },
+    "description": {
+      "en": "365 days with the band",
+      "ru": "365 дней с браслетом"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "monitoring.uptime.99",
+    "module": "monitoring",
+    "icon": "📶",
+    "title": {
+      "en": "Two nines",
+      "ru": "Две девятки"
+    },
+    "description": {
+      "en": "99% of the checks of the last 30 days found the sites up",
+      "ru": "99% проверок за последние 30 дней — сайты работают"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "monitoring.uptime.99.9",
+    "module": "monitoring",
+    "icon": "🛰️",
+    "title": {
+      "en": "Three nines",
+      "ru": "Три девятки"
+    },
+    "description": {
+      "en": "99.9% of the checks of the last 30 days found the sites up",
+      "ru": "99,9% проверок за последние 30 дней — сайты работают"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "monitoring.days-without-failures.7",
+    "module": "monitoring",
+    "icon": "🛡️",
+    "title": {
+      "en": "A week without failures",
+      "ru": "Неделя без сбоев"
+    },
+    "description": {
+      "en": "All sites respond without errors for 7 days",
+      "ru": "Все сайты отвечают без ошибок 7 дней подряд"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "monitoring.days-without-failures.30",
+    "module": "monitoring",
+    "icon": "🏰",
+    "title": {
+      "en": "A month without failures",
+      "ru": "Месяц без сбоев"
+    },
+    "description": {
+      "en": "All sites respond without errors for 30 days",
+      "ru": "Все сайты отвечают без ошибок 30 дней подряд"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "monitoring.days-without-failures.100",
+    "module": "monitoring",
+    "icon": "🪨",
+    "title": {
+      "en": "Rock solid",
+      "ru": "Скала"
+    },
+    "description": {
+      "en": "All sites respond without errors for 100 days",
+      "ru": "Все сайты отвечают без ошибок 100 дней подряд"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "monitoring.days-without-failures.365",
+    "module": "monitoring",
+    "icon": "🛡️",
+    "title": {
+      "en": "Year of uptime",
+      "ru": "Год без падений"
+    },
+    "description": {
+      "en": "All sites respond without errors for 365 days",
+      "ru": "Все сайты отвечают без ошибок 365 дней подряд"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "music.scrobbles.1000",
+    "module": "music",
+    "icon": "🎧",
+    "title": {
+      "en": "Music lover",
+      "ru": "Меломан"
+    },
+    "description": {
+      "en": "1,000 plays",
+      "ru": "1 000 прослушиваний"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "music.scrobbles.10000",
+    "module": "music",
+    "icon": "🎶",
+    "title": {
+      "en": "Ten thousand tracks",
+      "ru": "Десять тысяч треков"
+    },
+    "description": {
+      "en": "10,000 plays",
+      "ru": "10 000 прослушиваний"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "music.scrobbles.50000",
+    "module": "music",
+    "icon": "💿",
+    "title": {
+      "en": "Crate digger",
+      "ru": "Копатель пластинок"
+    },
+    "description": {
+      "en": "50,000 plays",
+      "ru": "50 000 прослушиваний"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "music.scrobbles.100000",
+    "module": "music",
+    "icon": "🏆",
+    "title": {
+      "en": "A hundred thousand",
+      "ru": "Сто тысяч"
+    },
+    "description": {
+      "en": "100,000 plays",
+      "ru": "100 000 прослушиваний"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "music.scrobbles.250000",
+    "module": "music",
+    "icon": "🌠",
+    "title": {
+      "en": "Quarter of a million",
+      "ru": "Четверть миллиона"
+    },
+    "description": {
+      "en": "250,000 plays",
+      "ru": "250 000 прослушиваний"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "music.scrobbles.500000",
+    "module": "music",
+    "icon": "🪐",
+    "title": {
+      "en": "Half a million",
+      "ru": "Полмиллиона"
+    },
+    "description": {
+      "en": "500,000 plays",
+      "ru": "500 000 прослушиваний"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "music.plays-in-day.50",
+    "module": "music",
+    "icon": "🎵",
+    "title": {
+      "en": "Music day",
+      "ru": "Музыкальный день"
+    },
+    "description": {
+      "en": "50 tracks in a single day",
+      "ru": "50 треков за один день"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "music.plays-in-day.100",
+    "module": "music",
+    "icon": "🔊",
+    "title": {
+      "en": "Nonstop",
+      "ru": "Нон-стоп"
+    },
+    "description": {
+      "en": "100 tracks in a single day",
+      "ru": "100 треков за один день"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "music.plays-in-day.200",
+    "module": "music",
+    "icon": "📻",
+    "title": {
+      "en": "Non-stop",
+      "ru": "Без остановки"
+    },
+    "description": {
+      "en": "200 tracks in a single day",
+      "ru": "200 треков за один день"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "music.plays-in-day.300",
+    "module": "music",
+    "icon": "🔥",
+    "title": {
+      "en": "Can't stop the music",
+      "ru": "Музыку не остановить"
+    },
+    "description": {
+      "en": "300 tracks in a single day",
+      "ru": "300 треков за один день"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "music.night-plays.100",
+    "module": "music",
+    "icon": "🦉",
+    "title": {
+      "en": "Night listener",
+      "ru": "Ночной слушатель"
+    },
+    "description": {
+      "en": "100 tracks between midnight and 5 am",
+      "ru": "100 треков с полуночи до 5 утра"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "music.night-plays.1000",
+    "module": "music",
+    "icon": "🌙",
+    "title": {
+      "en": "Nocturne",
+      "ru": "Ноктюрн"
+    },
+    "description": {
+      "en": "1,000 tracks between midnight and 5 am",
+      "ru": "1 000 треков с полуночи до 5 утра"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "music.night-plays.5000",
+    "module": "music",
+    "icon": "📡",
+    "title": {
+      "en": "Midnight radio",
+      "ru": "Полуночное радио"
+    },
+    "description": {
+      "en": "5,000 tracks between midnight and 5 am",
+      "ru": "5 000 треков с полуночи до 5 утра"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "music.genres.5",
+    "module": "music",
+    "icon": "🎼",
+    "title": {
+      "en": "Eclectic",
+      "ru": "Эклектик"
+    },
+    "description": {
+      "en": "5 genres, 10+ plays each",
+      "ru": "5 жанров, в каждом 10+ прослушиваний"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "music.genres.15",
+    "module": "music",
+    "icon": "🎨",
+    "title": {
+      "en": "Without borders",
+      "ru": "Без границ"
+    },
+    "description": {
+      "en": "15 genres, 10+ plays each",
+      "ru": "15 жанров, в каждом 10+ прослушиваний"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "music.genres.40",
+    "module": "music",
+    "icon": "🌐",
+    "title": {
+      "en": "Every sound of the world",
+      "ru": "Все звуки мира"
+    },
+    "description": {
+      "en": "40 genres, 10+ plays each",
+      "ru": "40 жанров, в каждом 10+ прослушиваний"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "music.artists.5000",
+    "module": "music",
+    "icon": "📚",
+    "title": {
+      "en": "Music encyclopedia",
+      "ru": "Музыкальная энциклопедия"
+    },
+    "description": {
+      "en": "5,000 different artists",
+      "ru": "5 000 разных исполнителей"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "music.tracks.1000",
+    "module": "music",
+    "icon": "📀",
+    "title": {
+      "en": "Playlist",
+      "ru": "Плейлист"
+    },
+    "description": {
+      "en": "1,000 different tracks",
+      "ru": "1 000 разных треков"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "music.tracks.5000",
+    "module": "music",
+    "icon": "🗃️",
+    "title": {
+      "en": "Music library",
+      "ru": "Фонотека"
+    },
+    "description": {
+      "en": "5,000 different tracks",
+      "ru": "5 000 разных треков"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "music.tracks.20000",
+    "module": "music",
+    "icon": "♾️",
+    "title": {
+      "en": "Endless playlist",
+      "ru": "Бесконечный плейлист"
+    },
+    "description": {
+      "en": "20,000 different tracks",
+      "ru": "20 000 разных треков"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "music.albums.100",
+    "module": "music",
+    "icon": "💽",
+    "title": {
+      "en": "Album listener",
+      "ru": "Слушатель альбомов"
+    },
+    "description": {
+      "en": "100 different albums",
+      "ru": "100 разных альбомов"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "music.albums.500",
+    "module": "music",
+    "icon": "🎚️",
+    "title": {
+      "en": "Record shelf",
+      "ru": "Полка с пластинками"
+    },
+    "description": {
+      "en": "500 different albums",
+      "ru": "500 разных альбомов"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "music.albums.2000",
+    "module": "music",
+    "icon": "🏛️",
+    "title": {
+      "en": "Vinyl vault",
+      "ru": "Хранилище винила"
+    },
+    "description": {
+      "en": "2,000 different albums",
+      "ru": "2 000 разных альбомов"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "music.listening-days.3650",
+    "module": "music",
+    "icon": "🏅",
+    "title": {
+      "en": "Decade of music",
+      "ru": "Десятилетие с музыкой"
+    },
+    "description": {
+      "en": "Music on 3,650 different days",
+      "ru": "Музыка в 3 650 разных дней"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "music.listening-streak.7",
+    "module": "music",
+    "icon": "🔁",
+    "title": {
+      "en": "A week of music",
+      "ru": "Неделя с музыкой"
+    },
+    "description": {
+      "en": "Music 7 days in a row",
+      "ru": "Музыка 7 дней подряд"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "music.listening-streak.30",
+    "module": "music",
+    "icon": "🎼",
+    "title": {
+      "en": "A month without silence",
+      "ru": "Месяц без тишины"
+    },
+    "description": {
+      "en": "Music 30 days in a row",
+      "ru": "Музыка 30 дней подряд"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "music.listening-streak.100",
+    "module": "music",
+    "icon": "💯",
+    "title": {
+      "en": "A hundred days of sound",
+      "ru": "Сто дней звука"
+    },
+    "description": {
+      "en": "Music 100 days in a row",
+      "ru": "Музыка 100 дней подряд"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "music.listening-streak.365",
+    "module": "music",
+    "icon": "🌍",
+    "title": {
+      "en": "A year without silence",
+      "ru": "Год без тишины"
+    },
+    "description": {
+      "en": "Music 365 days in a row",
+      "ru": "Музыка 365 дней подряд"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "music.years.15",
+    "module": "music",
+    "icon": "👑",
+    "title": {
+      "en": "Music veteran",
+      "ru": "Ветеран музыки"
+    },
+    "description": {
+      "en": "15 years since the first play",
+      "ru": "15 лет с первого прослушивания"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "music.artist-plays.500",
+    "module": "music",
+    "icon": "⭐",
+    "title": {
+      "en": "Fan",
+      "ru": "Фанат"
+    },
+    "description": {
+      "en": "500 plays of one artist",
+      "ru": "500 прослушиваний одного исполнителя"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "music.artist-plays.2000",
+    "module": "music",
+    "icon": "🌟",
+    "title": {
+      "en": "Superfan",
+      "ru": "Суперфанат"
+    },
+    "description": {
+      "en": "2,000 plays of one artist",
+      "ru": "2 000 прослушиваний одного исполнителя"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "music.artist-plays.5000",
+    "module": "music",
+    "icon": "💖",
+    "title": {
+      "en": "Devotee",
+      "ru": "Преданный слушатель"
+    },
+    "description": {
+      "en": "5,000 plays of one artist",
+      "ru": "5 000 прослушиваний одного исполнителя"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "music.track-plays.200",
+    "module": "music",
+    "icon": "🐛",
+    "title": {
+      "en": "Earworm",
+      "ru": "Навязчивая мелодия"
+    },
+    "description": {
+      "en": "One track played 200 times",
+      "ru": "Один трек 200 раз"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "music.soundcloud-plays.100",
+    "module": "music",
+    "icon": "☁️",
+    "title": {
+      "en": "First listeners",
+      "ru": "Первые слушатели"
+    },
+    "description": {
+      "en": "100 plays of your tracks on SoundCloud",
+      "ru": "100 прослушиваний твоих треков"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "music.soundcloud-plays.1000",
+    "module": "music",
+    "icon": "📻",
+    "title": {
+      "en": "On air",
+      "ru": "В эфире"
+    },
+    "description": {
+      "en": "1,000 plays of your tracks",
+      "ru": "1 000 прослушиваний твоих треков"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "music.soundcloud-plays.10000",
+    "module": "music",
+    "icon": "🎚️",
+    "title": {
+      "en": "Ten thousand plays",
+      "ru": "Десять тысяч прослушиваний"
+    },
+    "description": {
+      "en": "10,000 plays of your tracks",
+      "ru": "10 000 прослушиваний твоих треков"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "music.soundcloud-plays.100000",
+    "module": "music",
+    "icon": "🏟️",
+    "title": {
+      "en": "A full stadium",
+      "ru": "Полный стадион"
+    },
+    "description": {
+      "en": "100,000 plays of your tracks",
+      "ru": "100 000 прослушиваний твоих треков"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "music.soundcloud-followers.10",
+    "module": "music",
+    "icon": "👂",
+    "title": {
+      "en": "Somebody listens",
+      "ru": "Кто-то слушает"
+    },
+    "description": {
+      "en": "10 followers on SoundCloud",
+      "ru": "10 подписчиков на SoundCloud"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "music.soundcloud-followers.100",
+    "module": "music",
+    "icon": "📣",
+    "title": {
+      "en": "An audience",
+      "ru": "Своя аудитория"
+    },
+    "description": {
+      "en": "100 followers on SoundCloud",
+      "ru": "100 подписчиков на SoundCloud"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "music.soundcloud-followers.1000",
+    "module": "music",
+    "icon": "🌐",
+    "title": {
+      "en": "Known by name",
+      "ru": "Знают по имени"
+    },
+    "description": {
+      "en": "1,000 followers on SoundCloud",
+      "ru": "1 000 подписчиков на SoundCloud"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "music.soundcloud-likes.50",
+    "module": "music",
+    "icon": "🧡",
+    "title": {
+      "en": "Liked",
+      "ru": "Нравится"
+    },
+    "description": {
+      "en": "50 likes on your tracks",
+      "ru": "50 лайков на твоих треках"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "music.soundcloud-likes.500",
+    "module": "music",
+    "icon": "💛",
+    "title": {
+      "en": "Loved",
+      "ru": "Любят"
+    },
+    "description": {
+      "en": "500 likes on your tracks",
+      "ru": "500 лайков на твоих треках"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "screenshots.kept.10",
+    "module": "screenshots",
+    "icon": "🖼️",
+    "title": {
+      "en": "A little gallery",
+      "ru": "Маленькая галерея"
+    },
+    "description": {
+      "en": "10 screenshots",
+      "ru": "10 скриншотов"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "screenshots.kept.500",
+    "module": "screenshots",
+    "icon": "🎞️",
+    "title": {
+      "en": "Screen archivist",
+      "ru": "Архивариус экрана"
+    },
+    "description": {
+      "en": "500 screenshots",
+      "ru": "500 скриншотов"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "screenshots.kept.1000",
+    "module": "screenshots",
+    "icon": "🏛️",
+    "title": {
+      "en": "A museum of the screen",
+      "ru": "Музей экрана"
+    },
+    "description": {
+      "en": "1,000 screenshots",
+      "ru": "1 000 скриншотов"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "tasks.completed.25",
+    "module": "tasks",
+    "icon": "📋",
+    "title": {
+      "en": "Getting things done",
+      "ru": "Дела делаются"
+    },
+    "description": {
+      "en": "25 tasks done",
+      "ru": "25 выполненных задач"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "tasks.completed.500",
+    "module": "tasks",
+    "icon": "🏗️",
+    "title": {
+      "en": "Machine of deeds",
+      "ru": "Машина дел"
+    },
+    "description": {
+      "en": "500 tasks done",
+      "ru": "500 выполненных задач"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "tasks.groups-done.1",
+    "module": "tasks",
+    "icon": "🧩",
+    "title": {
+      "en": "Piece by piece",
+      "ru": "По кусочку"
+    },
+    "description": {
+      "en": "A task with steps done to the last one",
+      "ru": "Задача с подзадачами закрыта целиком"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "tasks.groups-done.10",
+    "module": "tasks",
+    "icon": "🪜",
+    "title": {
+      "en": "Master of stages",
+      "ru": "Мастер этапов"
+    },
+    "description": {
+      "en": "10 tasks with steps done",
+      "ru": "10 закрытых задач с подзадачами"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "tasks.groups-done.50",
+    "module": "tasks",
+    "icon": "🏛️",
+    "title": {
+      "en": "Architect of plans",
+      "ru": "Архитектор дел"
+    },
+    "description": {
+      "en": "50 tasks with steps done",
+      "ru": "50 закрытых задач с подзадачами"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "tasks.long-done.50",
+    "module": "tasks",
+    "icon": "🗻",
+    "title": {
+      "en": "Big things",
+      "ru": "Большие дела"
+    },
+    "description": {
+      "en": "50 long-running tasks done",
+      "ru": "50 закрытых долгоиграющих задач"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "tasks.short-same-day.1",
+    "module": "tasks",
+    "icon": "⚡",
+    "title": {
+      "en": "Done at once",
+      "ru": "Сразу сделано"
+    },
+    "description": {
+      "en": "A short task done on the day it was added",
+      "ru": "Короткая задача закрыта в день, когда её добавили"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "tasks.short-same-day.25",
+    "module": "tasks",
+    "icon": "🏃",
+    "title": {
+      "en": "Quick hands",
+      "ru": "Быстрые руки"
+    },
+    "description": {
+      "en": "25 short tasks done on the day they were added",
+      "ru": "25 коротких задач закрыто в день добавления"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "tasks.short-same-day.100",
+    "module": "tasks",
+    "icon": "🚀",
+    "title": {
+      "en": "No backlog",
+      "ru": "Без завалов"
+    },
+    "description": {
+      "en": "100 short tasks done on the day they were added",
+      "ru": "100 коротких задач закрыто в день добавления"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "tasks.short-same-day.500",
+    "module": "tasks",
+    "icon": "🌪️",
+    "title": {
+      "en": "Whirlwind",
+      "ru": "Вихрь"
+    },
+    "description": {
+      "en": "500 short tasks done on the day they were added",
+      "ru": "500 коротких задач закрыто в день добавления"
+    },
+    "rarity": "legendary"
+  },
+  {
+    "id": "tasks.focus-hours.1",
+    "module": "tasks",
+    "icon": "⏱️",
+    "title": {
+      "en": "Timed",
+      "ru": "Под таймер"
+    },
+    "description": {
+      "en": "An hour of focus sessions on your tasks (the note of a session names the task)",
+      "ru": "Час фокус-сессий по своим задачам (в заметке сессии — название задачи)"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "tasks.focus-hours.10",
+    "module": "tasks",
+    "icon": "🎯",
+    "title": {
+      "en": "On target",
+      "ru": "Точно в цель"
+    },
+    "description": {
+      "en": "10 hours of focus sessions on the tasks of the last month",
+      "ru": "10 часов фокус-сессий по задачам последнего месяца"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "tasks.focus-hours.40",
+    "module": "tasks",
+    "icon": "🧠",
+    "title": {
+      "en": "A focused month",
+      "ru": "Месяц сосредоточенности"
+    },
+    "description": {
+      "en": "40 hours of focus sessions on the tasks of the last month",
+      "ru": "40 часов фокус-сессий по задачам последнего месяца"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "tasks.completed-in-day.20",
+    "module": "tasks",
+    "icon": "🌪️",
+    "title": {
+      "en": "Hurricane",
+      "ru": "Ураган"
+    },
+    "description": {
+      "en": "20 tasks done in one day",
+      "ru": "20 задач за один день"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "tasks.urgent.10",
+    "module": "tasks",
+    "icon": "🚨",
+    "title": {
+      "en": "First things first",
+      "ru": "Сначала главное"
+    },
+    "description": {
+      "en": "10 tasks of the highest priority done",
+      "ru": "10 задач высшего приоритета выполнено"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "tasks.urgent.100",
+    "module": "tasks",
+    "icon": "🧯",
+    "title": {
+      "en": "Firefighter",
+      "ru": "Пожарный"
+    },
+    "description": {
+      "en": "100 tasks of the highest priority done",
+      "ru": "100 задач высшего приоритета выполнено"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "tasks.reminders-done.10",
+    "module": "tasks",
+    "icon": "⏰",
+    "title": {
+      "en": "Never forgets",
+      "ru": "Ничего не забыл"
+    },
+    "description": {
+      "en": "10 reminders dealt with",
+      "ru": "10 напоминаний, по которым всё сделано"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "tasks.reminders-done.100",
+    "module": "tasks",
+    "icon": "🔔",
+    "title": {
+      "en": "On the bell",
+      "ru": "По звонку"
+    },
+    "description": {
+      "en": "100 reminders dealt with",
+      "ru": "100 напоминаний, по которым всё сделано"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "tasks.reminders-done.500",
+    "module": "tasks",
+    "icon": "🕰️",
+    "title": {
+      "en": "Sharper than chimes",
+      "ru": "Точнее курантов"
+    },
+    "description": {
+      "en": "500 reminders dealt with",
+      "ru": "500 напоминаний, по которым всё сделано"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "vault.items.100",
+    "module": "vault",
+    "icon": "🏰",
+    "title": {
+      "en": "Fortress",
+      "ru": "Крепость"
+    },
+    "description": {
+      "en": "100 items in the password vault",
+      "ru": "100 записей в хранилище паролей"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "vpn.hours.10",
+    "module": "vpn",
+    "icon": "🛡️",
+    "title": {
+      "en": "Under cover",
+      "ru": "Под прикрытием"
+    },
+    "description": {
+      "en": "10 hours in the VPN",
+      "ru": "10 часов в VPN"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "vpn.hours.100",
+    "module": "vpn",
+    "icon": "🕶️",
+    "title": {
+      "en": "Invisible",
+      "ru": "Невидимка"
+    },
+    "description": {
+      "en": "100 hours in the VPN",
+      "ru": "100 часов в VPN"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "vpn.hours.1000",
+    "module": "vpn",
+    "icon": "🛰️",
+    "title": {
+      "en": "Off the radar",
+      "ru": "Вне радаров"
+    },
+    "description": {
+      "en": "1000 hours in the VPN",
+      "ru": "1000 часов в VPN"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "vpn.traffic.1",
+    "module": "vpn",
+    "icon": "📦",
+    "title": {
+      "en": "The first gigabyte",
+      "ru": "Первый гигабайт"
+    },
+    "description": {
+      "en": "1 GB through your VPN",
+      "ru": "1 ГБ через твой VPN"
+    },
+    "rarity": "common"
+  },
+  {
+    "id": "vpn.traffic.10",
+    "module": "vpn",
+    "icon": "🚚",
+    "title": {
+      "en": "A full truck",
+      "ru": "Полный грузовик"
+    },
+    "description": {
+      "en": "10 GB through your VPN",
+      "ru": "10 ГБ через твой VPN"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "vpn.traffic.100",
+    "module": "vpn",
+    "icon": "🚢",
+    "title": {
+      "en": "A cargo ship",
+      "ru": "Контейнеровоз"
+    },
+    "description": {
+      "en": "100 GB through your VPN",
+      "ru": "100 ГБ через твой VPN"
+    },
+    "rarity": "epic"
+  },
+  {
+    "id": "writing.fixes.250",
+    "module": "writing",
+    "icon": "📚",
+    "title": {
+      "en": "The proofreader",
+      "ru": "Корректор"
+    },
+    "description": {
+      "en": "250 fixes taken",
+      "ru": "250 принятых исправлений"
+    },
+    "rarity": "rare"
+  },
+  {
+    "id": "writing.fixes.5000",
+    "module": "writing",
+    "icon": "🏆",
+    "title": {
+      "en": "A flawless pen",
+      "ru": "Безупречное перо"
+    },
+    "description": {
+      "en": "5,000 fixes taken",
+      "ru": "5 000 принятых исправлений"
+    },
+    "rarity": "legendary"
+  }
+]

@@ -7,13 +7,18 @@ import {
   todayIn,
 } from '@pd/contracts';
 import {eq} from 'drizzle-orm';
-import {achievementTiers} from '../achievements/achievement-metric';
+import {
+  achievementTier,
+  achievementTiers,
+  hiddenTier,
+  hideGoals,
+} from '../achievements/achievement-metric';
 import {AchievementsService} from '../achievements/achievements.service';
 import {automationRules} from '../automations/automations.schema';
 import {DB, Database} from '../database/database.module';
 import {ProjectsService} from '../projects/projects.service';
 import {UsersService} from '../users/users.service';
-import {Period} from './links.service';
+import {LinksService, Period} from './links.service';
 import {ProjectOverviewService} from './project-overview.service';
 import {ChangePointsService, EVEN_DAY} from './change-points.service';
 import {ForecastsService} from './forecasts.service';
@@ -23,8 +28,8 @@ import {LabService} from './lab/lab.service';
 import {LapseService} from './overload/lapse.service';
 import {OverloadService} from './overload/overload.service';
 
-/** Shown under "Home" on the achievements page, with the others about the dashboard itself. */
-const MODULE = 'dashboard';
+/** Shown under "Life" on the achievements page: what the sections know together. */
+const MODULE = 'life';
 /** A project is looked at over this long. */
 const PROJECT_DAYS = 90;
 /** The mood is compared over this long. */
@@ -34,6 +39,16 @@ const MAX_PROJECTS = 20;
 /** One check measures several metrics of the projects: they share the answer. */
 const FRESH_MS = 60_000;
 const HOUR = 3600;
+/** The kinds of Links views counted by the explorer achievement (ChangePointsService). */
+const EXPLORED_KINDS = [
+  'change',
+  'dose',
+  'forecast',
+  'rhythm',
+  'after',
+  'insight',
+] as const;
+const PERFECT_WEEK_DAYS = 7;
 
 /** How many sections know something about a project. */
 export function sectionsOf(overview: Pick<ProjectOverview, 'facts'>): number {
@@ -80,6 +95,7 @@ export class LinksAchievements implements OnModuleInit {
     private readonly overload: OverloadService,
     private readonly lapse: LapseService,
     private readonly lab: LabService,
+    private readonly links: LinksService,
   ) {}
 
   onModuleInit(): void {
@@ -115,15 +131,22 @@ export class LinksAchievements implements OnModuleInit {
       module: MODULE,
       measure: async userId =>
         (await this.projectsOf(userId)).filter(paysOff).length,
-      tiers: achievementTiers([
-        1,
-        '💸',
-        {en: 'Worth the hours', ru: 'Стоит своих часов'},
+      tiers: hideGoals(
+        achievementTiers([
+          1,
+          '💸',
+          {en: 'Worth the hours', ru: 'Стоит своих часов'},
+          {
+            en: 'A project brought more than it cost over ten or more hours of work in three months',
+            ru: 'Проект принёс больше, чем стоил, за десять и больше часов работы за три месяца',
+          },
+        ]),
+        [1],
         {
-          en: 'A project brought more than it cost over ten or more hours of work in three months',
-          ru: 'Проект принёс больше, чем стоил, за десять и больше часов работы за три месяца',
+          en: 'Some work pays for itself.',
+          ru: 'Некоторая работа окупает себя.',
         },
-      ]),
+      ),
     });
 
     this.achievements.register({
@@ -158,128 +181,91 @@ export class LinksAchievements implements OnModuleInit {
       ),
     });
 
-    // Links v2, stage 2: for exploring one's own numbers, never for the numbers themselves.
-    this.achievements.register({
-      id: 'dashboard.changes-explored',
-      module: MODULE,
-      measure: userId => this.changes.seenCount(userId, 'change'),
-      tiers: achievementTiers(
-        [
-          1,
-          '📈',
-          {en: 'Turning point', ru: 'Точка перелома'},
-          {
-            en: 'Look at a day a number of yours changed its level (Links → What changed)',
-            ru: 'Посмотреть день, когда одно из ваших чисел сменило уровень (Links → Что менялось)',
-          },
-        ],
-        [
-          10,
-          '🗺️',
-          {en: 'Chronicler', ru: 'Летописец'},
-          {en: 'Look at ten changes', ru: 'Посмотреть десять переломов'},
-        ],
-        [
-          50,
-          '📜',
-          {en: 'Historian of oneself', ru: 'Историк самого себя'},
-          {en: 'Look at fifty changes', ru: 'Посмотреть пятьдесят переломов'},
-        ],
-      ),
-    });
-
-    this.achievements.register({
-      id: 'dashboard.doses-explored',
-      module: MODULE,
-      measure: userId => this.changes.seenCount(userId, 'dose'),
-      tiers: achievementTiers(
-        [
-          1,
-          '⚖️',
-          {en: 'How much is enough', ru: 'Сколько — в самый раз'},
-          {
-            en: 'Open how one number goes with another, group by group (Links → a pair)',
-            ru: 'Открыть, как одно число идёт с другим по группам (Links → пара)',
-          },
-        ],
-        [
-          10,
-          '🧪',
-          {en: 'Measured dose', ru: 'Выверенная доза'},
-          {en: 'Open ten pairs this way', ru: 'Открыть так десять пар'},
-        ],
-        [
-          50,
-          '🔬',
-          {en: 'Own laboratory', ru: 'Своя лаборатория'},
-          {en: 'Open fifty pairs this way', ru: 'Открыть так пятьдесят пар'},
-        ],
-      ),
-    });
-
     this.achievements.register({
       id: 'dashboard.even-days',
       module: MODULE,
       measure: userId => this.changes.seenCount(userId, EVEN_DAY),
+      tiers: hideGoals(
+        achievementTiers(
+          [
+            1,
+            '🌤️',
+            {en: 'An even day', ru: 'Ровный день'},
+            {
+              en: 'A day with none of your numbers far from usual',
+              ru: 'День, когда ни одно из ваших чисел не ушло далеко от обычного',
+            },
+          ],
+          [
+            10,
+            '🍃',
+            {en: 'Steady pace', ru: 'Ровный ход'},
+            {en: 'Ten even days', ru: 'Десять ровных дней'},
+          ],
+        ),
+        [1, 10],
+        {
+          en: 'A day when nothing stood out. Rarer than it sounds.',
+          ru: 'День, когда ничего не выбилось. Реже, чем кажется.',
+        },
+      ),
+    });
+
+    this.achievements.register({
+      // One achievement for looking into the numbers, not one per screen: the kinds of Links
+      // views opened at least once (a change, a dose, a forecast, a rhythm, an hour after, an
+      // insight's proof).
+      id: 'life.explorer',
+      module: MODULE,
+      measure: async userId =>
+        (
+          await Promise.all(
+            EXPLORED_KINDS.map(kind => this.changes.seenCount(userId, kind)),
+          )
+        ).filter(count => count > 0).length,
       tiers: achievementTiers(
         [
-          1,
-          '🌤️',
-          {en: 'An even day', ru: 'Ровный день'},
+          3,
+          '🔍',
+          {en: 'Curious', ru: 'Любопытный'},
           {
-            en: 'A day with none of your numbers far from usual',
-            ru: 'День, когда ни одно из ваших чисел не ушло далеко от обычного',
+            en: 'Open three kinds of Links views: changes, forecasts, rhythms…',
+            ru: 'Открыть три вида разборов в Links: переломы, прогнозы, ритмы…',
           },
         ],
         [
-          10,
-          '🍃',
-          {en: 'Steady pace', ru: 'Ровный ход'},
-          {en: 'Ten even days', ru: 'Десять ровных дней'},
-        ],
-        [
-          50,
-          '⛰️',
-          {en: 'Calm waters', ru: 'Тихая вода'},
-          {en: 'Fifty even days', ru: 'Пятьдесят ровных дней'},
+          EXPLORED_KINDS.length,
+          '🧭',
+          {en: 'Explorer of oneself', ru: 'Исследователь себя'},
+          {
+            en: 'Open every kind of Links view',
+            ru: 'Открыть все виды разборов в Links',
+          },
         ],
       ),
     });
 
-    // Links v2, forecasts: for looking into them, never for what they say.
     this.achievements.register({
-      id: 'dashboard.forecasts-explored',
+      id: 'life.perfect-week',
       module: MODULE,
-      measure: userId => this.changes.seenCount(userId, 'forecast'),
-      tiers: achievementTiers(
-        [
-          1,
-          '🔮',
-          {en: 'Why so?', ru: 'Почему так?'},
+      measure: async userId => ((await this.perfectWeek(userId)) ? 1 : 0),
+      tiers: [
+        hiddenTier(
+          achievementTier(
+            1,
+            '🌈',
+            {en: 'A perfect week', ru: 'Идеальная неделя'},
+            {
+              en: 'Seven days in a row, each with a diary entry and a task done',
+              ru: 'Семь дней подряд, и в каждом — запись в дневнике и сделанная задача',
+            },
+          ),
           {
-            en: 'Open what drove a forecast of one of your numbers (Links → Forecasts)',
-            ru: 'Открыть, что повлияло на прогноз одного из ваших чисел (Links → Прогнозы)',
+            en: 'Seven good days, one after another.',
+            ru: 'Семь хороших дней, один за другим.',
           },
-        ],
-        [
-          10,
-          '🌦️',
-          {en: 'Weather of oneself', ru: 'Своя погода'},
-          {
-            en: 'Open ten forecasts this way',
-            ru: 'Открыть так десять прогнозов',
-          },
-        ],
-        [
-          50,
-          '🛰️',
-          {en: 'Own forecaster', ru: 'Свой синоптик'},
-          {
-            en: 'Open fifty forecasts this way',
-            ru: 'Открыть так пятьдесят прогнозов',
-          },
-        ],
-      ),
+        ),
+      ],
     });
 
     this.achievements.register({
@@ -297,151 +283,34 @@ export class LinksAchievements implements OnModuleInit {
       ]),
     });
 
-    // Links v2, hours: for looking into one's rhythm, and the deep work in one's own window.
-    this.achievements.register({
-      id: 'dashboard.rhythms-explored',
-      module: MODULE,
-      measure: userId => this.changes.seenCount(userId, 'rhythm'),
-      tiers: achievementTiers(
-        [
-          1,
-          '🕰️',
-          {en: 'Clockwork', ru: 'Как часы'},
-          {
-            en: 'Look at the day’s rhythm of one of your numbers (Links → Rhythm)',
-            ru: 'Посмотреть ритм дня одного из ваших чисел (Links → Ритм)',
-          },
-        ],
-        [
-          5,
-          '🎼',
-          {en: 'Own tempo', ru: 'Свой темп'},
-          {
-            en: 'Look at the rhythm of five numbers',
-            ru: 'Посмотреть ритм пяти чисел',
-          },
-        ],
-      ),
-    });
-
-    this.achievements.register({
-      id: 'dashboard.hours-after-explored',
-      module: MODULE,
-      measure: userId => this.changes.seenCount(userId, 'after'),
-      tiers: achievementTiers(
-        [
-          1,
-          '⏱️',
-          {en: 'An hour later', ru: 'Час спустя'},
-          {
-            en: 'Open what the hour after an event looks like (Links → The hour after)',
-            ru: 'Открыть, каким бывает час после события (Links → Час после)',
-          },
-        ],
-        [
-          5,
-          '🧭',
-          {en: 'Cause and course', ru: 'Причины и следствия'},
-          {
-            en: 'Open the hour after five kinds of events',
-            ru: 'Открыть час после пяти видов событий',
-          },
-        ],
-      ),
-    });
-
     this.achievements.register({
       id: 'dashboard.in-window',
       module: MODULE,
       measure: userId => this.changes.seenCount(userId, IN_WINDOW_DAY),
-      tiers: achievementTiers(
-        [
-          1,
-          '🪟',
-          {en: 'In my window', ru: 'В своём окне'},
-          {
-            en: 'A day whose deep work went mostly into your productive window',
-            ru: 'День, когда глубокая работа пришлась в основном на ваше продуктивное окно',
-          },
-        ],
-        [
-          10,
-          '🌅',
-          {en: 'Own hours', ru: 'Свои часы'},
-          {
-            en: 'Ten such days',
-            ru: 'Десять таких дней',
-          },
-        ],
-        [
-          50,
-          '⛵',
-          {en: 'With the wind', ru: 'По ветру'},
-          {
-            en: 'Fifty such days',
-            ru: 'Пятьдесят таких дней',
-          },
-        ],
-      ),
-    });
-
-    // Links v2, questions and insights: for looking into the proof and asking one's own.
-    this.achievements.register({
-      id: 'dashboard.insights-explored',
-      module: MODULE,
-      measure: userId => this.changes.seenCount(userId, 'insight'),
-      tiers: achievementTiers(
-        [
-          1,
-          '💡',
-          {en: 'Show me', ru: 'А докажи'},
-          {
-            en: 'Open the proof of a finding about yourself (Links → Insights)',
-            ru: 'Открыть доказательства вывода о себе (Links → Выводы)',
-          },
-        ],
-        [
-          10,
-          '🧐',
-          {en: 'Sceptic', ru: 'Скептик'},
-          {
-            en: 'Open the proof of ten findings',
-            ru: 'Открыть доказательства десяти выводов',
-          },
-        ],
-        [
-          50,
-          '⚖️',
-          {en: 'Own judge', ru: 'Сам себе судья'},
-          {
-            en: 'Open the proof of fifty findings',
-            ru: 'Открыть доказательства пятидесяти выводов',
-          },
-        ],
-      ),
+      tiers: achievementTiers([
+        10,
+        '🌅',
+        {en: 'Own hours', ru: 'Свои часы'},
+        {
+          en: 'Ten such days',
+          ru: 'Десять таких дней',
+        },
+      ]),
     });
 
     this.achievements.register({
       id: 'dashboard.own-questions',
       module: MODULE,
       measure: userId => this.questions.ownCount(userId),
-      tiers: achievementTiers(
-        [
-          1,
-          '❓',
-          {en: 'A question of my own', ru: 'Свой вопрос'},
-          {
-            en: 'Ask your own question of your numbers (Links → My questions)',
-            ru: 'Задать свой вопрос своим числам (Links → Мои вопросы)',
-          },
-        ],
-        [
-          5,
-          '🔭',
-          {en: 'Researcher', ru: 'Исследователь'},
-          {en: 'Five questions of your own', ru: 'Пять своих вопросов'},
-        ],
-      ),
+      tiers: achievementTiers([
+        1,
+        '❓',
+        {en: 'A question of my own', ru: 'Свой вопрос'},
+        {
+          en: 'Ask your own question of your numbers (Links → My questions)',
+          ru: 'Задать свой вопрос своим числам (Links → Мои вопросы)',
+        },
+      ]),
     });
 
     // Links v2, overload and lapses: for coming back, never for the load itself.
@@ -449,25 +318,32 @@ export class LinksAchievements implements OnModuleInit {
       id: 'dashboard.overload-recovered',
       module: MODULE,
       measure: userId => this.overload.recoveries(userId),
-      tiers: achievementTiers(
-        [
-          1,
-          '🌤️',
-          {en: 'After the rain', ru: 'После дождя'},
-          {
-            en: 'Back to your usual after an overload warning',
-            ru: 'Вернуться к своей норме после предупреждения о перегрузке',
-          },
-        ],
-        [
-          5,
-          '🌈',
-          {en: 'Bouncing back', ru: 'Снова в строю'},
-          {
-            en: 'Five times back to your usual after a warning',
-            ru: 'Пять раз вернуться к норме после предупреждения',
-          },
-        ],
+      tiers: hideGoals(
+        achievementTiers(
+          [
+            1,
+            '🌤️',
+            {en: 'After the rain', ru: 'После дождя'},
+            {
+              en: 'Back to your usual after an overload warning',
+              ru: 'Вернуться к своей норме после предупреждения о перегрузке',
+            },
+          ],
+          [
+            5,
+            '🌈',
+            {en: 'Bouncing back', ru: 'Снова в строю'},
+            {
+              en: 'Five times back to your usual after a warning',
+              ru: 'Пять раз вернуться к норме после предупреждения',
+            },
+          ],
+        ),
+        [5],
+        {
+          en: 'The top of this path. Keep going to find out.',
+          ru: 'Вершина этого пути. Продолжай — и узнаешь.',
+        },
       ),
     });
 
@@ -475,28 +351,29 @@ export class LinksAchievements implements OnModuleInit {
       id: 'dashboard.lapse-kept',
       module: MODULE,
       measure: userId => this.lapse.kept(userId),
-      tiers: achievementTiers(
-        [
-          1,
-          '🛡️',
-          {en: 'Despite the odds', ru: 'Вопреки прогнозу'},
-          {
-            en: 'Keep a habit the day the evening said it was likely to lapse',
-            ru: 'Сохранить привычку в день, когда вечером сказали, что её легко пропустить',
-          },
-        ],
-        [
-          10,
-          '🏔️',
-          {en: 'Steady hand', ru: 'Твёрдая рука'},
-          {en: 'Ten such days', ru: 'Десять таких дней'},
-        ],
-        [
-          50,
-          '🗿',
-          {en: 'Unshakable', ru: 'Непоколебимый'},
-          {en: 'Fifty such days', ru: 'Пятьдесят таких дней'},
-        ],
+      tiers: hideGoals(
+        achievementTiers(
+          [
+            1,
+            '🛡️',
+            {en: 'Despite the odds', ru: 'Вопреки прогнозу'},
+            {
+              en: 'Keep a habit the day the evening said it was likely to lapse',
+              ru: 'Сохранить привычку в день, когда вечером сказали, что её легко пропустить',
+            },
+          ],
+          [
+            10,
+            '🏔️',
+            {en: 'Steady hand', ru: 'Твёрдая рука'},
+            {en: 'Ten such days', ru: 'Десять таких дней'},
+          ],
+        ),
+        [10],
+        {
+          en: 'The top of this path. Keep going to find out.',
+          ru: 'Вершина этого пути. Продолжай — и узнаешь.',
+        },
       ),
     });
 
@@ -520,32 +397,6 @@ export class LinksAchievements implements OnModuleInit {
           '🔬',
           {en: 'Own scientist', ru: 'Сам себе учёный'},
           {en: 'Three experiments to the end', ru: 'Три эксперимента до конца'},
-        ],
-      ),
-    });
-
-    this.achievements.register({
-      id: 'dashboard.experiment-days',
-      module: MODULE,
-      measure: async userId => (await this.lab.counts(userId)).kept,
-      tiers: achievementTiers(
-        [
-          10,
-          '📋',
-          {en: 'By the plan', ru: 'По плану'},
-          {
-            en: 'Ten days of an experiment kept as planned',
-            ru: 'Десять дней эксперимента по плану',
-          },
-        ],
-        [
-          50,
-          '📐',
-          {en: 'Clean trial', ru: 'Чистый опыт'},
-          {
-            en: 'Fifty days kept as planned',
-            ru: 'Пятьдесят дней по плану',
-          },
         ],
       ),
     });
@@ -596,6 +447,36 @@ export class LinksAchievements implements OnModuleInit {
     // A failed reading is not kept: the next metric asks again.
     overviews.catch(() => this.fresh.delete(userId));
     return overviews;
+  }
+
+  /**
+   * The last seven whole days (today is not over) each had a diary entry and a task done.
+   * Checked on every evaluation, so any such week unlocks it while it is the last one.
+   */
+  private async perfectWeek(userId: string): Promise<boolean> {
+    const {from, to} = await this.last(userId, PERFECT_WEEK_DAYS);
+    const period = {
+      from,
+      to: toLocalDate(addDays(parseLocalDate(to), -1)),
+    };
+    const [tasks, diary] = await Promise.all([
+      this.links.dailyMetric(userId, 'tasks.done', period),
+      this.links.dailyMetric(userId, 'diary.words', period),
+    ]);
+    const done = new Set(
+      (tasks?.days ?? []).filter(d => d.value > 0).map(d => d.day),
+    );
+    const written = new Set(
+      (diary?.days ?? []).filter(d => d.value > 0).map(d => d.day),
+    );
+    let day = period.from;
+    for (let i = 0; i < PERFECT_WEEK_DAYS; i++) {
+      if (!done.has(day) || !written.has(day)) {
+        return false;
+      }
+      day = toLocalDate(addDays(parseLocalDate(day), 1));
+    }
+    return true;
   }
 
   private async last(userId: string, days: number): Promise<Period> {

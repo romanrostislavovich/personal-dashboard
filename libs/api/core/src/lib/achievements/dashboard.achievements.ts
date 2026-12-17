@@ -1,11 +1,23 @@
-import {computeStreaks, daysBetween, todayIn, toLocalDate} from '@pd/contracts';
+import {
+  computeStreaks,
+  daysBetween,
+  parseLocalDate,
+  todayIn,
+  toLocalDate,
+} from '@pd/contracts';
 import {eq} from 'drizzle-orm';
 import {aiConnections} from '../ai/ai.schema';
 import {Database} from '../database/database.module';
 import {projects} from '../projects/projects.schema';
 import {userSecrets} from '../secrets/secrets.schema';
 import {users} from '../users/users.schema';
-import {AchievementMetric, achievementTiers} from './achievement-metric';
+import {
+  AchievementMetric,
+  achievementTier,
+  achievementTiers,
+  hiddenTier,
+  hideGoals,
+} from './achievement-metric';
 import {activeDays} from './active-days.schema';
 
 /** Shown under "Home" on the achievements page (translation key `dashboard.title`). */
@@ -52,74 +64,26 @@ export function dashboardAchievementMetrics(
           ? daysBetween(todayIn(timeZone, user.createdAt), todayIn(timeZone))
           : 0;
       },
-      tiers: achievementTiers(
-        [
-          7,
-          '🏠',
-          {en: 'Housewarming', ru: 'Новоселье'},
-          {en: 'A week with the dashboard', ru: 'Неделя с дашбордом'},
-        ],
-        [
-          30,
-          '🛋️',
-          {en: 'Settled in', ru: 'Обжился'},
-          {en: 'A month with the dashboard', ru: 'Месяц с дашбордом'},
-        ],
-        [
-          100,
-          '🕯️',
-          {en: 'Old-timer', ru: 'Старожил'},
-          {en: '100 days with the dashboard', ru: '100 дней с дашбордом'},
-        ],
-        [
-          365,
-          '🎂',
-          {en: 'First anniversary', ru: 'Первая годовщина'},
-          {en: 'A year with the dashboard', ru: 'Год с дашбордом'},
-        ],
-      ),
-    },
-    {
-      id: 'dashboard.active-days',
-      module: MODULE,
-      measure: async userId => (await visitedDays(userId)).length,
-      tiers: achievementTiers(
-        [
-          10,
-          '👀',
-          {en: 'Dropping by', ru: 'Заглядываю'},
-          {
-            en: 'Use the dashboard on 10 days',
-            ru: 'Пользоваться дашбордом 10 дней',
-          },
-        ],
-        [
-          50,
-          '☕',
-          {en: 'Morning ritual', ru: 'Утренний ритуал'},
-          {
-            en: 'Use the dashboard on 50 days',
-            ru: 'Пользоваться дашбордом 50 дней',
-          },
-        ],
-        [
-          150,
-          '🧭',
-          {en: 'Control center', ru: 'Центр управления'},
-          {
-            en: 'Use the dashboard on 150 days',
-            ru: 'Пользоваться дашбордом 150 дней',
-          },
-        ],
-        [
-          365,
-          '🏰',
-          {en: 'Home base', ru: 'Родная гавань'},
-          {
-            en: 'Use the dashboard on 365 days',
-            ru: 'Пользоваться дашбордом 365 дней',
-          },
-        ],
+      tiers: hideGoals(
+        achievementTiers(
+          [
+            30,
+            '🛋️',
+            {en: 'Settled in', ru: 'Обжился'},
+            {en: 'A month with the dashboard', ru: 'Месяц с дашбордом'},
+          ],
+          [
+            365,
+            '🎂',
+            {en: 'First anniversary', ru: 'Первая годовщина'},
+            {en: 'A year with the dashboard', ru: 'Год с дашбордом'},
+          ],
+        ),
+        [365],
+        {
+          en: 'The top of this path. Keep going to find out.',
+          ru: 'Вершина этого пути. Продолжай — и узнаешь.',
+        },
       ),
     },
     {
@@ -127,34 +91,41 @@ export function dashboardAchievementMetrics(
       module: MODULE,
       measure: async userId =>
         computeStreaks(await visitedDays(userId), todayIn(timeZone)).longest,
-      tiers: achievementTiers(
-        [
-          7,
-          '⚡',
-          {en: 'Finger on the pulse', ru: 'Руку на пульсе'},
-          {
-            en: 'Use the dashboard 7 days in a row',
-            ru: 'Пользоваться дашбордом 7 дней подряд',
-          },
-        ],
-        [
-          30,
-          '🔁',
-          {en: 'Habit formed', ru: 'Привычка'},
-          {
-            en: 'Use the dashboard 30 days in a row',
-            ru: 'Пользоваться дашбордом 30 дней подряд',
-          },
-        ],
-        [
-          100,
-          '🛡️',
-          {en: 'Unbreakable', ru: 'Несгибаемый'},
-          {
-            en: 'Use the dashboard 100 days in a row',
-            ru: 'Пользоваться дашбордом 100 дней подряд',
-          },
-        ],
+      tiers: hideGoals(
+        achievementTiers(
+          [
+            7,
+            '⚡',
+            {en: 'Finger on the pulse', ru: 'Руку на пульсе'},
+            {
+              en: 'Use the dashboard 7 days in a row',
+              ru: 'Пользоваться дашбордом 7 дней подряд',
+            },
+          ],
+          [
+            30,
+            '🔁',
+            {en: 'Habit formed', ru: 'Привычка'},
+            {
+              en: 'Use the dashboard 30 days in a row',
+              ru: 'Пользоваться дашбордом 30 дней подряд',
+            },
+          ],
+          [
+            100,
+            '🛡️',
+            {en: 'Unbreakable', ru: 'Несгибаемый'},
+            {
+              en: 'Use the dashboard 100 days in a row',
+              ru: 'Пользоваться дашбордом 100 дней подряд',
+            },
+          ],
+        ),
+        [100],
+        {
+          en: 'The top of this path. Keep going to find out.',
+          ru: 'Вершина этого пути. Продолжай — и узнаешь.',
+        },
       ),
     },
     {
@@ -190,20 +161,12 @@ export function dashboardAchievementMetrics(
       id: 'dashboard.projects',
       module: MODULE,
       measure: userId => db.$count(projects, eq(projects.userId, userId)),
-      tiers: achievementTiers(
-        [
-          1,
-          '🚀',
-          {en: 'First project', ru: 'Первый проект'},
-          {en: 'Add a project', ru: 'Добавить проект'},
-        ],
-        [
-          5,
-          '🗂️',
-          {en: 'Portfolio', ru: 'Портфолио'},
-          {en: 'Add 5 projects', ru: 'Добавить 5 проектов'},
-        ],
-      ),
+      tiers: achievementTiers([
+        1,
+        '🚀',
+        {en: 'First project', ru: 'Первый проект'},
+        {en: 'Add a project', ru: 'Добавить проект'},
+      ]),
     },
     {
       id: 'dashboard.telegram',
@@ -234,5 +197,45 @@ export function dashboardAchievementMetrics(
         {en: 'Connect an AI model', ru: 'Подключить AI-модель'},
       ]),
     },
+    {
+      // A secret for coming back: there is no shame in a break, only a welcome.
+      id: 'dashboard.comeback',
+      module: MODULE,
+      measure: async userId =>
+        longestBreak(await visitedDays(userId)) >= COMEBACK_DAYS ? 1 : 0,
+      tiers: [
+        hiddenTier(
+          achievementTier(
+            1,
+            '🌅',
+            {en: 'Welcome back', ru: 'С возвращением'},
+            {
+              en: 'Back to the dashboard after a month or more away',
+              ru: 'Вернуться к дашборду после месяца и больше без него',
+            },
+          ),
+          {
+            en: 'Sometimes it is good to leave. Coming back is better.',
+            ru: 'Иногда полезно уйти. Вернуться — ещё лучше.',
+          },
+        ),
+      ],
+    },
   ];
+}
+
+/** A break this long between visits makes a comeback. */
+const COMEBACK_DAYS = 30;
+
+/** The most days between two visits in a row (`YYYY-MM-DD` days, any order). */
+function longestBreak(days: string[]): number {
+  const sorted = [...days].sort();
+  let longest = 0;
+  for (let i = 1; i < sorted.length; i++) {
+    longest = Math.max(
+      longest,
+      daysBetween(parseLocalDate(sorted[i - 1]), parseLocalDate(sorted[i])),
+    );
+  }
+  return longest;
 }

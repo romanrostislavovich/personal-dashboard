@@ -4,12 +4,13 @@ import {
   achievementTiers,
   AchievementTierTuple,
   LocalizedText,
+  hideGoals,
 } from '@pd/api-core';
 import {Habit, HabitKind, isBuilding} from '@pd/contracts';
 import {HabitsService} from './habits.service';
 
-/** The days in a row of a streak, from a day to almost three years. */
-const STREAK_GOALS = [1, 7, 30, 90, 180, 365, 1000] as const;
+/** The days in a row of a streak, from a week to almost three years. */
+const STREAK_GOALS = [7, 30, 365, 1000] as const;
 
 /** The kinds whose runs of clean days have achievements of their own. */
 type StreakKind = 'alcohol' | 'smoking' | 'custom';
@@ -18,27 +19,24 @@ type StreakKind = 'alcohol' | 'smoking' | 'custom';
 const STREAKS: Record<StreakKind, {what: LocalizedText; icons: string[]}> = {
   alcohol: {
     what: {en: 'without alcohol', ru: 'без алкоголя'},
-    icons: ['🌱', '🍃', '🌿', '🌳', '🏞️', '🏔️', '👑'],
+    icons: ['🍃', '🌿', '🏔️', '👑'],
   },
   smoking: {
     what: {en: 'without smoking', ru: 'без сигарет'},
-    icons: ['🫁', '🌬️', '🍀', '🌲', '🏃', '🏅', '🦅'],
+    icons: ['🌬️', '🍀', '🏅', '🦅'],
   },
   custom: {
     what: {
       en: 'without a habit you quit',
       ru: 'без привычки, которую бросаешь',
     },
-    icons: ['✨', '⭐', '🌟', '💫', '🌠', '🌌', '🪐'],
+    icons: ['⭐', '🌟', '🌠', '🪐'],
   },
 };
 
 const STREAK_TITLES: LocalizedText[] = [
-  {en: 'The first day', ru: 'Первый день'},
   {en: 'A week', ru: 'Неделя'},
   {en: 'A month', ru: 'Месяц'},
-  {en: 'Three months', ru: 'Три месяца'},
-  {en: 'Half a year', ru: 'Полгода'},
   {en: 'A year', ru: 'Год'},
   {en: 'A thousand days', ru: 'Тысяча дней'},
 ];
@@ -79,46 +77,43 @@ export class HabitsAchievements implements OnModuleInit {
         (await this.habits.list(userId))
           .filter(habit => habit.kind === 'gym')
           .reduce((sum, habit) => sum + habit.stats.doneDays, 0),
-      tiers: achievementTiers(
-        [
-          1,
-          '🏋️',
-          {en: 'The first workout', ru: 'Первая тренировка'},
-          {
-            en: 'Went to the gym for the first time',
-            ru: 'Первый раз сходил в спортзал',
-          },
-        ],
-        [
-          10,
-          '💪',
-          {en: 'Getting into it', ru: 'Втягиваюсь'},
-          {en: '10 days at the gym', ru: '10 дней в спортзале'},
-        ],
-        [
-          50,
-          '🦾',
-          {en: 'Gym regular', ru: 'Свой в зале'},
-          {en: '50 days at the gym', ru: '50 дней в спортзале'},
-        ],
-        [
-          100,
-          '🏅',
-          {en: 'A hundred workouts', ru: 'Сто тренировок'},
-          {en: '100 days at the gym', ru: '100 дней в спортзале'},
-        ],
-        [
-          250,
-          '🥇',
-          {en: 'Iron habit', ru: 'Железная привычка'},
-          {en: '250 days at the gym', ru: '250 дней в спортзале'},
-        ],
-        [
-          500,
-          '🏆',
-          {en: 'Half a thousand workouts', ru: 'Полтысячи тренировок'},
-          {en: '500 days at the gym', ru: '500 дней в спортзале'},
-        ],
+      tiers: hideGoals(
+        achievementTiers(
+          [
+            1,
+            '🏋️',
+            {en: 'The first workout', ru: 'Первая тренировка'},
+            {
+              en: 'Went to the gym for the first time',
+              ru: 'Первый раз сходил в спортзал',
+            },
+          ],
+          [
+            10,
+            '💪',
+            {en: 'Getting into it', ru: 'Втягиваюсь'},
+            {en: '10 days at the gym', ru: '10 дней в спортзале'},
+          ],
+
+          [
+            100,
+            '🏅',
+            {en: 'A hundred workouts', ru: 'Сто тренировок'},
+            {en: '100 days at the gym', ru: '100 дней в спортзале'},
+          ],
+
+          [
+            500,
+            '🏆',
+            {en: 'Half a thousand workouts', ru: 'Полтысячи тренировок'},
+            {en: '500 days at the gym', ru: '500 дней в спортзале'},
+          ],
+        ),
+        [500],
+        {
+          en: 'The top of this path. Keep going to find out.',
+          ru: 'Вершина этого пути. Продолжай — и узнаешь.',
+        },
       ),
     });
 
@@ -319,15 +314,7 @@ export class HabitsAchievements implements OnModuleInit {
             ru: '100 чистых дней одной привычки за год',
           },
         ],
-        [
-          200,
-          '📆',
-          {en: 'Two hundred clean days', ru: 'Двести чистых дней'},
-          {
-            en: '200 clean days of one habit in a year',
-            ru: '200 чистых дней одной привычки за год',
-          },
-        ],
+
         [
           300,
           '🌞',
