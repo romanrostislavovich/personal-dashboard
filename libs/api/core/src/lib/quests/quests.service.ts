@@ -5,14 +5,17 @@ import {
   LocalDate,
   Quest,
   QUEST_COUNTS,
+  QUEST_GAME_MINUTES,
+  QUEST_GAME_MINUTES_CAP,
   QUEST_KINDS,
+  QuestDay,
   QuestKind,
   QuestSettings,
   QuestSettingsInput,
   QuestsOverview,
   zonedDateTime,
 } from '@pd/contracts';
-import {and, desc, eq, gte, inArray, sql} from 'drizzle-orm';
+import {and, desc, eq, gte, inArray, ne, sql} from 'drizzle-orm';
 import {AiService} from '../ai/ai.service';
 import {AppConfig} from '../config/env';
 import {DB, Database} from '../database/database.module';
@@ -124,10 +127,7 @@ export class QuestsService implements OnModuleInit {
       .select()
       .from(quests)
       .where(and(eq(quests.userId, userId), gte(quests.endsOn, today)));
-    const [{xp}] = await this.db
-      .select({xp: sql<number>`coalesce(sum(${quests.xp}), 0)::int`})
-      .from(quests)
-      .where(and(eq(quests.userId, userId), eq(quests.status, 'done')));
+    const xp = await this.doneXp(userId);
     const shown = rows
       .filter(row => row.status !== 'skipped' && row.startsOn >= monday)
       .flatMap(row => this.toQuest(row, locale));
@@ -217,6 +217,84 @@ export class QuestsService implements OnModuleInit {
       await this.check(userId, today);
     });
     return {swapped};
+  }
+
+  /** XP of all done quests (it goes into the level). */
+  async doneXp(userId: string): Promise<number> {
+    const [{xp}] = await this.db
+      .select({xp: sql<number>`coalesce(sum(${quests.xp}), 0)::int`})
+      .from(quests)
+      .where(and(eq(quests.userId, userId), eq(quests.status, 'done')));
+    return xp;
+  }
+
+  /**
+   * Minutes of games the quests done on `day` (the owner's day) earn: QUEST_GAME_MINUTES each, at
+   * most QUEST_GAME_MINUTES_CAP. Read by Activity for the limit of games.
+   */
+  async gameMinutes(userId: string, day: LocalDate): Promise<number> {
+    const done = await this.doneOn(userId, day);
+    return Math.min(
+      QUEST_GAME_MINUTES_CAP,
+      done.reduce((sum, q) => sum + QUEST_GAME_MINUTES[q.kind], 0),
+    );
+  }
+
+  /** Today in quests, for the evening summary; `null` — quests are off or none were given. */
+  async today(userId: string): Promise<QuestDay | null> {
+    const user = await this.users.findById(userId);
+    const today = this.todayOf(user);
+    if (!(await this.settingsRow(userId)).enabled) {
+      return null;
+    }
+    const daily = await this.db
+      .select({status: quests.status})
+      .from(quests)
+      .where(
+        and(
+          eq(quests.userId, userId),
+          eq(quests.kind, 'daily'),
+          eq(quests.startsOn, today),
+          ne(quests.status, 'skipped'),
+        ),
+      );
+    const doneToday = await this.doneOn(userId, today);
+    if (!daily.length && !doneToday.length) {
+      return null;
+    }
+    return {
+      done: daily.filter(q => q.status === 'done').length,
+      total: daily.length,
+      xp: doneToday.reduce((sum, q) => sum + q.xp, 0),
+      gameMinutes: await this.gameMinutes(userId, today),
+    };
+  }
+
+  /** The quests done on a day of the owner's own (by when they were done). */
+  private async doneOn(userId: string, day: LocalDate) {
+    const user = await this.users.findById(userId);
+    const timeZone = this.users.timeZoneOf(user);
+    // Two days back covers any time zone; the exact day is told apart below.
+    const since = new Date(Date.parse(`${day}T00:00:00Z`) - 2 * 86_400_000);
+    const rows = await this.db
+      .select({
+        kind: quests.kind,
+        xp: quests.xp,
+        completedAt: quests.completedAt,
+      })
+      .from(quests)
+      .where(
+        and(
+          eq(quests.userId, userId),
+          eq(quests.status, 'done'),
+          gte(quests.completedAt, since),
+        ),
+      );
+    return rows.filter(
+      row =>
+        row.completedAt &&
+        zonedDateTime(row.completedAt, timeZone).date === day,
+    );
   }
 
   async settings(userId: string): Promise<QuestSettings> {

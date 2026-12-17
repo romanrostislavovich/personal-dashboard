@@ -46,6 +46,7 @@ export * from './lib/games';
 export * from './lib/wow-details';
 export * from './lib/achievements';
 export * from './lib/quests';
+export * from './lib/level';
 export * from './lib/ai';
 export * from './lib/ai-attachments';
 export * from './lib/diary-marks';

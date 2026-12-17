@@ -11,7 +11,12 @@ import {
 import {RouterLink} from '@angular/router';
 import {TranslocoPipe} from '@jsverse/transloco';
 import {CORE_READS} from '@pd/client-core';
-import {Achievement, levelFromXp, QuestsOverview} from '@pd/contracts';
+import {
+  Achievement,
+  levelFromXp,
+  PlayerLevel,
+  QuestsOverview,
+} from '@pd/contracts';
 import {RealtimeClient} from '../realtime/realtime.client';
 
 /**
@@ -30,9 +35,12 @@ import {RealtimeClient} from '../realtime/realtime.client';
         <span class="level-number">{{ p.level }}</span>
       </span>
       <span class="text">
-        <span class="title">{{
-          'core.dashboard.level' | transloco: {level: p.level}
-        }}</span>
+        <span class="title"
+          >{{ 'core.dashboard.level' | transloco: {level: p.level} }}
+          @if (server(); as s) {
+            · {{ 'core.levelTitles.' + s.title | transloco }}
+          }
+        </span>
         <span class="bar"><span [style.width.%]="percent()"></span></span>
         <span class="muted">
           {{
@@ -51,6 +59,16 @@ import {RealtimeClient} from '../realtime/realtime.client';
         } @else if (achievements.error()) {
           <span class="muted">{{
             'core.dashboard.achievementsFailed' | transloco
+          }}</span>
+        }
+        @if (server()?.nextTitle; as next) {
+          <span class="muted">{{
+            'core.dashboard.nextTitle'
+              | transloco
+                : {
+                    title: 'core.levelTitles.' + next.id | transloco,
+                    level: next.level,
+                  }
           }}</span>
         }
         @if (today(); as t) {
@@ -184,10 +202,18 @@ export class LevelCardComponent {
     this.list().filter(a => a.unlockedAt),
   );
   protected readonly unlocked = computed(() => this.unlockedList().length);
-  protected readonly progress = computed(() =>
-    levelFromXp(
-      this.unlockedList().reduce((sum, a) => sum + a.xp, 0) + this.questXp(),
-    ),
+  /** The level counted by the server (achievements, archived ones, quests) and its title. */
+  private readonly level = httpResource<PlayerLevel>(() => CORE_READS.level());
+  protected readonly server = computed(() =>
+    this.level.hasValue() ? this.level.value() : undefined,
+  );
+  /** The server's level; until it answers (or if it fails), the same sum counted here. */
+  protected readonly progress = computed(
+    () =>
+      this.server() ??
+      levelFromXp(
+        this.unlockedList().reduce((sum, a) => sum + a.xp, 0) + this.questXp(),
+      ),
   );
   constructor() {
     // A new achievement changes the level right away.
@@ -197,6 +223,7 @@ export class LevelCardComponent {
         untracked(() => {
           this.achievements.reload();
           this.quests.reload();
+          this.level.reload();
         });
       }
     });

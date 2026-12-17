@@ -59,7 +59,11 @@ achievements run as a background process that gives no reason to do anything.
    sleep, a breathing session, habits kept (`habits.kept`, new). The quest XP already goes into
    the level on the page; the server-side level is stage 4. Weather got no achievements: it
    keeps no history of its own.
-4. Rewards: titles, the server-side level, game minutes, digest and summary.
+4. Rewards: titles, the server-side level, game minutes, digest and summary. ✔
+   Owner's choices (2026-12-17): 10 game minutes a daily quest, 20 a weekly one, at most 30 a
+   day, apart from the minutes for tasks; titles about the way of a life, no fantasy; the level
+   also opens accent colours (teal 5, gold 10, crimson 15, aurora 20) and puts a badge at the
+   avatar; a new level is told only in the morning digest.
 
 ## What else it touches
 

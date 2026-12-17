@@ -49,7 +49,7 @@
     "overload": "There has been a lot lately: only rest quests for now.",
     "emptyTitle": "No quests yet",
     "empty": "They come in the morning, once the sections have a few weeks of numbers to start from.",
-    "xp": "Quests have given {{xp}} XP so far — it goes into the level.",
+    "xp": "Quests have given {{xp}} XP so far — it goes into the level. A done quest also adds game minutes: 10 for a daily, 20 for a weekly, up to 30 a day.",
     "failed": "Could not load the quests.",
     "settings": "Quest settings",
     "enabled": "Give quests",

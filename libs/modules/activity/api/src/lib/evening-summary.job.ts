@@ -6,6 +6,7 @@ import {
   LapseService,
   NotificationsService,
   ProjectOverviewService,
+  QuestsService,
   SchedulerService,
   UsersService,
 } from '@pd/api-core';
@@ -49,6 +50,7 @@ export class EveningSummaryJob implements OnModuleInit {
     private readonly overviews: ProjectOverviewService,
     private readonly forecasts: ForecastsService,
     private readonly lapse: LapseService,
+    private readonly quests: QuestsService,
   ) {}
 
   onModuleInit(): void {
@@ -146,6 +148,10 @@ export class EveningSummaryJob implements OnModuleInit {
       unusual,
       tomorrow,
       lapses,
+      await this.quests.today(userId).catch(error => {
+        this.logger.warn(`Quests not known for ${userId}: ${error}`);
+        return null;
+      }),
     );
     if (!summary) {
       return;

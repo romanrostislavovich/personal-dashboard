@@ -4,6 +4,7 @@ import {
   Database,
   DB,
   LinksService,
+  QuestsService,
   NotificationsService,
   ProjectsService,
   UsersService,
@@ -79,6 +80,7 @@ export class WellbeingService {
     private readonly users: UsersService,
     private readonly automations: AutomationsService,
     private readonly links: LinksService,
+    private readonly quests: QuestsService,
   ) {}
 
   // --- Focus sessions ---
@@ -357,7 +359,7 @@ export class WellbeingService {
     }
   }
 
-  /** Minutes the tasks done today add to the limit of games (see `gamesMinutesPerTask`). */
+  /** Minutes the tasks and the quests done today add to the limit of games. */
   private async gamesBonusMinutes(
     userId: string,
     day: LocalDate,
@@ -365,14 +367,30 @@ export class WellbeingService {
     return (await this.gamesBonus(userId, day)).minutes;
   }
 
-  /** What the limit of games earns today: the tasks done, and the minutes they add. */
+  /**
+   * What the limit of games earns today: the tasks done (`gamesMinutesPerTask` each, if set) and
+   * the quests done (their own minutes, at most QUEST_GAME_MINUTES_CAP a day, see QuestsService).
+   */
   async gamesBonus(
     userId: string,
     day: LocalDate,
-  ): Promise<{minutesPerTask: number; tasksDone: number; minutes: number}> {
+  ): Promise<{
+    minutesPerTask: number;
+    tasksDone: number;
+    questMinutes: number;
+    minutes: number;
+  }> {
     const {gamesMinutesPerTask} = await this.activity.settings(userId);
+    const questMinutes = await this.quests
+      .gameMinutes(userId, day)
+      .catch(() => 0);
     if (!gamesMinutesPerTask) {
-      return {minutesPerTask: 0, tasksDone: 0, minutes: 0};
+      return {
+        minutesPerTask: 0,
+        tasksDone: 0,
+        questMinutes,
+        minutes: questMinutes,
+      };
     }
     // The tasks are another section's: the core tells how many were done today.
     const done = await this.links.dailyMetric(userId, 'tasks.done', {
@@ -383,7 +401,8 @@ export class WellbeingService {
     return {
       minutesPerTask: gamesMinutesPerTask,
       tasksDone,
-      minutes: tasksDone * gamesMinutesPerTask,
+      questMinutes,
+      minutes: tasksDone * gamesMinutesPerTask + questMinutes,
     };
   }
 

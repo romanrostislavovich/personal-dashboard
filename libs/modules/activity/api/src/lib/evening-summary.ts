@@ -1,4 +1,4 @@
-import {ActivityStats} from '@pd/contracts';
+import {ActivityStats, QuestDay} from '@pd/contracts';
 
 /** What the summary of a day says, in numbers; the text is made by `activityMessages`. */
 export interface DaySummary {
@@ -16,6 +16,8 @@ export interface DaySummary {
   tomorrow: TomorrowForecast | null;
   /** The habits likely to lapse tomorrow (Links): the name, or the kind, and the chance. */
   lapses: {name: string | null; kind: string | null; chance: number}[];
+  /** Today's quests: done of given, their XP and game minutes; `null` — none. */
+  quests: QuestDay | null;
 }
 
 /** The default targets of the forecasts: the bedtime (hours, over 24 after midnight), deep work
@@ -38,6 +40,7 @@ export function summaryOf(
   unusual: number | null = null,
   tomorrow: TomorrowForecast | null = null,
   lapses: DaySummary['lapses'] = [],
+  quests: QuestDay | null = null,
 ): DaySummary | null {
   if (stats.totalSeconds < SUMMARY_MIN_SECONDS) {
     return null;
@@ -51,6 +54,7 @@ export function summaryOf(
     unusual,
     tomorrow: tomorrow && Object.keys(tomorrow).length ? tomorrow : null,
     lapses,
+    quests,
   };
 }
 

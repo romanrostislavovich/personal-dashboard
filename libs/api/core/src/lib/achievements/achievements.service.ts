@@ -209,6 +209,31 @@ export class AchievementsService
   }
 
   /**
+   * The XP of every unlocked achievement, the archived ones too, read from the saved unlocks
+   * without measuring anything (the level asks often).
+   */
+  async unlockedXp(userId: string): Promise<number> {
+    const rows = await this.db
+      .select({id: unlockedAchievements.achievementId})
+      .from(unlockedAchievements)
+      .where(eq(unlockedAchievements.userId, userId));
+    const current = new Map(
+      this.metrics.flatMap(metric =>
+        metric.tiers.map(
+          (tier, index) =>
+            [achievementId(metric, tier), tierRarity(metric, index)] as const,
+        ),
+      ),
+    );
+    return rows.reduce(
+      (sum, {id}) =>
+        sum +
+        RARITY_XP[current.get(id) ?? retiredById.get(id)?.rarity ?? 'common'],
+      0,
+    );
+  }
+
+  /**
    * Counts every achievement now, on the user's request. It only adds: an achievement is never
    * taken back, even when the value has dropped or the rules changed (the owner's decision,
    * docs/proposals/quests-and-achievements.md).

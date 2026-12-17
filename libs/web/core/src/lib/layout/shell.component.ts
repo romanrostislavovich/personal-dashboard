@@ -9,7 +9,10 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import {httpResource} from '@angular/common/http';
 import {toSignal} from '@angular/core/rxjs-interop';
+import {CORE_READS} from '@pd/client-core';
+import {PlayerLevel} from '@pd/contracts';
 import {MatButtonModule} from '@angular/material/button';
 import {MatDialog} from '@angular/material/dialog';
 import {MatIconModule} from '@angular/material/icon';
@@ -142,6 +145,14 @@ export class ShellComponent {
       panelClass: 'pd-palette-panel',
     });
   }
+
+  /** The player level for the badge at the avatar; nothing until signed in or if it fails. */
+  private readonly levelResource = httpResource<PlayerLevel>(() =>
+    this.auth.user() ? CORE_READS.level() : undefined,
+  );
+  protected readonly level = computed(() =>
+    this.levelResource.hasValue() ? this.levelResource.value() : undefined,
+  );
 
   /** "Roman Rostislavovich" → "RR"; a single word gives its first two letters. */
   protected readonly initials = computed(() => {

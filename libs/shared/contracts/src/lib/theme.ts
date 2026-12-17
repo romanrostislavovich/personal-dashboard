@@ -11,6 +11,11 @@ export const THEME_PRESETS = [
   'orange',
   'pink',
   'gray',
+  // Opened by the player level (LEVEL_ACCENTS).
+  'teal',
+  'gold',
+  'crimson',
+  'aurora',
 ] as const;
 export type ThemePreset = (typeof THEME_PRESETS)[number];
 
@@ -22,6 +27,10 @@ export const THEME_PRESET_COLORS: Record<ThemePreset, string> = {
   orange: '#d9730d',
   pink: '#d6409f',
   gray: '#6b7280',
+  teal: '#0f9488',
+  gold: '#c08a10',
+  crimson: '#c0283f',
+  aurora: '#3b82c4',
 };
 
 /** `default` — Inter with Manrope headings; `system` — the font of the device itself. */

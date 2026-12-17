@@ -87,7 +87,8 @@
         "large": "L"
       }
     },
-    "quests": "Quests today: {{done}} of {{total}}"
+    "quests": "Quests today: {{done}} of {{total}}",
+    "nextTitle": "Next title — {{title}} — at level {{level}}"
   },
   "projects": {
     "title": "Projects",
@@ -414,7 +415,11 @@
         "green": "Green",
         "orange": "Orange",
         "pink": "Pink",
-        "gray": "Grey"
+        "gray": "Grey",
+        "teal": "Teal",
+        "gold": "Gold",
+        "crimson": "Crimson",
+        "aurora": "Aurora"
       },
       "custom": "Your own colour",
       "black": "Black background in the dark mode (for OLED screens)",
@@ -441,7 +446,8 @@
       "applyEverywhere": "Apply everywhere",
       "useAccount": "Back to the look of the account",
       "applied": "Applied on every device",
-      "notApplied": "Could not save. Please try again."
+      "notApplied": "Could not save. Please try again.",
+      "locked": "Opens at level {{level}}"
     },
     "sections": {
       "title": "Sections",
@@ -802,5 +808,17 @@
     "loading": "Loading",
     "failed": "Could not load it: no connection to the server, or it answered with an error.",
     "retry": "Try again"
+  },
+  "levelTitles": {
+    "newcomer": "Newcomer",
+    "explorer": "Explorer of oneself",
+    "practitioner": "Practitioner",
+    "in-rhythm": "In rhythm",
+    "keeper": "Keeper of the rhythm",
+    "own-day": "Master of one's day",
+    "self-mentor": "One's own mentor",
+    "self-knower": "Knows oneself",
+    "architect": "Architect of a life",
+    "legend": "Legend of one's own life"
   }
 }

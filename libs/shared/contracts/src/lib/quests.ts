@@ -26,6 +26,24 @@ export const QUEST_XP: Record<QuestKind, Record<QuestDifficulty, number>> = {
   weekly: {easy: 12, normal: 16, hard: 24},
 };
 
+/**
+ * Minutes a done quest adds to the limit of games on the day it is done (Activity), at most
+ * QUEST_GAME_MINUTES_CAP a day — on top of the minutes for tasks, which are counted apart.
+ */
+export const QUEST_GAME_MINUTES: Record<QuestKind, number> = {
+  daily: 10,
+  weekly: 20,
+};
+export const QUEST_GAME_MINUTES_CAP = 30;
+
+/** Today in quests, for the evening summary: done of given, their XP and game minutes. */
+export interface QuestDay {
+  done: number;
+  total: number;
+  xp: number;
+  gameMinutes: number;
+}
+
 export interface Quest {
   id: string;
   templateId: string;

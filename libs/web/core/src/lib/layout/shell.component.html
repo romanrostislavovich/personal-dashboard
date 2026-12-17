@@ -78,7 +78,21 @@
 
     @if (auth.user(); as user) {
       <div class="user">
-        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <span class="avatar" aria-hidden="true"
+          >{{ initials() }}
+          <!-- The player level: a badge at the avatar, its title on hover. -->
+          @if (level(); as l) {
+            <span
+              class="level-badge"
+              [matTooltip]="
+                ('core.dashboard.level' | transloco: {level: l.level}) +
+                ' · ' +
+                ('core.levelTitles.' + l.title | transloco)
+              "
+              >{{ l.level }}</span
+            >
+          }
+        </span>
         <span class="user-text">
           <span class="user-name">{{ user.displayName }}</span>
           <span class="user-email">{{ user.email }}</span>

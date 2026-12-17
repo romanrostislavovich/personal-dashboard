@@ -87,6 +87,7 @@ export const API_PATHS = {
   project: (id: string) => `/api/projects/${encodeURIComponent(id)}`,
   achievements: '/api/achievements',
   quests: '/api/quests',
+  level: '/api/level',
   notificationSettings: '/api/notifications/settings',
   telegram: '/api/notifications/telegram',
   telegramLink: '/api/notifications/telegram/link',
@@ -126,6 +127,8 @@ export const CORE_READS = {
   achievements: () => apiRequest(API_PATHS.achievements),
   /** Today's and this week's quests, their XP and whether they wait (a gentle day). */
   quests: () => apiRequest(API_PATHS.quests),
+  /** The player level from achievements and quests, its title (counted on the server). */
+  level: () => apiRequest(API_PATHS.level),
   questSettings: () => apiRequest(`${API_PATHS.quests}/settings`),
   notificationSettings: () => apiRequest(API_PATHS.notificationSettings),
   /** What became of the latest notifications (sent, tried again, failed). */

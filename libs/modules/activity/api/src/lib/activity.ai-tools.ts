@@ -155,7 +155,8 @@ export class ActivityAiTools implements OnModuleInit {
       description:
         'The daily limits of time at the computer: `limits` — kind (games, total — the whole ' +
         'day, app — one program) and minutes; `gamesBonus` — how the limit of games grows ' +
-        'with the tasks done today: minutesPerTask (0 — it does not), tasksDone, minutes ' +
+        'with the tasks and quests done today: minutesPerTask (0 — tasks add nothing), tasksDone, ' +
+        'questMinutes (10 a daily quest, 20 a weekly one, at most 30 a day), minutes ' +
         'earned so far. Useful for "how long may I still play today" together with ' +
         'activity_stats of today.',
       parameters: NO_PARAMETERS,

@@ -5,6 +5,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import {httpResource} from '@angular/common/http';
 import {MatButtonModule} from '@angular/material/button';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import {MatCardModule} from '@angular/material/card';
@@ -16,6 +17,9 @@ import {MatSliderModule} from '@angular/material/slider';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoPipe, TranslocoService} from '@jsverse/transloco';
 import {
+  accentOpen,
+  LEVEL_ACCENTS,
+  PlayerLevel,
   THEME_DENSITIES,
   THEME_FONTS,
   THEME_MODES,
@@ -24,6 +28,7 @@ import {
   THEME_RADIUS,
   ThemePreset,
 } from '@pd/contracts';
+import {CORE_READS} from '@pd/client-core';
 import {LayoutService} from '../layout/layout.service';
 import {ThemeService} from '../theme/theme.service';
 
@@ -86,13 +91,24 @@ import {ThemeService} from '../theme/theme.service';
                 role="radio"
                 [class.selected]="!t.accent && t.preset === preset"
                 [attr.aria-checked]="!t.accent && t.preset === preset"
+                [class.locked]="!isOpen(preset)"
+                [disabled]="!isOpen(preset)"
                 [attr.aria-label]="
                   'core.settings.theme.presets.' + preset | transloco
                 "
-                [title]="'core.settings.theme.presets.' + preset | transloco"
+                [title]="
+                  isOpen(preset)
+                    ? ('core.settings.theme.presets.' + preset | transloco)
+                    : ('core.settings.theme.locked'
+                      | transloco: {level: accents[preset]})
+                "
                 [style.background]="colors[preset]"
                 (click)="pick(preset)"
-              ></button>
+              >
+                @if (!isOpen(preset)) {
+                  <mat-icon>lock</mat-icon>
+                }
+              </button>
             }
             <!-- An accent of the user's own: the browser's colour picker. -->
             <label
@@ -246,6 +262,19 @@ import {ThemeService} from '../theme/theme.service';
       outline-offset: 2px;
       cursor: pointer;
     }
+    /* An accent that opens with the player level: dimmed, with a lock, until then. */
+    .swatch.locked {
+      display: grid;
+      place-items: center;
+      opacity: 0.45;
+      cursor: not-allowed;
+      color: #fff;
+    }
+    .swatch.locked mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
     .swatch.selected {
       outline-color: var(--mat-sys-on-surface);
     }
@@ -292,6 +321,15 @@ export class ThemeSettingsComponent {
   protected readonly densities = THEME_DENSITIES;
   protected readonly radius = THEME_RADIUS;
   protected readonly busy = signal(false);
+  protected readonly accents = LEVEL_ACCENTS;
+  /** The player level: some accents open with it (LEVEL_ACCENTS). */
+  private readonly level = httpResource<PlayerLevel>(() => CORE_READS.level());
+
+  /** Open from the start, or opened by the level; closed while the level is not known. */
+  protected isOpen(preset: ThemePreset): boolean {
+    const level = this.level.hasValue() ? this.level.value()?.level : undefined;
+    return accentOpen(preset, level ?? 0);
+  }
 
   /** This device differs from the account in the theme or in the layout. */
   protected readonly isOwn = computed(

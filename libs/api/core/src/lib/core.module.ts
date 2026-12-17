@@ -4,6 +4,8 @@ import {APP_FILTER, APP_GUARD, APP_INTERCEPTOR} from '@nestjs/core';
 import {JwtModule} from '@nestjs/jwt';
 import {AchievementsController} from './achievements/achievements.controller';
 import {AchievementsService} from './achievements/achievements.service';
+import {LevelController} from './level/level.controller';
+import {LevelService} from './level/level.service';
 import {QuestsController} from './quests/quests.controller';
 import {QuestsService} from './quests/quests.service';
 import {AiConnectionsService} from './ai/ai-connections.service';
@@ -159,6 +161,7 @@ import {UserActivityService} from './realtime/user-activity.service';
     AccessTokensController,
     AchievementsController,
     QuestsController,
+    LevelController,
     AiController,
     RealtimeController,
     SyncController,
@@ -244,6 +247,7 @@ import {UserActivityService} from './realtime/user-activity.service';
     InAppChannel,
     AchievementsService,
     QuestsService,
+    LevelService,
     AiService,
     AiConnectionsService,
     AiUsageService,

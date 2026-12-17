@@ -202,6 +202,19 @@ const messages = {
           },
           step: 'A small step: decide tonight when and how.',
         }),
+        summary.quests
+          ? [
+              summary.quests.total
+                ? `Quests: ${summary.quests.done} of ${summary.quests.total}`
+                : 'Quests',
+              summary.quests.xp ? `+${summary.quests.xp} XP` : '',
+              summary.quests.gameMinutes
+                ? `+${summary.quests.gameMinutes} min of games`
+                : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')
+          : '',
         ...summary.limits.map(
           l =>
             `Limit reached: ${l.label} (${hours(l.minutes * 60, 'h', 'min')})`,
@@ -294,6 +307,19 @@ const messages = {
           },
           step: 'Маленький шаг: решить с вечера, когда и как.',
         }),
+        summary.quests
+          ? [
+              summary.quests.total
+                ? `Квесты: ${summary.quests.done} из ${summary.quests.total}`
+                : 'Квесты',
+              summary.quests.xp ? `+${summary.quests.xp} XP` : '',
+              summary.quests.gameMinutes
+                ? `+${summary.quests.gameMinutes} мин к играм`
+                : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')
+          : '',
         ...summary.limits.map(
           l =>
             `Лимит превышен: ${l.label} (${hours(l.minutes * 60, 'ч', 'мин')})`,
