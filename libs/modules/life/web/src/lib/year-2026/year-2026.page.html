@@ -1,0 +1,93 @@
+@if (state() === 'loading') {
+  <mat-progress-bar mode="indeterminate" />
+}
+<div class="story">
+  <header class="bars">
+    @for (slide of slides(); track slide.id; let i = $index) {
+      <span class="bar">
+        <span
+          class="fill"
+          [style.width.%]="i < index() ? 100 : i === index() ? progress() : 0"
+        ></span>
+      </span>
+    }
+  </header>
+  <button
+    matIconButton
+    class="close"
+    type="button"
+    [attr.aria-label]="'life.year2026.close' | transloco"
+    (click)="close()"
+  >
+    <mat-icon>close</mat-icon>
+  </button>
+
+  @if (state() === 'empty') {
+    <p class="empty">{{ 'life.year2026.empty' | transloco }}</p>
+  } @else {
+    <canvas
+      #canvas
+      class="canvas"
+      role="img"
+      [width]="width"
+      [height]="height"
+      [attr.aria-label]="'life.year2026.title' | transloco"
+      (pointerdown)="press()"
+      (pointerup)="release($event)"
+      (pointercancel)="letGo()"
+      (pointerleave)="letGo()"
+      (contextmenu)="$event.preventDefault()"
+    ></canvas>
+  }
+
+  @if (state() === 'ready') {
+    <footer class="actions">
+      @if (message(); as key) {
+        <p class="message" role="status">{{ key | transloco }}</p>
+      }
+      @if (making() === 'video' && !video()) {
+        <div class="making">
+          <span>{{
+            'life.year2026.makingVideo'
+              | transloco: {percent: videoShare().toFixed(0)}
+          }}</span>
+          <button matButton type="button" (click)="cancelVideo()">
+            {{ 'life.year2026.cancel' | transloco }}
+          </button>
+        </div>
+        <mat-progress-bar [value]="videoShare()" />
+      } @else {
+        <div class="buttons">
+          <button
+            matButton="filled"
+            type="button"
+            [disabled]="making() !== null"
+            (click)="sharePicture()"
+          >
+            <mat-icon>ios_share</mat-icon>
+            {{ 'life.year2026.share' | transloco }}
+          </button>
+          <button
+            matButton="tonal"
+            type="button"
+            [disabled]="making() !== null"
+            (click)="shareAllPictures()"
+          >
+            {{ 'life.year2026.all' | transloco }}
+          </button>
+          <button
+            [matButton]="video() ? 'filled' : 'tonal'"
+            type="button"
+            [disabled]="making() !== null"
+            (click)="makeVideo()"
+          >
+            {{
+              (video() ? 'life.year2026.shareVideo' : 'life.year2026.video')
+                | transloco
+            }}
+          </button>
+        </div>
+      }
+    </footer>
+  }
+</div>

@@ -15,6 +15,7 @@ import {ListenbrainzService} from './listenbrainz.service';
 import {ScrobblesService} from './scrobbles.service';
 import {MusicGenresService} from './music-genres.service';
 import {MusicController} from './music.controller';
+import {MusicYear2026Controller} from './music-year-2026.controller';
 import {MusicServerActions} from './music.server-actions';
 import {MusicHistoryQueryService} from './music-history.query';
 import {MusicHistoryStatsService} from './music-history.stats';
@@ -34,7 +35,7 @@ import {SpotifyService} from './spotify.service';
  * API: `/api/music/*`.
  */
 @Module({
-  controllers: [MusicController, SoundcloudController],
+  controllers: [MusicController, MusicYear2026Controller, SoundcloudController],
   providers: [
     SongLinksService,
     MusicDemo,

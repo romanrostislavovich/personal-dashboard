@@ -443,5 +443,21 @@
     "versionRating": "{{hypothesis}} — {{change}}; the morning message at {{morningAt}}, the rating at {{askAt}}",
     "confirmStop": "Stop «{{hypothesis}}»? A stopped experiment cannot go on.",
     "confirmRemove": "Delete «{{hypothesis}}» with its days and ratings? It goes to the trash."
+  },
+  "year2026": {
+    "title": "My 2026",
+    "open": "2026 in review: watch and share",
+    "close": "Close",
+    "share": "Share",
+    "all": "All pictures",
+    "video": "Video",
+    "shareVideo": "Share the video",
+    "makingVideo": "Making the video: {{percent}}%",
+    "cancel": "Cancel",
+    "videoReady": "The video is ready",
+    "saved": "Saved to downloads",
+    "failed": "It did not work. Try again",
+    "noVideo": "This browser cannot make videos. Open it in Chrome or in the app",
+    "empty": "No data for this year yet"
   }
 }

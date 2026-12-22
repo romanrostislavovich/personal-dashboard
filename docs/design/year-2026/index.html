@@ -1,0 +1,1836 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Мой 2026 — макет</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;900&family=Unbounded:wght@700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page: #fff7e6;
+        --on-page: #140b2e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page: #0c0620;
+          --on-page: #fff7e6;
+        }
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        background: var(--page);
+        color: var(--on-page);
+        font-family: Unbounded, sans-serif;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button:focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: -5px;
+      }
+
+      /* Story: the card keeps 9:16; the bar is under it, or over its empty bottom zone on a short phone. */
+      .story {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+      .card {
+        position: relative;
+        width: min(100vw, calc((100dvh - 128px) * 9 / 16));
+      }
+      .card canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 9 / 16;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+      .top {
+        position: absolute;
+        inset: 12px 12px auto;
+        pointer-events: none;
+      }
+      .segments {
+        display: flex;
+        gap: 4px;
+      }
+      .segments i {
+        flex: 1;
+        height: 4px;
+        background: color-mix(in srgb, currentColor 32%, transparent);
+        overflow: hidden;
+      }
+      .segments b {
+        display: block;
+        height: 100%;
+        background: currentColor;
+        transform-origin: 0 0;
+        transform: scaleX(0);
+      }
+      .close {
+        position: absolute;
+        top: 8px;
+        right: -8px;
+        width: 48px;
+        height: 48px;
+        pointer-events: auto;
+        display: grid;
+        place-items: center;
+      }
+      .bar {
+        display: flex;
+        gap: 6px;
+        margin-top: 12px;
+        width: min(100vw, max(calc((100dvh - 128px) * 9 / 16), 372px));
+        padding: 0 8px;
+      }
+      .bar button {
+        height: 56px;
+        border-radius: 28px;
+        font-family: 'Sofia Sans Extra Condensed', sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        white-space: nowrap;
+        padding: 0 14px;
+      }
+      .bar .main {
+        flex: 1;
+        background: #d4ff1f;
+        color: #140b2e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .bar .side {
+        border: 2px solid #8d80c4;
+        background: #140b2e;
+        color: #fff7e6;
+      }
+      .note {
+        position: absolute;
+        inset: auto 12px 12px;
+        padding: 16px;
+        background: #140b2e;
+        color: #fff7e6;
+        font-size: 13px;
+        line-height: 1.5;
+        font-weight: 700;
+      }
+      .note progress {
+        display: block;
+        width: 100%;
+        height: 8px;
+        margin-top: 12px;
+        accent-color: #d4ff1f;
+      }
+      .note button {
+        min-height: 48px;
+        color: #d4ff1f;
+        font-weight: 700;
+        padding: 0;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 599px) {
+        .note {
+          bottom: 84px;
+        }
+        .story {
+          justify-content: flex-start;
+        }
+        .card {
+          width: 100vw;
+        }
+        .bar {
+          position: absolute;
+          bottom: max(12px, env(safe-area-inset-bottom));
+          margin: 0;
+          width: 100vw;
+        }
+      }
+
+      .sheet {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 16px;
+        padding: 16px;
+      }
+      .sheet canvas {
+        width: 100%;
+        display: block;
+      }
+      /* On a light page the lime button would vanish: it turns dark. */
+      .bar.on-light .main {
+        border: 2px solid #fff7e6;
+        background: #140b2e;
+        color: #d4ff1f;
+      }
+      .bar.on-light .side {
+        background: #fff7e6;
+        color: #140b2e;
+        border-color: #140b2e;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="story" id="story" hidden>
+      <div class="card" id="card">
+        <canvas id="canvas" width="1080" height="1920" role="img"></canvas>
+        <div class="top">
+          <div class="segments" id="segments"></div>
+          <button class="close" id="close" aria-label="Закрыть">
+            <svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+            >
+              <path d="M4 4l16 16M20 4L4 20" />
+            </svg>
+          </button>
+        </div>
+        <div class="note" id="note" role="status" hidden>
+          <span id="noteText"></span
+          ><progress id="noteProgress" max="1"></progress>
+          <button id="noteCancel">Отменить</button>
+        </div>
+      </div>
+      <div class="bar" id="bar">
+        <button class="main" id="shareOne">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="3"
+          >
+            <path d="M12 16V3M6 8l6-6 6 6M4 14v7h16v-7" />
+          </svg>
+          Поделиться
+        </button>
+        <button class="side" id="shareAll">Все картинки</button>
+        <button class="side" id="shareVideo">Видео</button>
+      </div>
+    </main>
+    <section class="sheet" id="sheet" hidden></section>
+
+    <script>
+      /* ==========================================================================
+   1. SAMPLE — INVENTED numbers and names. The repository is public: none of
+      the owner's real data may be put here.
+      ?long — very long names, ?sparse — most sections missing.
+   ========================================================================== */
+      function sampleDays() {
+        let seed = 7;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        const days = [];
+        for (let i = 0; i < 354; i++) {
+          const date = new Date(Date.UTC(2026, 0, 1 + i));
+          const autumn = Math.max(0, (i - 262) / 92);
+          const busy = rnd() < 0.34 + autumn * 0.7;
+          const count = busy
+            ? Math.round(1 + rnd() * 5 + autumn * rnd() * 34)
+            : 0;
+          days.push({day: date.toISOString().slice(0, 10), count});
+        }
+        days[319].count = 58;
+        return days;
+      }
+      const SAMPLE = {
+        year: 2026,
+        until: '2026-12-20',
+        music: {
+          plays: 31746,
+          previousPlays: 26920,
+          hours: 1985,
+          months: [
+            2210, 1980, 2460, 2720, 2390, 2050, 2280, 2610, 3120, 3890, 3540,
+            2496,
+          ],
+          artists: [
+            {name: 'Северный Ветряк', plays: 1864},
+            {name: 'Glass Harbour', plays: 1322},
+            {name: 'Тихий Океан 24', plays: 1107},
+            {name: 'Оркестр имени Последнего Троллейбуса', plays: 893},
+            {name: 'Moth & Lantern', plays: 761},
+          ],
+          tracks: [
+            {artist: 'Glass Harbour', name: 'Подземный переход', plays: 221},
+            {artist: 'Северный Ветряк', name: 'Иней на проводах', plays: 184},
+            {artist: 'Moth & Lantern', name: 'Slow Elevator', plays: 163},
+            {
+              artist: 'Paper Trams',
+              name: 'Nebenan Nebenan — Paper Trams & Doktor Nebel Night Remix',
+              plays: 142,
+            },
+            {artist: 'Тихий Океан 24', name: 'Маяк', plays: 131},
+          ],
+          discovery: {name: 'Тихий Океан 24', plays: 1107, month: 4},
+          artistCount: 1412,
+        },
+        dota: {
+          matches: 382,
+          wins: 203,
+          deaths: 2741,
+          hero: 'Keeper of the Light',
+          heroMatches: 64,
+          lastDay: '2026-10-17',
+        },
+        code: {
+          contributions: 1318,
+          previous: 412,
+          bestDay: {day: '2026-11-16', count: 58},
+          days: sampleDays(),
+        },
+        computer: {
+          hours: 836,
+          from: '2026-10-02',
+          record: {day: '2026-11-15', hours: 15.6},
+        },
+        sleep: {
+          from: '2026-10-24',
+          bedtime: '04:40',
+          averageHours: 6.7,
+          bestSteps: {day: '2026-12-05', steps: 19350},
+        },
+      };
+
+      /* ==========================================================================
+   2. DRAWING — everything from here to «PAGE» is ported into the app.
+   ========================================================================== */
+      const W = 1080,
+        H = 1920;
+      const LEFT = 80,
+        RIGHT = 1000,
+        WIDTH = RIGHT - LEFT;
+      const SAFE_TOP = 250,
+        SAFE_BOTTOM = 1580;
+      const SLIDE_SECONDS = 5,
+        STILL_AT = 5;
+      const TAU = Math.PI * 2;
+
+      const C = {
+        ink: '#140b2e',
+        milk: '#fff7e6',
+        orange: '#ff5a1f',
+        pink: '#ff6ac8',
+        lime: '#d4ff1f',
+        ultra: '#2a1bff',
+        mint: '#1fe5b0',
+        plum: '#470a5e',
+        night: '#150f5c',
+      };
+      /** POSTER — tall and tight: digits, names, sentences. WIDE — the year and small labels. */
+      const POSTER = '"Sofia Sans Extra Condensed", "Arial Narrow", sans-serif';
+      const WIDE = 'Unbounded, sans-serif';
+
+      // --- time ---------------------------------------------------------------
+      const clamp01 = v => Math.min(1, Math.max(0, v));
+      const outExpo = v => (v >= 1 ? 1 : 1 - 2 ** (-10 * v));
+      const outBack = v => 1 + 2.4 * (v - 1) ** 3 + 1.4 * (v - 1) ** 2;
+      const inOut = v => (v < 0.5 ? 4 * v ** 3 : 1 - (-2 * v + 2) ** 3 / 2);
+      /** Progress 0..1 of an entrance that begins at `start` and lasts `duration` seconds. */
+      const at = (t, start, duration = 0.7, ease = outExpo) =>
+        ease(clamp01((t - start) / duration));
+
+      // --- words --------------------------------------------------------------
+      const NB = '\u00a0';
+      const num = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, NB);
+      const decimal = n =>
+        (Math.round(n * 10) / 10).toString().replace('.', ',');
+      function plural(n, one, few, many) {
+        const d = Math.abs(n) % 100,
+          u = d % 10;
+        if (d > 10 && d < 20) return many;
+        return u === 1 ? one : u > 1 && u < 5 ? few : many;
+      }
+      const MONTHS = [
+        'январь',
+        'февраль',
+        'март',
+        'апрель',
+        'май',
+        'июнь',
+        'июль',
+        'август',
+        'сентябрь',
+        'октябрь',
+        'ноябрь',
+        'декабрь',
+      ];
+      const MONTHS_OF = [
+        'января',
+        'февраля',
+        'марта',
+        'апреля',
+        'мая',
+        'июня',
+        'июля',
+        'августа',
+        'сентября',
+        'октября',
+        'ноября',
+        'декабря',
+      ];
+      const MONTHS_IN = [
+        'январе',
+        'феврале',
+        'марте',
+        'апреле',
+        'мае',
+        'июне',
+        'июле',
+        'августе',
+        'сентябре',
+        'октябре',
+        'ноябре',
+        'декабре',
+      ];
+      const dayText = day =>
+        `${+day.slice(8)}${NB}${MONTHS_OF[+day.slice(5, 7) - 1]}`;
+      function sinceText(day) {
+        const d = +day.slice(8);
+        return `с${NB}${d <= 7 ? '' : d < 20 ? 'середины' + NB : 'конца' + NB}${MONTHS_OF[+day.slice(5, 7) - 1]}`;
+      }
+
+      // --- text ---------------------------------------------------------------
+      const setFont = (ctx, family, weight, size) => {
+        ctx.font = `${weight} ${size}px ${family}`;
+      };
+
+      /** The biggest size, up to `size`, at which the text is not wider than `maxWidth`. */
+      function fitSize(ctx, str, family, weight, size, maxWidth, min = 40) {
+        setFont(ctx, family, weight, 100);
+        const width = ctx.measureText(str).width;
+        return Math.max(
+          min,
+          Math.min(size, Math.floor((maxWidth / width) * 100)),
+        );
+      }
+
+      function ellipsize(ctx, str, maxWidth) {
+        if (ctx.measureText(str).width <= maxWidth) return str;
+        let cut = str;
+        while (cut.length > 1 && ctx.measureText(cut + '…').width > maxWidth)
+          cut = cut.slice(0, -1);
+        return cut.trimEnd() + '…';
+      }
+
+      /**
+       * One line of text on the baseline `y`. Shrinks to `maxWidth`, then gets «…».
+       * `p` < 1 — the entrance: the line slides up from behind its own baseline.
+       */
+      function text(ctx, str, x, y, o = {}) {
+        const {
+          family = POSTER,
+          weight = 900,
+          size = 68,
+          color = C.ink,
+          align = 'left',
+          maxWidth = WIDTH,
+          min = 40,
+          p = 1,
+          fit = str,
+        } = o;
+        if (p <= 0) return size;
+        const real = fitSize(ctx, fit, family, weight, size, maxWidth, min);
+        setFont(ctx, family, weight, real);
+        const shown = fit === str ? ellipsize(ctx, str, maxWidth) : str;
+        ctx.save();
+        ctx.textAlign = align;
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = color;
+        if (p < 1) {
+          ctx.beginPath();
+          ctx.rect(-W, y - real * 1.02, W * 3, real * 1.27);
+          ctx.clip();
+        }
+        ctx.fillText(shown, x, y + (1 - p) * real * 1.2);
+        ctx.restore();
+        return real;
+      }
+
+      /** A number counting up; its size is that of the final number, so it does not jump. */
+      function countUp(ctx, value, x, y, o = {}) {
+        const {p = 1, format = num} = o;
+        if (p <= 0) return 0;
+        return text(ctx, format(value * p), x, y, {
+          ...o,
+          fit: format(value),
+          p: Math.min(1, p * 1.6),
+        });
+      }
+
+      function wrapLines(ctx, str, width) {
+        const lines = [];
+        // A dash stays with the word before it.
+        for (const word of str.replace(/ ([—–-]) /g, `${NB}$1 `).split(' ')) {
+          const last = lines[lines.length - 1];
+          if (
+            last !== undefined &&
+            ctx.measureText(`${last} ${word}`).width <= width
+          )
+            lines[lines.length - 1] = `${last} ${word}`;
+          else lines.push(word);
+        }
+        return lines;
+      }
+
+      /**
+       * Wrapped text, as big as the box allows. `valign` puts it at the top, middle
+       * or bottom of the box. Returns where the text really begins and ends.
+       */
+      function block(ctx, str, o) {
+        const {
+          x,
+          y,
+          width,
+          height,
+          lines: maxLines = 3,
+          max = 200,
+          min = 44,
+          family = POSTER,
+          weight = 900,
+          color = C.ink,
+          align = 'left',
+          valign = 'top',
+          leading = 0.86,
+          t = 99,
+          start = 0,
+        } = o;
+        let size = max,
+          lines;
+        for (; ; size -= 4) {
+          setFont(ctx, family, weight, size);
+          lines = wrapLines(ctx, str, width);
+          const fits =
+            lines.length <= maxLines &&
+            lines.length * size * leading <= height &&
+            lines.every(line => ctx.measureText(line).width <= width);
+          if (fits || size <= min) break;
+        }
+        if (lines.length > maxLines)
+          lines = [
+            ...lines.slice(0, maxLines - 1),
+            lines.slice(maxLines - 1).join(' '),
+          ];
+        const total = (lines.length - 1) * size * leading + size * 0.72;
+        const top =
+          valign === 'bottom'
+            ? y + height - total
+            : valign === 'middle'
+              ? y + (height - total) / 2
+              : y;
+        const tx = align === 'center' ? x + width / 2 : x;
+        lines.forEach((line, i) =>
+          text(ctx, line, tx, top + size * 0.72 + i * size * leading, {
+            family,
+            weight,
+            size,
+            color,
+            align,
+            maxWidth: width,
+            min,
+            p: at(t, start + i * 0.09),
+          }),
+        );
+        return {top, bottom: top + total, size};
+      }
+
+      /** The small wide label at the top of a slide. */
+      const label = (ctx, str, color, t, x = LEFT, y = 300, maxWidth = WIDTH) =>
+        text(ctx, str, x, y, {
+          family: WIDE,
+          weight: 700,
+          size: 40,
+          min: 32,
+          color,
+          maxWidth,
+          p: at(t, 0.1),
+        });
+
+      // --- shapes -------------------------------------------------------------
+      function fill(ctx, color, x = 0, y = 0, w = W, h = H) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y, w, h);
+      }
+      function disc(ctx, x, y, r, color, from = 0, to = TAU) {
+        if (r <= 0) return;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        if (to - from < TAU) ctx.moveTo(x, y);
+        ctx.arc(x, y, r, from, to);
+        ctx.closePath();
+        ctx.fill();
+      }
+      function ring(ctx, x, y, r, width, color, from = 0, to = TAU) {
+        if (r <= 0 || to <= from) return;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.arc(x, y, r, from, to);
+        ctx.stroke();
+      }
+      function star(ctx, x, y, outer, inner, points, turn, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        for (let i = 0; i < points * 2; i++) {
+          const a = turn + (i * Math.PI) / points,
+            r = i % 2 ? inner : outer;
+          ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+      /** Text in a solid strip; returns the strip's right edge. */
+      function strip(
+        ctx,
+        str,
+        x,
+        y,
+        {bg, color, size = 72, maxWidth = WIDTH, p = 1},
+      ) {
+        const real = fitSize(ctx, str, POSTER, 900, size, maxWidth - 48);
+        setFont(ctx, POSTER, 900, real);
+        const w = ctx.measureText(str).width + 48;
+        fill(ctx, bg, x, y - real * 0.72 - 20, w * p, real * 0.72 + 40);
+        text(ctx, str, x + 24, y, {
+          size: real,
+          color,
+          maxWidth: maxWidth - 48,
+          p: at(p, 0.4, 0.6),
+        });
+        return x + w;
+      }
+      function vinyl(ctx, x, y, r, t, colors) {
+        disc(ctx, x, y, r, colors.body);
+        for (let i = 0; i < 5; i++)
+          ring(ctx, x, y, r * (0.5 + i * 0.1), 3, colors.groove);
+        // Two light sectors show that the record turns.
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(t * 1.4);
+        ctx.globalAlpha = 0.28;
+        disc(ctx, 0, 0, r * 0.96, colors.groove, 0, 0.34);
+        disc(ctx, 0, 0, r * 0.96, colors.groove, Math.PI, Math.PI + 0.34);
+        ctx.restore();
+        disc(ctx, x, y, r * 0.42, colors.label);
+      }
+      /** The moon that became an owl; it blinks every 3.2 s. */
+      function owl(
+        ctx,
+        x,
+        y,
+        r,
+        t,
+        {body = C.milk, eye = C.lime, open = 1} = {},
+      ) {
+        for (const side of [-1, 1]) {
+          ctx.fillStyle = body;
+          ctx.beginPath();
+          ctx.moveTo(x + side * r * 0.98, y - r * 1.12);
+          ctx.lineTo(x + side * r * 0.2, y - r * 0.88);
+          ctx.lineTo(x + side * r * 0.97, y - r * 0.1);
+          ctx.fill();
+        }
+        disc(ctx, x, y, r, body);
+        const blink = t % 3.2 < 0.16 ? 0.08 : 1;
+        const look = Math.sin(t * 0.9) * r * 0.07;
+        for (const side of [-1, 1]) {
+          const ex = x + side * r * 0.42,
+            ey = y - r * 0.12;
+          disc(ctx, ex, ey, r * 0.4, C.ink);
+          ctx.save();
+          ctx.translate(ex, ey);
+          ctx.scale(1, Math.max(0.04, open * blink));
+          disc(ctx, 0, 0, r * 0.33, eye);
+          disc(ctx, look, 0, r * 0.17, C.ink);
+          ctx.restore();
+        }
+        ctx.fillStyle = C.orange;
+        ctx.beginPath();
+        ctx.moveTo(x - r * 0.13, y + r * 0.2);
+        ctx.lineTo(x + r * 0.13, y + r * 0.2);
+        ctx.lineTo(x, y + r * 0.5);
+        ctx.fill();
+      }
+      function clock(ctx, x, y, r, t, face, hand) {
+        disc(ctx, x, y, r, face);
+        ctx.strokeStyle = hand;
+        ctx.lineCap = 'butt';
+        for (const [length, width, angle] of [
+          [0.5, 0.13, t * 0.12 - 2.4],
+          [0.78, 0.08, t * 1.44 - 0.6],
+        ]) {
+          ctx.lineWidth = r * width;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(
+            x + Math.cos(angle) * r * length,
+            y + Math.sin(angle) * r * length,
+          );
+          ctx.stroke();
+        }
+        disc(ctx, x, y, r * 0.1, hand);
+      }
+
+      // --- facts --------------------------------------------------------------
+      const isOwl = bedtime =>
+        +bedtime.slice(0, 2) >= 1 && +bedtime.slice(0, 2) < 9;
+      const winRate = dota =>
+        Math.round((dota.wins / Math.max(1, dota.matches)) * 100);
+      const timesMore = code =>
+        code.previous > 0 ? code.contributions / code.previous : 0;
+
+      // --- 1. intro -----------------------------------------------------------
+      function drawIntro(ctx, data, t) {
+        fill(ctx, C.orange);
+        const grow = at(t, 0, 1.1);
+        disc(
+          ctx,
+          700 + Math.sin(t * 0.7) * 24,
+          800 + Math.cos(t * 0.7) * 24,
+          560 * grow,
+          C.lime,
+        );
+        ctx.save();
+        ctx.translate(300, 1620);
+        ctx.rotate(-0.12 + Math.sin(t * 0.6) * 0.05);
+        disc(ctx, 0, 0, 520 * at(t, 0.25, 1.1), C.pink, 0, Math.PI);
+        ctx.restore();
+
+        const year = String(data.year);
+        text(ctx, 'Мой', LEFT - 6, 480, {size: 300, p: at(t, 0.35)});
+        text(ctx, year.slice(0, 2), LEFT - 14, 960, {
+          family: WIDE,
+          size: 640,
+          maxWidth: WIDTH + 20,
+          p: at(t, 0.5, 0.9),
+        });
+        text(ctx, year.slice(2), LEFT - 14, 1410, {
+          family: WIDE,
+          size: 640,
+          maxWidth: WIDTH + 20,
+          p: at(t, 0.65, 0.9),
+        });
+        text(ctx, 'Год в цифрах. В некоторые верится с трудом.', LEFT, 1530, {
+          size: 76,
+          p: at(t, 1.2),
+        });
+      }
+
+      // --- 2. plays of the year -----------------------------------------------
+      function drawMusicTotal(ctx, {music, year}, t) {
+        fill(ctx, C.pink);
+        label(ctx, 'Музыка', C.ink, t);
+        text(ctx, 'Кнопка play сработала', LEFT, 420, {
+          size: 110,
+          p: at(t, 0.2),
+        });
+        countUp(ctx, music.plays, LEFT - 8, 750, {
+          size: 440,
+          maxWidth: WIDTH + 12,
+          p: at(t, 0.35, 1.8),
+        });
+        text(ctx, plural(music.plays, 'раз', 'раза', 'раз'), LEFT, 860, {
+          size: 110,
+          p: at(t, 0.6),
+        });
+
+        let x = LEFT;
+        if (music.previousPlays > 0) {
+          const change = Math.round(
+            (music.plays / music.previousPlays - 1) * 100,
+          );
+          const words =
+            change === 0
+              ? `как и в ${year - 1}-м`
+              : `${change > 0 ? '+' : '−'}${num(Math.abs(change))}% к ${year - 1}-му`;
+          x =
+            strip(ctx, words, LEFT, 976, {
+              bg: C.ink,
+              color: C.lime,
+              maxWidth: 440,
+              p: at(t, 1, 0.8),
+            }) + 28;
+        }
+        text(
+          ctx,
+          `≈ ${num(music.hours)} ${plural(music.hours, 'час', 'часа', 'часов')} звука`,
+          x,
+          976,
+          {size: 72, maxWidth: RIGHT - x, p: at(t, 1.2)},
+        );
+
+        // Plays by month: hills that grow one after another.
+        const base = 1500,
+          top = 1190,
+          max = Math.max(1, ...music.months);
+        const step = W / 12;
+        const points = music.months.map((plays, i) => ({
+          x: step * (i + 0.5),
+          y:
+            base -
+            (base - top) *
+              (plays / max) ** 1.6 *
+              at(t, 0.9 + i * 0.06, 0.9, outBack) *
+              (1 + 0.012 * Math.sin(t * 2 + i)),
+        }));
+        ctx.fillStyle = C.ink;
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        ctx.lineTo(0, points[0].y);
+        ctx.lineTo(points[0].x, points[0].y);
+        for (let i = 1; i < 12; i++) {
+          const a = points[i - 1],
+            b = points[i],
+            mid = (a.x + b.x) / 2;
+          ctx.bezierCurveTo(mid, a.y, mid, b.y, b.x, b.y);
+        }
+        ctx.lineTo(W, points[11].y);
+        ctx.lineTo(W, H);
+        ctx.fill();
+
+        const peak = music.months.indexOf(max);
+        if (peak >= 0) {
+          const p = at(t, 1.7, 0.7, outBack),
+            {x: px, y: py} = points[peak];
+          disc(ctx, px, py, 34 * p * (1 + 0.08 * Math.sin(t * 4)), C.lime);
+          disc(ctx, px, py, 13 * p, C.ink);
+          const side = peak > 7 ? 'right' : peak < 4 ? 'left' : 'center';
+          text(
+            ctx,
+            `громче всего — ${MONTHS[peak]}`,
+            side === 'right' ? px + 34 : side === 'left' ? px - 34 : px,
+            py - 56,
+            {size: 64, align: side, p: at(t, 1.9)},
+          );
+        }
+        MONTHS.forEach((name, i) =>
+          text(ctx, name[0].toUpperCase(), step * (i + 0.5), 1562, {
+            size: 52,
+            align: 'center',
+            color: i === peak ? C.lime : C.milk,
+            p: at(t, 1 + i * 0.05),
+          }),
+        );
+      }
+
+      // --- 3. artists ---------------------------------------------------------
+      function drawTopArtists(ctx, {music}, t) {
+        const [first, ...rest] = music.artists;
+        fill(ctx, C.lime);
+        const come = at(t, 0, 1.1);
+        vinyl(ctx, 760 + (1 - come) * 800, 470, 350, t, {
+          body: C.ink,
+          groove: C.lime,
+          label: C.pink,
+        });
+        text(ctx, '1', 760 + (1 - come) * 800, 560, {
+          size: 250,
+          align: 'center',
+        });
+        label(ctx, 'Артист', C.ink, t);
+        text(ctx, 'года', LEFT, 356, {
+          family: WIDE,
+          weight: 700,
+          size: 40,
+          p: at(t, 0.15),
+        });
+
+        block(ctx, first.name, {
+          x: LEFT - 4,
+          y: 850,
+          width: WIDTH + 4,
+          height: 270,
+          lines: 2,
+          max: 300,
+          valign: 'bottom',
+          leading: 0.84,
+          t,
+          start: 0.4,
+        });
+        const words = `${num(first.plays)} ${plural(first.plays, 'прослушивание', 'прослушивания', 'прослушиваний')}`;
+        strip(ctx, words, LEFT, 1218, {
+          bg: C.ultra,
+          color: C.milk,
+          p: at(t, 0.8, 0.8),
+        });
+
+        // An equaliser along the bottom edge.
+        for (let i = 0; i < 12; i++) {
+          const beat =
+            0.5 + 0.5 * Math.sin(t * (2.2 + (i % 4) * 0.5) + i * 1.9);
+          const h = (70 + 190 * beat) * at(t, 0.6 + i * 0.05);
+          fill(
+            ctx,
+            i === 3 || i === 8 ? C.pink : C.ink,
+            i * 90 + 8,
+            H - h,
+            74,
+            h,
+          );
+        }
+        rest.forEach((artist, i) => {
+          const y = 1332 + i * 80,
+            p = at(t, 1.1 + i * 0.14);
+          text(ctx, String(i + 2), LEFT, y, {size: 76, p});
+          text(ctx, artist.name, LEFT + 64, y, {
+            size: 76,
+            maxWidth: 680,
+            min: 60,
+            p,
+          });
+          text(ctx, num(artist.plays), RIGHT, y, {
+            size: 76,
+            align: 'right',
+            maxWidth: 160,
+            p,
+          });
+        });
+      }
+
+      // --- 4. tracks ----------------------------------------------------------
+      function drawTopTracks(ctx, {music}, t) {
+        const [first, ...rest] = music.tracks;
+        const x = 540,
+          y = 760,
+          r = 450 * at(t, 0, 1.1, outBack);
+        fill(ctx, C.milk);
+        // The rim turns like the edge of a cog, the name stays still.
+        star(ctx, x, y, r, r * 0.94, 48, t * 0.25, C.orange);
+        label(ctx, 'Трек года', C.ink, t);
+        const name = block(ctx, first.name, {
+          x: 180,
+          y: 470,
+          width: 720,
+          height: 380,
+          lines: 4,
+          max: 280,
+          align: 'center',
+          valign: 'middle',
+          leading: 0.84,
+          t,
+          start: 0.4,
+        });
+        text(ctx, first.artist, x, name.bottom + 96, {
+          size: 76,
+          align: 'center',
+          maxWidth: 580,
+          p: at(t, 0.7),
+        });
+
+        const pop = at(t, 1, 0.7, outBack);
+        if (pop > 0) {
+          ctx.save();
+          ctx.translate(868, 1120);
+          ctx.rotate(0.14 + Math.sin(t * 1.6) * 0.04);
+          ctx.scale(pop, pop);
+          disc(ctx, 0, 0, 132, C.ultra);
+          text(ctx, num(first.plays), 0, 26, {
+            size: 150,
+            align: 'center',
+            color: C.lime,
+            maxWidth: 210,
+          });
+          text(ctx, plural(first.plays, 'раз', 'раза', 'раз'), 0, 84, {
+            size: 60,
+            align: 'center',
+            color: C.milk,
+          });
+          ctx.restore();
+        }
+
+        star(ctx, x, 2110, 450, 423, 48, -t * 0.25, C.orange);
+        rest.forEach((track, i) => {
+          const ty = 1334 + i * 80,
+            p = at(t, 1.2 + i * 0.14);
+          text(ctx, String(i + 2), LEFT, ty, {size: 72, p});
+          text(ctx, `${track.name} — ${track.artist}`, LEFT + 64, ty, {
+            size: 72,
+            maxWidth: WIDTH - 64,
+            min: 58,
+            p,
+          });
+        });
+      }
+
+      // --- 5. discovery -------------------------------------------------------
+      function drawDiscovery(ctx, {music}, t) {
+        const {name, plays, month} = music.discovery;
+        fill(ctx, C.ultra);
+        label(ctx, 'Знакомство года', C.milk, t);
+        const grow = at(t, 0.1, 1.1, outBack);
+        star(ctx, 540, 810, 455 * grow, 350 * grow, 14, t * 0.16, C.pink);
+        star(ctx, 540, 810, 395 * grow, 330 * grow, 28, -t * 0.12, C.lime);
+        // The same burst rises from below, where Instagram puts its own controls.
+        star(ctx, 540, 2060, 460 * grow, 330 * grow, 14, -t * 0.16, C.pink);
+        ctx.save();
+        ctx.translate(540, 810);
+        ctx.rotate(-0.09);
+        block(ctx, name, {
+          x: -310,
+          y: -190,
+          width: 620,
+          height: 380,
+          lines: 3,
+          max: 290,
+          align: 'center',
+          valign: 'middle',
+          leading: 0.84,
+          t,
+          start: 0.4,
+        });
+        ctx.restore();
+        label(ctx, 'Знакомство года', C.milk, t);
+
+        // Twelve months: empty before the meeting, full after it.
+        for (let i = 0; i < 12; i++) {
+          const cx = LEFT + 30 + i * ((WIDTH - 60) / 11),
+            p = at(t, 0.9 + i * 0.07, 0.5, outBack);
+          if (i + 1 < month) ring(ctx, cx, 1300, 19 * p, 6, C.milk);
+          else
+            disc(
+              ctx,
+              cx,
+              1300,
+              (i + 1 === month ? 40 + Math.sin(t * 4) * 3 : 24) * p,
+              i + 1 === month ? C.lime : C.milk,
+            );
+        }
+        text(ctx, `Впервые — в ${MONTHS_IN[month - 1]}.`, LEFT, 1446, {
+          size: 104,
+          color: C.milk,
+          p: at(t, 1.3),
+        });
+        text(
+          ctx,
+          `С тех пор — ${num(plays)} ${plural(plays, 'раз', 'раза', 'раз')}.`,
+          LEFT,
+          1552,
+          {size: 104, color: C.lime, p: at(t, 1.5)},
+        );
+      }
+
+      // --- 6. dota ------------------------------------------------------------
+      function drawDota(ctx, {dota, until}, t) {
+        const horizon = 1240,
+          x = 540,
+          r = 400;
+        fill(ctx, C.plum);
+        // The sun goes down behind the horizon; its ring is the share of wins.
+        const y =
+          horizon +
+          40 -
+          110 * (1 - at(t, 0.2, 1.8, inOut)) +
+          Math.sin(t * 0.8) * 5;
+        const show = at(t, 0, 0.8);
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, W, horizon);
+        ctx.clip();
+        disc(ctx, x, y, r * show, C.orange);
+        const rate = winRate(dota);
+        ring(
+          ctx,
+          x,
+          horizon + 40,
+          r + 34,
+          28,
+          C.night,
+          Math.PI,
+          Math.PI + Math.PI * at(t, 0.8, 1),
+        );
+        ring(
+          ctx,
+          x,
+          horizon + 40,
+          r + 34,
+          28,
+          C.lime,
+          Math.PI,
+          Math.PI + Math.PI * (rate / 100) * at(t, 1, 1.4),
+        );
+        ctx.restore();
+
+        label(ctx, 'Dota 2', C.milk, t);
+        countUp(ctx, dota.matches, LEFT - 8, 640, {
+          size: 440,
+          color: C.milk,
+          maxWidth: 620,
+          p: at(t, 0.3, 1.6),
+        });
+        text(ctx, plural(dota.matches, 'матч', 'матча', 'матчей'), LEFT, 750, {
+          size: 110,
+          color: C.milk,
+          p: at(t, 0.5),
+        });
+        text(ctx, `${rate}%`, x, 1120, {
+          size: 300,
+          align: 'center',
+          maxWidth: 560,
+          p: at(t, 1.2),
+        });
+        text(ctx, 'побед', x, 1206, {
+          size: 90,
+          align: 'center',
+          p: at(t, 1.35),
+        });
+
+        fill(ctx, C.ink, 0, horizon, W, H - horizon);
+        for (let i = 0; i < 6; i++) {
+          const w =
+            (620 - i * 90) * show * (1 + 0.06 * Math.sin(t * 2.2 + i * 1.7));
+          fill(ctx, C.orange, x - w / 2, 1640 + i * 46, w, 20 - i * 2);
+        }
+        text(
+          ctx,
+          `${dota.hero} — ${num(dota.heroMatches)} ${plural(dota.heroMatches, 'матч', 'матча', 'матчей')}, люблю`,
+          LEFT,
+          1344,
+          {size: 84, color: C.milk, p: at(t, 1.5)},
+        );
+        text(
+          ctx,
+          `Смертей — ${num(dota.deaths)}. Чувствую себя нормально.`,
+          LEFT,
+          1442,
+          {size: 84, color: C.milk, p: at(t, 1.7)},
+        );
+        const quiet =
+          (Date.parse(until) - Date.parse(dota.lastDay)) / 864e5 > 21;
+        text(
+          ctx,
+          `${dayText(dota.lastDay)} — последний матч.${quiet ? ' Закат.' : ''}`,
+          LEFT,
+          1550,
+          {size: 96, color: C.lime, p: at(t, 1.9)},
+        );
+      }
+
+      // --- 7. code ------------------------------------------------------------
+      function drawCode(ctx, {code, year}, t) {
+        fill(ctx, C.ink);
+        label(ctx, 'Код', C.milk, t);
+        const times = timesMore(code),
+          grew = times >= 1.15;
+        countUp(ctx, code.contributions, LEFT - 8, 620, {
+          size: 440,
+          color: C.lime,
+          maxWidth: grew ? 590 : WIDTH,
+          p: at(t, 0.2, 1.8),
+        });
+        text(
+          ctx,
+          `${plural(code.contributions, 'контрибуция', 'контрибуции', 'контрибуций')} на GitHub`,
+          LEFT,
+          724,
+          {size: 92, color: C.milk, p: at(t, 0.5)},
+        );
+        const pop = at(t, 1.8, 0.7, outBack);
+        if (grew && pop > 0) {
+          ctx.save();
+          ctx.translate(864, 450);
+          ctx.rotate(0.12);
+          ctx.scale(pop, pop);
+          star(ctx, 0, 0, 176, 150, 20, t * 0.3, C.orange);
+          text(ctx, `×${decimal(times)}`, 0, 34, {
+            size: 170,
+            align: 'center',
+            maxWidth: 240,
+          });
+          text(ctx, `к ${year - 1}-му`, 0, 90, {size: 54, align: 'center'});
+          ctx.restore();
+        }
+
+        // A row is a month, a dot is a day: the more was done, the bigger the dot.
+        const counts = new Map(code.days.map(d => [d.day, d.count]));
+        const max = Math.max(1, ...code.days.map(d => d.count));
+        const left = 180,
+          dx = (RIGHT - left) / 30,
+          top = 806,
+          dy = 52;
+        const dots = [];
+        for (let m = 0; m < 12; m++) {
+          text(ctx, MONTHS[m].slice(0, 3), LEFT, top + m * dy + 14, {
+            size: 46,
+            color: C.milk,
+            p: at(t, 0.5 + m * 0.05),
+          });
+          const length = new Date(Date.UTC(year, m + 1, 0)).getUTCDate();
+          for (let d = 1; d <= length; d++) {
+            const day = `${year}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            dots.push({
+              x: left + (d - 1) * dx,
+              y: top + m * dy,
+              level: (counts.get(day) || 0) / max,
+              day,
+              start: 0.5 + ((m * 31 + d) / 372) * 1.6,
+            });
+          }
+        }
+        for (const dot of dots)
+          disc(ctx, dot.x, dot.y, 4 * at(t, dot.start, 0.3), '#6d5fa8');
+        // The big ones last, so that autumn covers its neighbours and not the other way round.
+        for (const dot of dots
+          .filter(d => d.level > 0)
+          .sort((a, b) => a.level - b.level)) {
+          const color =
+            dot.level > 0.5 ? C.pink : dot.level > 0.24 ? C.orange : C.lime;
+          const breathe =
+            1 + 0.05 * Math.sin(t * 3 + dot.x * 0.02 + dot.y * 0.01);
+          disc(
+            ctx,
+            dot.x,
+            dot.y,
+            (7 + 40 * dot.level ** 0.8) *
+              at(t, dot.start, 0.6, outBack) *
+              breathe,
+            color,
+          );
+        }
+        const best = dots.find(d => d.day === code.bestDay.day);
+        if (best)
+          ring(
+            ctx,
+            best.x,
+            best.y,
+            56 + 5 * Math.sin(t * 4),
+            7,
+            C.milk,
+            0,
+            TAU * at(t, 2.1, 0.6),
+          );
+
+        // Sparks of the autumn fly out below the calendar.
+        for (let i = 0; i < 9; i++) {
+          const p = at(t, 1.8 + i * 0.06, 0.8, outBack);
+          disc(
+            ctx,
+            60 + i * 120,
+            1780 + ((i * 97) % 5) * 34 + Math.sin(t * 1.5 + i) * 14,
+            (26 + ((i * 53) % 7) * 12) * p,
+            [C.lime, C.orange, C.pink][i % 3],
+          );
+        }
+        const autumn = code.days
+          .filter(d => +d.day.slice(5, 7) >= 9)
+          .reduce((sum, d) => sum + d.count, 0);
+        const line =
+          autumn > code.contributions / 2
+            ? 'Осенью что-то щёлкнуло.'
+            : 'Каждая точка — день.';
+        text(ctx, line, LEFT, 1490, {size: 84, color: C.milk, p: at(t, 1.9)});
+        text(
+          ctx,
+          `Лучший день — ${dayText(code.bestDay.day)}: ${num(code.bestDay.count)}`,
+          LEFT,
+          1572,
+          {size: 76, color: C.lime, p: at(t, 2.1)},
+        );
+      }
+
+      // --- 8. computer --------------------------------------------------------
+      function drawComputer(ctx, {computer}, t) {
+        fill(ctx, C.mint);
+        const days = computer.hours / 24,
+          whole = Math.round(days);
+        label(ctx, `Компьютер, ${sinceText(computer.from)}`, C.ink, t);
+        countUp(ctx, computer.hours, LEFT - 8, 690, {
+          size: 500,
+          maxWidth: WIDTH,
+          p: at(t, 0.2, 1.7),
+        });
+        text(
+          ctx,
+          `${plural(computer.hours, 'час', 'часа', 'часов')} за экраном`,
+          LEFT,
+          800,
+          {size: 110, p: at(t, 0.5)},
+        );
+
+        // Every disc is a full day and night; the last one is not full yet.
+        const count = Math.max(1, Math.ceil(days)),
+          box = {y: 870, h: 370};
+        let columns = 7;
+        while (Math.ceil(count / columns) * (WIDTH / columns) > box.h)
+          columns++;
+        const cell = WIDTH / columns,
+          r = cell * 0.43;
+        for (let i = 0; i < count; i++) {
+          const cx = LEFT + cell * ((i % columns) + 0.5),
+            cy = box.y + cell * (Math.floor(i / columns) + 0.5);
+          const p = at(t, 0.7 + (i / count) * 1.2, 0.5, outBack),
+            part = Math.min(1, days - i);
+          if (part < 1) ring(ctx, cx, cy, (r - 3) * p, 6, C.ink);
+          disc(
+            ctx,
+            cx,
+            cy,
+            r * p,
+            C.ink,
+            -Math.PI / 2,
+            -Math.PI / 2 + TAU * part,
+          );
+          // The hand of each clock, a little later than the one before.
+          ctx.strokeStyle = C.lime;
+          ctx.lineWidth = r * 0.16;
+          const a = t * 0.9 + i * 0.35;
+          if (part === 1 && p > 0) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(
+              cx + Math.cos(a) * r * 0.68 * p,
+              cy + Math.sin(a) * r * 0.68 * p,
+            );
+            ctx.stroke();
+          }
+        }
+        text(
+          ctx,
+          `Это ${num(whole)} ${plural(whole, 'сутки', 'суток', 'суток')} без перерыва`,
+          LEFT,
+          1356,
+          {size: 116, p: at(t, 1.6)},
+        );
+        const record = Math.round(computer.record.hours);
+        strip(
+          ctx,
+          `Рекорд — ${record} ${plural(record, 'час', 'часа', 'часов')}, ${dayText(computer.record.day)}`,
+          LEFT,
+          1462,
+          {bg: C.ink, color: C.lime, size: 80, p: at(t, 1.8, 0.8)},
+        );
+        clock(ctx, 540, 2070, 430 * at(t, 0.4, 1.1), t, C.ink, C.lime);
+        text(ctx, 'Глаза просили передать привет.', LEFT, 1564, {
+          size: 72,
+          p: at(t, 2.1),
+        });
+      }
+
+      // --- 9. sleep -----------------------------------------------------------
+      function drawSleep(ctx, {sleep}, t) {
+        const night = isOwl(sleep.bedtime);
+        fill(ctx, C.night);
+        for (let i = 0; i < 26; i++) {
+          const x = (i * 397 + 90) % W,
+            y = (i * 613 + 60) % 1150;
+          disc(
+            ctx,
+            x,
+            y,
+            (3 + (i % 3) * 2) *
+              at(t, 0.2 + i * 0.03) *
+              (1 + 0.35 * Math.sin(t * 2 + i)),
+            i % 4 ? C.milk : C.pink,
+          );
+        }
+        const y = 700 + (1 - at(t, 0, 1.2)) * 900 + Math.sin(t * 0.9) * 8;
+        if (night) owl(ctx, 540, y, 290, t, {open: at(t, 0.9, 0.4)});
+        else disc(ctx, 540, y, 290, C.milk);
+        label(ctx, `Сон, ${sinceText(sleep.from)}`, C.milk, t);
+
+        text(ctx, sleep.bedtime, 540, 1290, {
+          size: 400,
+          align: 'center',
+          color: C.lime,
+          maxWidth: WIDTH,
+          p: at(t, 0.8, 0.9),
+        });
+        text(
+          ctx,
+          night
+            ? 'Обычно засыпаю. Да, я сова.'
+            : 'Обычно засыпаю. Почти по режиму.',
+          540,
+          1386,
+          {size: 96, align: 'center', color: C.milk, p: at(t, 1.1)},
+        );
+
+        const average = `${decimal(sleep.averageHours)} ч`;
+        const cells = [{value: average, note: 'сплю в среднем', bg: C.pink}];
+        if (sleep.bestSteps) {
+          const {steps, day} = sleep.bestSteps;
+          cells.push({
+            value: num(steps),
+            note: `${plural(steps, 'шаг', 'шага', 'шагов')} за ${dayText(day)}`,
+            bg: C.orange,
+          });
+        }
+        const w = W / cells.length;
+        cells.forEach((cell, i) => {
+          const p = at(t, 1.3 + i * 0.15, 0.9),
+            top = 1430 + (1 - p) * 500,
+            x = i * w + (i ? 40 : LEFT);
+          fill(ctx, cell.bg, i * w, top, w, H - top);
+          text(ctx, cell.value, x, top + 98, {size: 100, maxWidth: w - 120});
+          text(ctx, cell.note, x, top + 146, {size: 54, maxWidth: w - 120});
+        });
+      }
+
+      // --- 10. summary --------------------------------------------------------
+      /** One coloured block of the poster: a label, a big value, a note. */
+      function drawTile(ctx, tile, x, y, w, h, t, start) {
+        const pad = x === 0 ? LEFT : 40,
+          inner = w - pad - (x + w >= W ? LEFT : 40);
+        const small = {size: 58, color: tile.color, maxWidth: inner, min: 44};
+        const size = fitSize(
+          ctx,
+          tile.value,
+          POSTER,
+          900,
+          Math.min(420, (h - 170) / 0.72),
+          inner,
+        );
+        const labelY = y + h - 84 - size * 0.72 - 24;
+        text(ctx, tile.label, x + pad, labelY, {...small, p: at(t, start)});
+        text(ctx, tile.value, x + pad - 4, y + h - 84, {
+          size,
+          color: tile.strong,
+          maxWidth: inner,
+          p: at(t, start + 0.1),
+        });
+        text(ctx, tile.note, x + pad, y + h - 28, {
+          ...small,
+          p: at(t, start + 0.2),
+        });
+        return labelY;
+      }
+      function summaryRows({music, code, dota, computer, sleep}) {
+        const tiles = {
+          music: music && {bg: C.pink, color: C.ink, strong: C.ink, music},
+          code: code && {
+            bg: C.ink,
+            color: C.milk,
+            strong: C.lime,
+            label: 'Код',
+            value: num(code.contributions),
+            note:
+              plural(
+                code.contributions,
+                'контрибуция',
+                'контрибуции',
+                'контрибуций',
+              ) +
+              (timesMore(code) >= 1.15
+                ? `, ×${decimal(timesMore(code))} `
+                : ' на GitHub'),
+          },
+          dota: dota && {
+            bg: C.ultra,
+            color: C.milk,
+            strong: C.milk,
+            label: 'Dota 2',
+            value: num(dota.matches),
+            note: `${plural(dota.matches, 'матч', 'матча', 'матчей')}, ${winRate(dota)}% побед`,
+          },
+          computer: computer && {
+            bg: C.mint,
+            color: C.ink,
+            strong: C.ink,
+            label: 'За компьютером',
+            value: `${num(computer.hours)} ч`,
+            note: sinceText(computer.from),
+            foot: (c, x, y, r, t) => clock(c, x, y, r, t, C.ink, C.lime),
+          },
+          sleep: sleep && {
+            bg: C.night,
+            color: C.milk,
+            strong: C.lime,
+            label: 'Засыпаю в',
+            value: sleep.bedtime,
+            note: isOwl(sleep.bedtime)
+              ? 'сова как она есть'
+              : `и сплю ${decimal(sleep.averageHours)} ч`,
+            foot: (c, x, y, r, t) =>
+              isOwl(sleep.bedtime)
+                ? owl(c, x, y, r, t)
+                : disc(c, x, y, r, C.milk),
+          },
+        };
+        return [
+          [tiles.music],
+          [tiles.code, tiles.dota],
+          [tiles.computer, tiles.sleep],
+        ]
+          .map(row => row.filter(Boolean))
+          .filter(row => row.length);
+      }
+      function drawSummary(ctx, data, t) {
+        const rows = summaryRows(data);
+        fill(ctx, C.orange);
+        const headBottom = rows.length > 1 ? 644 : 1000;
+        disc(
+          ctx,
+          790 + Math.sin(t * 0.7) * 14,
+          headBottom - 40,
+          430 * at(t, 0, 1, outBack),
+          C.lime,
+        );
+        text(ctx, 'Мой', LEFT - 4, headBottom - 270, {
+          size: 170,
+          p: at(t, 0.15),
+        });
+        text(ctx, String(data.year), LEFT - 10, headBottom - 40, {
+          family: WIDE,
+          size: 400,
+          maxWidth: WIDTH + 14,
+          p: at(t, 0.3, 0.9),
+        });
+
+        const rowH = (SAFE_BOTTOM - headBottom) / rows.length;
+        rows.forEach((row, r) => {
+          const last = r === rows.length - 1,
+            w = W / row.length,
+            y = headBottom + r * rowH;
+          row.forEach((tile, i) => {
+            const start = 0.55 + r * 0.22 + i * 0.1,
+              p = at(t, start, 0.8),
+              x = i * w;
+            if (p <= 0) return;
+            const h = last ? H - y : rowH;
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(x, y, w + 1, h + 1);
+            ctx.clip();
+            // Rows come from the left and from the right in turn.
+            ctx.translate((r % 2 ? 1 : -1) * (1 - p) * W, 0);
+            fill(ctx, tile.bg, x, y, w + 1, h + 1);
+            if (last && tile.foot) tile.foot(ctx, x + w / 2, H + 10, 225, t);
+            if (tile.music)
+              drawMusicTile(ctx, tile.music, y, rowH, t, start + 0.3);
+            else drawTile(ctx, tile, x, y, w, rowH, t, start + 0.3);
+            ctx.restore();
+          });
+        });
+      }
+      function drawMusicTile(ctx, music, y, h, t, start) {
+        const words = plural(
+          music.plays,
+          'прослушивание',
+          'прослушивания',
+          'прослушиваний',
+        );
+        const labelY = drawTile(
+          ctx,
+          {
+            label: 'Музыка',
+            value: num(music.plays),
+            note: words,
+            color: C.ink,
+            strong: C.ink,
+          },
+          0,
+          y,
+          560,
+          h,
+          t,
+          start,
+        );
+        if (!music.artists.length) return;
+        text(ctx, 'Артист года', 600, labelY, {
+          size: 58,
+          p: at(t, start + 0.1),
+        });
+        block(ctx, music.artists[0].name, {
+          x: 600,
+          y: labelY + 26,
+          width: 400,
+          height: y + h - 28 - labelY - 26,
+          lines: 3,
+          max: 170,
+          valign: 'bottom',
+          t,
+          start: start + 0.2,
+        });
+      }
+
+      // --- the story ----------------------------------------------------------
+      /** `ui` — the colour of the controls over the slide, `edge` — the page under it on a phone. */
+      const SLIDES = [
+        {
+          id: 'intro',
+          ui: C.ink,
+          edge: C.orange,
+          title: 'Мой год',
+          has: () => true,
+          draw: drawIntro,
+        },
+        {
+          id: 'musicTotal',
+          ui: C.ink,
+          edge: C.ink,
+          title: 'Музыка за год',
+          has: d => d.music,
+          draw: drawMusicTotal,
+        },
+        {
+          id: 'topArtists',
+          ui: C.ink,
+          edge: C.lime,
+          title: 'Артисты года',
+          has: d => d.music?.artists.length,
+          draw: drawTopArtists,
+        },
+        {
+          id: 'topTracks',
+          ui: C.ink,
+          edge: C.milk,
+          title: 'Треки года',
+          has: d => d.music?.tracks.length,
+          draw: drawTopTracks,
+        },
+        {
+          id: 'discovery',
+          ui: C.milk,
+          edge: C.ultra,
+          title: 'Знакомство года',
+          has: d => d.music?.discovery,
+          draw: drawDiscovery,
+        },
+        {
+          id: 'dota',
+          ui: C.milk,
+          edge: C.ink,
+          title: 'Dota 2',
+          has: d => d.dota,
+          draw: drawDota,
+        },
+        {
+          id: 'code',
+          ui: C.milk,
+          edge: C.ink,
+          title: 'Код',
+          has: d => d.code,
+          draw: drawCode,
+        },
+        {
+          id: 'computer',
+          ui: C.ink,
+          edge: C.mint,
+          title: 'Компьютер',
+          has: d => d.computer,
+          draw: drawComputer,
+        },
+        {
+          id: 'sleep',
+          ui: C.milk,
+          edge: C.night,
+          title: 'Сон',
+          has: d => d.sleep,
+          draw: drawSleep,
+        },
+        {
+          id: 'summary',
+          ui: C.ink,
+          edge: C.ink,
+          title: 'Весь год',
+          has: () => true,
+          draw: drawSummary,
+        },
+      ];
+      const slidesFor = data => SLIDES.filter(slide => slide.has(data));
+
+      /** Canvas does not wait for fonts: load them first, with Cyrillic letters in the sample. */
+      const loadFonts = () =>
+        Promise.all(
+          [
+            '900 100px "Sofia Sans Extra Condensed"',
+            '700 40px Unbounded',
+            '900 100px Unbounded',
+          ].map(font => document.fonts.load(font, 'Мой 2026 — Play ×≈')),
+        );
+
+      /* ==========================================================================
+   3. PAGE — the mockup of the viewer.
+      ?sheet — all slides, ?t=0.6 — frozen moment, ?slide=3 — begin with it.
+   ========================================================================== */
+      const query = new URLSearchParams(location.search);
+      const $ = id => document.getElementById(id);
+      const frozen = query.has('t') ? +query.get('t') : null;
+
+      function pageData() {
+        const data = structuredClone(SAMPLE);
+        if (query.has('long')) {
+          const long =
+            'Nebenan Nebenan — Paper Trams & Doktor Nebel Midnight Remix';
+          data.music.artists.forEach(
+            a =>
+              (a.name =
+                'Оркестр имени Последнего Троллейбуса и Ночного Диспетчера'),
+          );
+          data.music.tracks.forEach(track =>
+            Object.assign(track, {
+              name: long,
+              artist: 'Оркестр имени Последнего Троллейбуса',
+            }),
+          );
+          Object.assign(data.music, {
+            plays: 148213,
+            discovery: {name: long, plays: 11021, month: 9},
+          });
+          Object.assign(data.dota, {matches: 1221, deaths: 11942});
+          Object.assign(data.computer, {hours: 2143});
+          Object.assign(data.code, {contributions: 12318});
+        }
+        if (query.has('sparse'))
+          for (const key of ['dota', 'code', 'sleep']) delete data[key];
+        if (query.has('only'))
+          for (const key of ['music', 'dota', 'code', 'sleep', 'computer'])
+            if (key !== query.get('only')) delete data[key];
+        return data;
+      }
+
+      function showSheet(data) {
+        $('sheet').hidden = false;
+        for (const slide of slidesFor(data)) {
+          const canvas = Object.assign(document.createElement('canvas'), {
+            width: W,
+            height: H,
+          });
+          canvas.setAttribute('role', 'img');
+          canvas.setAttribute('aria-label', slide.title);
+          slide.draw(canvas.getContext('2d'), data, frozen ?? STILL_AT);
+          $('sheet').append(canvas);
+        }
+      }
+
+      function showStory(data) {
+        const slides = slidesFor(data),
+          ctx = $('canvas').getContext('2d');
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let index = Math.min(
+          slides.length - 1,
+          Math.max(0, (+query.get('slide') || 1) - 1),
+        );
+        let time = 0,
+          last = 0,
+          held = false,
+          busy = false,
+          downAt = 0;
+        $('story').hidden = false;
+        $('segments').innerHTML = slides.map(() => '<i><b></b></i>').join('');
+        const bars = [...$('segments').querySelectorAll('b')];
+
+        function go(step) {
+          index = Math.min(slides.length - 1, Math.max(0, index + step));
+          time = 0;
+        }
+        function frame(now) {
+          const delta = Math.min(0.1, (now - last) / 1000);
+          last = now;
+          // The last slide keeps moving but the story stays on it: it is the one to share.
+          if (!held && !busy && !still && frozen === null) time += delta;
+          if (time >= SLIDE_SECONDS && index < slides.length - 1) go(1);
+          const slide = slides[index];
+          slide.draw(ctx, data, frozen ?? (still ? STILL_AT : time));
+          $('card').style.color = slide.ui;
+          const phone = innerWidth < 600;
+          document.body.style.background = phone ? slide.edge : '';
+          const dark = phone
+            ? [C.ink, C.ultra, C.night].includes(slide.edge)
+            : matchMedia('(prefers-color-scheme: dark)').matches;
+          $('bar').classList.toggle('on-light', !dark);
+          $('canvas').setAttribute('aria-label', slide.title);
+          bars.forEach(
+            (bar, i) =>
+              (bar.style.transform = `scaleX(${i < index || (still && i === index) ? 1 : i > index ? 0 : Math.min(1, time / SLIDE_SECONDS)})`),
+          );
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+
+        $('canvas').addEventListener('pointerdown', () => {
+          held = true;
+          downAt = performance.now();
+        });
+        $('canvas').addEventListener('pointerup', event => {
+          if (held && performance.now() - downAt < 250)
+            go(event.offsetX < $('canvas').clientWidth / 3 ? -1 : 1);
+          held = false;
+        });
+        for (const type of ['pointercancel', 'pointerleave'])
+          $('canvas').addEventListener(type, () => (held = false));
+        addEventListener('keydown', event => {
+          if (event.key === 'ArrowRight') go(1);
+          if (event.key === 'ArrowLeft') go(-1);
+          if (event.key === 'Escape') location.search = '?sheet';
+        });
+        $('close').onclick = () => (location.search = '?sheet');
+
+        // The mockup shows only how waiting looks: no file is made here.
+        let timer = 0;
+        function pretend(words, done) {
+          let part = 0;
+          clearInterval(timer);
+          busy = true;
+          $('note').hidden =
+            $('noteProgress').hidden =
+            $('noteCancel').hidden =
+              false;
+          timer = setInterval(() => {
+            part = Math.min(1, part + 0.02);
+            $('noteText').textContent = words(part);
+            $('noteProgress').value = part;
+            if (part === 1) finish(done);
+          }, 60);
+        }
+        function finish(words) {
+          clearInterval(timer);
+          busy = false;
+          $('note').hidden = false;
+          $('noteText').textContent = words;
+          $('noteProgress').hidden = $('noteCancel').hidden = true;
+          timer = setTimeout(() => ($('note').hidden = true), 2500);
+        }
+        $('noteCancel').onclick = () => finish('Отменено');
+        $('shareOne').onclick = () =>
+          finish('Здесь откроется меню «Поделиться» с этой картинкой');
+        $('shareAll').onclick = () =>
+          pretend(
+            p =>
+              `Рисую картинки: ${Math.max(1, Math.ceil(p * slides.length))} из ${slides.length}`,
+            'Здесь откроется меню «Поделиться» со всеми картинками',
+          );
+        $('shareVideo').onclick = () =>
+          pretend(
+            p => `Собираю видео: ${Math.round(p * 100)}%`,
+            'Здесь откроется меню «Поделиться» с видео',
+          );
+      }
+
+      loadFonts().then(() =>
+        (query.has('sheet') ? showSheet : showStory)(pageData()),
+      );
+    </script>
+  </body>
+</html>
