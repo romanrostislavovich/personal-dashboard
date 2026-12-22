@@ -7,10 +7,11 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import {MatButtonModule} from '@angular/material/button';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import {MatCardModule} from '@angular/material/card';
 import {MatIconModule} from '@angular/material/icon';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, RouterLink} from '@angular/router';
 import {TranslocoPipe} from '@jsverse/transloco';
 import {CORE_READS} from '@pd/client-core';
 import {LifeSummary} from '@pd/contracts';
@@ -28,10 +29,12 @@ import {StoryCardComponent} from './story-card.component';
     DatePipe,
     DecimalPipe,
     LifelogJournalComponent,
+    MatButtonModule,
     MatButtonToggleModule,
     MatCardModule,
     MatIconModule,
     MoodInsightsComponent,
+    RouterLink,
     StoryCardComponent,
     TranslocoPipe,
   ],
@@ -70,6 +73,12 @@ import {StoryCardComponent} from './story-card.component';
         />
       }
     </header>
+
+    <!-- ONE-OFF, deleted on 2027-01-05: year-2026/README.md. -->
+    <a matButton="filled" class="year-2026" routerLink="/life/year-2026">
+      <mat-icon>celebration</mat-icon>
+      {{ 'life.year2026.open' | transloco }}
+    </a>
 
     <pd-story-card [period]="storyPeriod()" />
 
@@ -122,6 +131,9 @@ import {StoryCardComponent} from './story-card.component';
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+    .year-2026 {
+      align-self: flex-start;
     }
     .toolbar {
       display: flex;

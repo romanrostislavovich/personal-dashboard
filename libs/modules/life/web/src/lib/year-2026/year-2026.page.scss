@@ -1,0 +1,173 @@
+/* The files are split by alphabet; the browser takes only the ones the slides need. */
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed';
+  font-weight: 900;
+  src: url('@fontsource/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-cyrillic-900-normal.woff2')
+    format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed';
+  font-weight: 900;
+  src: url('@fontsource/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-900-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F,
+    U+20AC, U+2212;
+}
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed';
+  font-weight: 900;
+  src: url('@fontsource/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-ext-900-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0100-0130, U+0132-0151, U+0154-02C5, U+1E00-1E9F, U+1EF2-1EFF;
+}
+@font-face {
+  font-family: 'Unbounded';
+  font-weight: 700;
+  src: url('@fontsource/unbounded/files/unbounded-cyrillic-700-normal.woff2')
+    format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Unbounded';
+  font-weight: 700;
+  src: url('@fontsource/unbounded/files/unbounded-latin-700-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F,
+    U+20AC, U+2212;
+}
+@font-face {
+  font-family: 'Unbounded';
+  font-weight: 900;
+  src: url('@fontsource/unbounded/files/unbounded-cyrillic-900-normal.woff2')
+    format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Unbounded';
+  font-weight: 900;
+  src: url('@fontsource/unbounded/files/unbounded-latin-900-normal.woff2')
+    format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC, U+2000-206F,
+    U+20AC, U+2212;
+}
+
+/* A popover (see the component): the browser's own look of one is taken off. */
+:host {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  display: grid;
+  justify-items: center;
+  background: #0b0b0f;
+  color: #fff;
+}
+
+mat-progress-bar {
+  position: absolute;
+  top: 0;
+}
+
+.story {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 100dvh;
+  box-sizing: border-box;
+  padding: calc(env(safe-area-inset-top) + 8px) 8px
+    calc(env(safe-area-inset-bottom) + 8px);
+}
+
+.bars {
+  display: flex;
+  gap: 4px;
+  width: min(100%, 480px);
+}
+
+.bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 30%);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  background: #fff;
+}
+
+.close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 16px);
+  right: 8px;
+  z-index: 1;
+  --mat-icon-button-icon-color: #fff;
+  background: rgb(0 0 0 / 45%);
+  border-radius: 50%;
+}
+
+.canvas {
+  flex: 1;
+  min-height: 0;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.actions {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(100%, 480px);
+}
+
+.actions mat-progress-bar {
+  position: static;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.making {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.making button {
+  --mat-button-text-label-text-color: #fff;
+}
+
+.message,
+.empty {
+  margin: 0;
+  text-align: center;
+}
+
+.empty {
+  margin: auto;
+}

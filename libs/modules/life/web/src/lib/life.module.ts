@@ -9,6 +9,12 @@ export const lifeModule: WebDashboardModule = {
   id: 'life',
   nav: {labelKey: 'life.title', icon: 'auto_stories'},
   loadRoutes: async () => [
+    // ONE-OFF, deleted on 2027-01-05: year-2026/README.md.
+    {
+      path: 'year-2026',
+      loadComponent: () =>
+        import('./year-2026/year-2026.page').then(m => m.Year2026Page),
+    },
     {
       path: '',
       loadComponent: () => import('./life.page').then(m => m.LifePage),
@@ -93,6 +99,12 @@ export const lifeModule: WebDashboardModule = {
     },
   ],
   commands: [
+    {
+      id: 'life.year2026',
+      labelKey: 'life.year2026.title',
+      icon: 'celebration',
+      url: '/life/year-2026',
+    },
     {
       id: 'life.chronicle',
       labelKey: 'life.tabs.chronicle',
