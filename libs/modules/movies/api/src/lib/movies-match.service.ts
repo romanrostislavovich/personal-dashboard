@@ -8,7 +8,6 @@ import {
   MovieSearchResult,
   MovieTitle,
   WatchHints,
-  zonedDateTime,
 } from '@pd/contracts';
 import {and, eq, inArray, isNull, sql} from 'drizzle-orm';
 import {movieTitles, movieViews, MovieViewRow} from './movies.schema';
@@ -64,9 +63,10 @@ export class MoviesMatchService {
     return (await client.search(query)).slice(0, 20);
   }
 
-  /** A title found in TMDB, into the list to watch (or as seen today). */
+  /** A title found in TMDB, into the list to watch (or as seen, with a rating and a note). */
   async add(userId: string, input: MovieAdd): Promise<MovieTitle> {
-    const {tmdbId, kind, wanted} = movieAddSchema.parse(input);
+    const {tmdbId, kind, wanted, watchedOn, rating, note} =
+      movieAddSchema.parse(input);
     const details = await (await this.needClient(userId)).details(kind, tmdbId);
     const id = await this.keep(userId, details, []);
     if (wanted) {
@@ -81,8 +81,11 @@ export class MoviesMatchService {
       await this.db
         .update(movieTitles)
         .set({
-          watchedOn: await this.today(userId),
+          watchedOn: watchedOn ?? (await this.movies.today(userId)),
           wantedAt: null,
+          // The title may be there already: what was not given now stays.
+          ...(rating ? {rating} : {}),
+          ...(note ? {note} : {}),
           updatedAt: new Date(),
         })
         .where(eq(movieTitles.id, id));
@@ -351,11 +354,6 @@ export class MoviesMatchService {
   private async language(userId: string): Promise<string> {
     const user = await this.users.findById(userId);
     return user?.locale === 'ru' ? 'ru-RU' : 'en-US';
-  }
-
-  private async today(userId: string): Promise<string> {
-    const timeZone = this.users.timeZoneOf(await this.users.findById(userId));
-    return zonedDateTime(new Date(), timeZone).date;
   }
 }
 

@@ -23,6 +23,8 @@ import {
   movieAddSchema,
   MovieAssign,
   movieAssignSchema,
+  MovieManualAdd,
+  movieManualAddSchema,
   MovieSearchResult,
   movieSearchQuerySchema,
   MovieSettings,
@@ -85,6 +87,15 @@ export class MoviesController {
     @Body(new ZodValidationPipe(movieAddSchema)) input: MovieAdd,
   ): Promise<MovieTitle> {
     return this.actions.run(user.id, MOVIES_ACTIONS.add, input);
+  }
+
+  /** Typed in by hand: no TMDB, so no server action either. */
+  @Post('titles/manual')
+  addManual(
+    @CurrentUser() user: AuthUser,
+    @Body(new ZodValidationPipe(movieManualAddSchema)) input: MovieManualAdd,
+  ): Promise<MovieTitle> {
+    return this.movies.addManual(user.id, input);
   }
 
   @Patch('titles/:id')

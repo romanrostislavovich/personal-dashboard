@@ -43,6 +43,15 @@ import {DurationPipe} from '@pd/web-core';
           <mat-icon inline>check_circle</mat-icon>
           {{ t.watchedOn | date: 'd MMM y' }}
         </span>
+      } @else if (t.kind === 'movie' && t.stoppedAt) {
+        <span class="line">{{
+          'movies.stoppedAt'
+            | transloco
+              : {
+                  position: (t.stoppedAt.positionSeconds | pdDuration),
+                  duration: (t.stoppedAt.durationSeconds | pdDuration),
+                }
+        }}</span>
       } @else if (t.watchedSeconds) {
         <span class="line">{{ t.watchedSeconds | pdDuration }}</span>
       }

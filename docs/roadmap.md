@@ -676,6 +676,10 @@ assistant as a tutor that knows the materials of the courses.
   (built 2026-10-26, never run on real sites yet: the browser extension notes what plays on any
   site — Netflix, YouTube, a site with its own player in a frame —, `movies.match` finds it in
   TMDB with the user's key; Movies → Watched / To watch / Not found / Videos)
+- ✅ **Movies: added by hand, and watched to the end** (built 2026-12-29) — "Add a film" in Watched:
+  TMDB's search or a title typed in, with the day, the rating and a note. A film is marked seen
+  when the player reached its last tenth and at least 40% of it was watched (before: 60% of its
+  length, wherever it stopped); one left halfway shows where it stopped
 - **Movies: the past from the computer's window titles** — the desktop tracker already keeps
   titles like "Моана (2026) смотреть онлайн … - Google Chrome": a one-time import of the past
   evenings into Movies (through Links, the modules do not read each other)

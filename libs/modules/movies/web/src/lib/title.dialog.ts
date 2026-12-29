@@ -18,13 +18,8 @@ import {TranslocoPipe} from '@jsverse/transloco';
 import {MovieTitle, MovieTitleUpdate} from '@pd/contracts';
 import {firstValueFrom} from 'rxjs';
 import {MoviesApi} from './movies.api';
-
-const RATINGS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-
-/** Today on this device, `YYYY-MM-DD`. */
-function today(): string {
-  return new Date().toLocaleDateString('sv');
-}
+import {RatingInputComponent} from './rating-input.component';
+import {today} from './today';
 
 /**
  * A film or a show: the rating (1–10), a note, seen or not, in the list to watch or not. The
@@ -40,6 +35,7 @@ function today(): string {
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
+    RatingInputComponent,
     TranslocoPipe,
   ],
   template: `
@@ -57,25 +53,20 @@ function today(): string {
       @if (t.genres.length) {
         <p class="sub">{{ t.genres.join(', ') }}</p>
       }
+      @if (t.watchedOn) {
+        <mat-form-field class="date" subscriptSizing="dynamic">
+          <mat-label>{{ 'movies.add.watchedOn' | transloco }}</mat-label>
+          <input
+            matInput
+            type="date"
+            required
+            [max]="today"
+            [(ngModel)]="watchedOn"
+          />
+        </mat-form-field>
+      }
       <p class="label">{{ 'movies.dialog.rating' | transloco }}</p>
-      <div
-        class="ratings"
-        role="radiogroup"
-        [attr.aria-label]="'movies.dialog.rating' | transloco"
-      >
-        @for (n of ratings; track n) {
-          <button
-            type="button"
-            class="rate"
-            role="radio"
-            [class.on]="(rating() ?? 0) >= n"
-            [attr.aria-checked]="rating() === n"
-            (click)="rating.set(rating() === n ? null : n)"
-          >
-            {{ n }}
-          </button>
-        }
-      </div>
+      <pd-rating-input [(rating)]="rating" />
       <mat-form-field class="note" subscriptSizing="dynamic">
         <mat-label>{{ 'movies.dialog.note' | transloco }}</mat-label>
         <textarea
@@ -125,29 +116,12 @@ function today(): string {
     .sub {
       color: var(--mat-sys-on-surface-variant);
     }
+    .date {
+      margin-top: 12px;
+    }
     .label {
       margin: 12px 0 4px;
       font: var(--mat-sys-label-large);
-    }
-    .ratings {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-    .rate {
-      width: 36px;
-      height: 36px;
-      border: 1px solid var(--mat-sys-outline-variant);
-      border-radius: 50%;
-      background: none;
-      color: inherit;
-      font: var(--mat-sys-label-large);
-      cursor: pointer;
-    }
-    .rate.on {
-      border-color: var(--mat-sys-primary);
-      background: var(--mat-sys-primary);
-      color: var(--mat-sys-on-primary);
     }
     .note {
       width: 100%;
@@ -169,22 +143,34 @@ export class TitleDialog {
   private readonly ref = inject(MatDialogRef<TitleDialog>);
 
   protected readonly title = signal(inject<MovieTitle>(MAT_DIALOG_DATA));
-  protected readonly ratings = RATINGS;
   protected readonly today = today();
   protected readonly rating = signal<number | null>(this.title().rating);
+  /** The day it was seen, changed here; kept with "Save". */
+  protected watchedOn = this.title().watchedOn ?? '';
   protected note = this.title().note ?? '';
   protected readonly busy = signal(false);
 
   async patch(patch: MovieTitleUpdate): Promise<void> {
-    this.title.set(
-      await firstValueFrom(this.api.update(this.title().id, patch)),
-    );
+    const title = await firstValueFrom(this.api.update(this.title().id, patch));
+    this.title.set(title);
+    this.watchedOn = title.watchedOn ?? '';
   }
 
   async save(): Promise<void> {
     this.busy.set(true);
     try {
-      await this.patch({rating: this.rating(), note: this.note.trim() || null});
+      const day = this.watchedOn;
+      // A day cleared, or not come yet, changes nothing: "Not seen" has its own button.
+      const newDay =
+        !!this.title().watchedOn &&
+        !!day &&
+        day <= this.today &&
+        day !== this.title().watchedOn;
+      await this.patch({
+        rating: this.rating(),
+        note: this.note.trim() || null,
+        ...(newDay ? {watchedOn: day} : {}),
+      });
       this.ref.close();
     } finally {
       this.busy.set(false);

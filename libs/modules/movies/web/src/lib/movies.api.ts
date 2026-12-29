@@ -4,6 +4,7 @@ import {MOVIES_READS, moviesApi} from '@pd/client-core';
 import {
   MovieAdd,
   MovieAssign,
+  MovieManualAdd,
   MovieSearchResult,
   MovieSettings,
   MoviesStatus,
@@ -43,6 +44,10 @@ export class MoviesApi {
 
   add(input: MovieAdd) {
     return fromCore(() => this.movies.add(input));
+  }
+
+  addManual(input: MovieManualAdd) {
+    return fromCore(() => this.movies.addManual(input));
   }
 
   update(id: string, patch: MovieTitleUpdate) {

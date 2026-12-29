@@ -1,6 +1,7 @@
 import {Inject, Injectable, NotFoundException} from '@nestjs/common';
 import {DB, Database, SecretsService, UsersService} from '@pd/api-core';
 import {
+  MovieManualAdd,
   MovieSettings,
   MoviesStatus,
   MovieTitle,
@@ -20,8 +21,9 @@ import {
   movieViews,
   MovieViewRow,
 } from './movies.schema';
+import {isFinished} from './finished';
 import {posterUrl} from './tmdb.client';
-import {isVideoSite} from './watch-title';
+import {isVideoSite, matchKey} from './watch-title';
 
 export const TMDB_KEY_SECRET = 'movies.tmdb-key';
 
@@ -256,6 +258,29 @@ export class MoviesService {
     return rows.map(toView);
   }
 
+  /** A watched title typed in by hand; a later view of the same name finds it. */
+  async addManual(userId: string, input: MovieManualAdd): Promise<MovieTitle> {
+    const [row] = await this.db
+      .insert(movieTitles)
+      .values({
+        userId,
+        kind: input.kind,
+        title: input.title,
+        year: input.year,
+        watchedOn: input.watchedOn ?? (await this.today(userId)),
+        rating: input.rating ?? null,
+        note: input.note || null,
+        matchKeys: [matchKey(input.title)].filter(Boolean),
+      })
+      .returning({id: movieTitles.id});
+    return this.title(userId, row.id);
+  }
+
+  async today(userId: string): Promise<string> {
+    const timeZone = this.users.timeZoneOf(await this.users.findById(userId));
+    return zonedDateTime(new Date(), timeZone).date;
+  }
+
   async update(
     userId: string,
     id: string,
@@ -337,8 +362,8 @@ export class MoviesService {
   }
 
   /**
-   * A film counts as seen once its views cover most of it: 60% of its length in TMDB, or of
-   * the longest video when TMDB does not say. Then it leaves the list to watch.
+   * A film counts as seen once its views reached its end (see `isFinished`). Then it leaves the
+   * list to watch.
    */
   async markSeenIfWatched(userId: string, titleId: string): Promise<void> {
     const [title] = await this.db
@@ -348,27 +373,30 @@ export class MoviesService {
     if (!title || title.kind !== 'movie' || title.watchedOn) {
       return;
     }
-    const [seen] = await this.db
+    const views = await this.db
       .select({
-        seconds: sql<number>`coalesce(sum(${movieViews.watchedSeconds}), 0)::int`,
-        longest: sql<number | null>`max(${movieViews.durationSeconds})`,
-        lastAt: sql<Date | null>`max(${movieViews.endedAt})`,
+        watchedSeconds: movieViews.watchedSeconds,
+        positionSeconds: movieViews.positionSeconds,
+        durationSeconds: movieViews.durationSeconds,
+        endedAt: movieViews.endedAt,
       })
       .from(movieViews)
       .where(
-        and(eq(movieViews.titleId, titleId), eq(movieViews.dismissed, false)),
+        and(
+          eq(movieViews.userId, userId),
+          eq(movieViews.titleId, titleId),
+          eq(movieViews.dismissed, false),
+        ),
       );
-    const length = title.runtimeMinutes
-      ? title.runtimeMinutes * 60
-      : seen.longest;
-    if (!length || !seen.lastAt || seen.seconds < length * 0.6) {
+    if (!isFinished(views, title.runtimeMinutes)) {
       return;
     }
+    const lastAt = Math.max(...views.map(view => view.endedAt.getTime()));
     const timeZone = this.users.timeZoneOf(await this.users.findById(userId));
     await this.db
       .update(movieTitles)
       .set({
-        watchedOn: zonedDateTime(new Date(seen.lastAt), timeZone).date,
+        watchedOn: zonedDateTime(new Date(lastAt), timeZone).date,
         wantedAt: null,
         updatedAt: new Date(),
       })
@@ -393,6 +421,12 @@ export class MoviesService {
         lastEpisode: sql<
           string | null
         >`max(lpad(coalesce(${v.season}, 0)::text, 3, '0') || ':' || lpad(${v.episode}::text, 4, '0')) filter (where ${v.episode} is not null)`,
+        position: sql<
+          number | null
+        >`(array_agg(${v.positionSeconds} order by ${v.endedAt} desc) filter (where ${v.durationSeconds} > 0))[1]`,
+        duration: sql<
+          number | null
+        >`(array_agg(${v.durationSeconds} order by ${v.endedAt} desc) filter (where ${v.durationSeconds} > 0))[1]`,
       })
       .from(v)
       .where(
@@ -430,6 +464,13 @@ export class MoviesService {
           ? new Date(seen.lastAt).toISOString()
           : null,
         lastEpisode: episode ? {season, episode} : null,
+        stoppedAt:
+          seen?.duration && seen.position !== null
+            ? {
+                positionSeconds: seen.position,
+                durationSeconds: seen.duration,
+              }
+            : null,
       };
     });
   }
