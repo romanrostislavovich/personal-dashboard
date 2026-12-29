@@ -1,6 +1,7 @@
 import {
   MovieAdd,
   MovieAssign,
+  MovieManualAdd,
   MovieSearchResult,
   MovieSettings,
   MoviesStatus,
@@ -39,6 +40,9 @@ export function moviesApi(api: ApiClient) {
     recordWatching: (views: WatchViewInput[]) =>
       api.post<WatchConfig>(`${BASE}/watching`, {views}),
     add: (input: MovieAdd) => api.post<MovieTitle>(`${BASE}/titles`, input),
+    /** A watched film or show typed in by hand, without TMDB. */
+    addManual: (input: MovieManualAdd) =>
+      api.post<MovieTitle>(`${BASE}/titles/manual`, input),
     update: (id: string, patch: MovieTitleUpdate) =>
       api.patch<MovieTitle>(`${BASE}/titles/${id}`, patch),
     remove: (id: string) => api.delete(`${BASE}/titles/${id}`),

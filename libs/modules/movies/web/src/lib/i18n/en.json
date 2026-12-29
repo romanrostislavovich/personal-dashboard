@@ -12,11 +12,23 @@
   "show": "show",
   "lastEpisode": "S{{season}} E{{episode}}",
   "episodes": "episodes: {{count}}",
+  "stoppedAt": "Stopped at {{position}} of {{duration}}",
+  "add": {
+    "button": "Add a film",
+    "title": "A watched film or show",
+    "pick": "Choose",
+    "manual": "Not found? Type it in",
+    "kind": "Film or show",
+    "name": "Title",
+    "year": "Year",
+    "watchedOn": "Watched on",
+    "back": "Back to the search"
+  },
   "history": {
     "summary": "Films: {{films}}, shows: {{shows}}",
     "empty": {
       "title": "Nothing watched yet",
-      "text": "The browser extension notes a film or a show on any site that plays it — Netflix, a site with a player of its own. Install the extension and sign in to it."
+      "text": "The browser extension notes a film or a show on any site that plays it — Netflix, a site with a player of its own. Install the extension and sign in to it — or add a film by hand."
     }
   },
   "want": {

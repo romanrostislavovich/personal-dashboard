@@ -111,6 +111,8 @@ export interface MovieTitle {
   lastWatchedAt: string | null;
   /** The furthest episode seen: "S2E5". */
   lastEpisode: {season: number; episode: number} | null;
+  /** Where the video stood when the last view ended; `null` — no view knows its length. */
+  stoppedAt: {positionSeconds: number; durationSeconds: number} | null;
 }
 
 export const MOVIE_VIEW_KINDS = [
@@ -146,13 +148,32 @@ export const movieTitleUpdateSchema = z.object({
 });
 export type MovieTitleUpdate = z.infer<typeof movieTitleUpdateSchema>;
 
+/** What the user tells of a title they saw while adding it. */
+const seenFields = {
+  /** The day it was seen; not given — today. */
+  watchedOn: z.iso.date().optional(),
+  rating: z.number().int().min(1).max(10).nullable().optional(),
+  note: z.string().trim().max(2000).nullable().optional(),
+};
+
 /** A title found in TMDB, added to the list "to watch" (or as watched). */
 export const movieAddSchema = z.object({
   tmdbId: z.number().int().positive(),
   kind: z.enum(MOVIE_KINDS),
   wanted: z.boolean().default(true),
+  /** Only for a watched one (`wanted: false`). */
+  ...seenFields,
 });
 export type MovieAdd = z.input<typeof movieAddSchema>;
+
+/** A watched title typed in by hand: TMDB does not have it, or is not connected. */
+export const movieManualAddSchema = z.object({
+  kind: z.enum(MOVIE_KINDS),
+  title: z.string().trim().min(1).max(200),
+  year: z.number().int().min(1870).max(2100).nullable(),
+  ...seenFields,
+});
+export type MovieManualAdd = z.infer<typeof movieManualAddSchema>;
 
 /** A view not found by itself: the film or the show it was. */
 export const movieAssignSchema = z.object({
