@@ -155,6 +155,15 @@
       "axios": "1.20.0",
       "brace-expansion": "5.0.12"
     },
+    "@angular/build": {
+      "semver": "7.8.6"
+    },
+    "@angular/cli": {
+      "semver": "7.8.6"
+    },
+    "@angular-eslint/schematics": {
+      "semver": "7.8.6"
+    },
     "sockjs": {
       "uuid": "11.1.1"
     },
