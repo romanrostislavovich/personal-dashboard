@@ -393,12 +393,14 @@ remote "docker image prune -f >/dev/null
 
 # This computer's instance is a sync client: until it runs the server's version, the server
 # answers its sync with 409 (and after 15 min it reports an error). It gets the very image the
-# server runs — before the slow installers, so the gap stays short.
+# server runs — before the slow installers, so the gap stays short. A stopped one is updated too
+# but stays stopped (its owner stopped it): the next start is already on the server's version.
 update_local_client() {
-  local container local_image
-  container=$(docker compose ps -q app 2>/dev/null)
+  local container local_image running
+  container=$(docker compose ps -aq app 2>/dev/null)
   [ -n "$container" ] || return 0
   local_image=$(docker inspect -f '{{.Config.Image}}' "$container") || return 1
+  running=$(docker inspect -f '{{.State.Running}}' "$container") || return 1
   if [ "$WEB_IMAGE" != "$IMAGE" ]; then
     docker pull -q "$WEB_IMAGE" >/dev/null || return 1
   fi
@@ -407,7 +409,12 @@ update_local_client() {
     "$(docker version -f '{{.Server.Arch}}')" ] || return 1
   docker tag "$WEB_IMAGE" "$local_image" || return 1
   [ "$WEB_IMAGE" = "$IMAGE" ] || docker rmi "$WEB_IMAGE" >/dev/null 2>&1 || true
-  docker compose up -d --no-build --wait app >/dev/null 2>&1
+  if [ "$running" = true ]; then
+    docker compose up -d --no-build --wait app >/dev/null 2>&1
+  else
+    docker compose up --no-start --no-build app >/dev/null 2>&1 || return 1
+    echo "Updated, but it is stopped and does not sync: docker compose up -d starts it."
+  fi
 }
 step "Updating this computer's sync client"
 update_local_client ||
