@@ -40,6 +40,14 @@ the signed-in user start and stop them. From then on a toggle needs no administr
 lie in `%ProgramData%\PersonalDashboard\vpn`, readable by the system and administrators only;
 a config with a command in it (PostUp and the like) is refused (`src/vpn/vpn-tunnels.ts`).
 
+"Turn on with Windows" on the same card keeps sites from seeing the real address after a restart:
+a browser that starts with Windows is quicker than any switch. Windows asks for the administrator
+when it is changed. The strict tunnel (`dashboard`) then starts as a service while Windows boots,
+and once more by a task of the system (`Personal Dashboard VPN`) at the sign-in — after a shutdown
+with Fast Startup services are woken, not started. The app checks it at the sign-in, tries again
+every 10 seconds and tells after a minute without the VPN (`src/vpn/vpn-autostart.ts`). A VPN
+switched off by hand stays off until the next sign-in.
+
 The app updates itself. Its own code is a few small files that every server hands out together
 with the dashboard (`/desktop-updates`): the app compares them with what it runs, downloads a
 newer version, checks it against the hashes of its manifest and restarts into it while its window

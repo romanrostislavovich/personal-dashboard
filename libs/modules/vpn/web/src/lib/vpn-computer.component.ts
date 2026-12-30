@@ -14,7 +14,10 @@ import {MatCardModule} from '@angular/material/card';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatIconModule} from '@angular/material/icon';
 import {MatSelectModule} from '@angular/material/select';
-import {MatSlideToggleModule} from '@angular/material/slide-toggle';
+import {
+  MatSlideToggle,
+  MatSlideToggleModule,
+} from '@angular/material/slide-toggle';
 import {TranslocoPipe} from '@jsverse/transloco';
 import {VpnDevice} from '@pd/contracts';
 import {
@@ -120,6 +123,16 @@ export class VpnComputerComponent {
       this.changed.emit();
       return this.running() ? bridge.start(on) : {ok: true};
     });
+  }
+
+  /** Kept by Windows itself, so what the switch shows is read back from it. */
+  protected async autostart(toggle: MatSlideToggle): Promise<void> {
+    await this.act(
+      async bridge =>
+        (await bridge.setAutostart?.(toggle.checked)) ?? {ok: false},
+    );
+    // Without the administrator's consent nothing changed: the switch goes back.
+    toggle.checked = this.local()?.autostart ?? false;
   }
 
   protected remove(): Promise<void> {

@@ -56,6 +56,8 @@ contextBridge.exposeInMainWorld('desktop', {
     start: (killSwitch: boolean): Promise<unknown> =>
       ipcRenderer.invoke('vpn:start', killSwitch),
     stop: (): Promise<unknown> => ipcRenderer.invoke('vpn:stop'),
+    setAutostart: (on: boolean): Promise<unknown> =>
+      ipcRenderer.invoke('vpn:autostart', on),
     remove: (): Promise<unknown> => ipcRenderer.invoke('vpn:remove'),
   },
   telemetry: {

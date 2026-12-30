@@ -69,6 +69,9 @@ The owner chose to keep AmneziaWG's apps and have the dashboard drive them:
   VPN — AmneziaWG then blocks the rest, so no internet while the VPN is down) and
   `dashboard-open` (the same in two halves of the address space — nothing blocked). The toggle
   "No internet when the VPN fails" is a device's `killSwitch` and picks the tunnel.
+  "Turn on with Windows" (2026-12-30) starts `dashboard` before the sign-in, whatever the kill
+  switch and even after a switch-off by hand: after a restart Chrome was online two minutes
+  before the VPN, and sites that saw Belarus banned the owner.
 - **Android (built):** AmneziaWG takes `org.amnezia.awg.action.SET_TUNNEL_UP` / `SET_TUNNEL_DOWN`
   with the tunnel's name from an app holding `CONTROL_TUNNELS` (and "Allow remote control apps"
   on in it); the tunnel is called `dashboard`. The kill switch there is Android's own "Block
