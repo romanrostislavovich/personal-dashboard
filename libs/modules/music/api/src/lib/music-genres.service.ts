@@ -3,38 +3,34 @@ import {DB, Database} from '@pd/api-core';
 import {LocalDate, MusicGenreShare, MusicTops} from '@pd/contracts';
 import {sql} from 'drizzle-orm';
 import {
-  LastfmNotFoundError,
-  LastfmUnavailableError,
-} from './clients/lastfm.client';
-import {LastfmService} from './lastfm.service';
-import {genresFromTags} from './music-genres';
+  MusicbrainzClient,
+  MusicbrainzUnavailableError,
+} from './clients/musicbrainz.client';
+import {genreSpellingKey, leadArtist, topGenres} from './music-genres';
 import {musicArtistGenres, scrobbles} from './music.schema';
 
-/** Artists whose genres are read from Last.fm per run: one request each. */
-const ARTISTS_PER_RUN = 30;
+/** Artists whose genres are read per run: two requests each, at one request a second. */
+const ARTISTS_PER_RUN = 10;
+/** MusicBrainz busy for this many artists in a row: the rest waits for the next run. */
+const BUSY_LIMIT = 3;
 /** Genres shown in a top. */
 const TOP_GENRES = 10;
 
 /**
- * The genres of the music listened to. Spotify gives new apps no genres any more, so they are
- * the tags Last.fm listeners gave each artist (music-genres.ts), read once per artist, the most
- * played first, a portion at every sync. A play counts for each genre of its artist.
+ * The genres of the music listened to, by artist: from MusicBrainz, read once per artist, the
+ * most played first, a portion at every sync. (Spotify gives new apps no genres any more;
+ * Last.fm tags, the source of the artists read before December 2026, need a Pro account now.)
+ * A play counts for each genre of its artist.
  */
 @Injectable()
 export class MusicGenresService {
   private readonly logger = new Logger(MusicGenresService.name);
+  private readonly musicbrainz = new MusicbrainzClient();
 
-  constructor(
-    @Inject(DB) private readonly db: Database,
-    private readonly lastfm: LastfmService,
-  ) {}
+  constructor(@Inject(DB) private readonly db: Database) {}
 
   /** Reads the genres of the next artists that have none yet. */
   async fill(userId: string): Promise<void> {
-    const client = await this.lastfm.clientFor(userId);
-    if (!client) {
-      return;
-    }
     const {rows} = await this.db.execute<{artist: string}>(sql`
       SELECT s.artist FROM ${scrobbles} s
       WHERE s.user_id = ${userId} AND NOT EXISTS (
@@ -42,25 +38,67 @@ export class MusicGenresService {
         WHERE g.user_id = s.user_id AND g.artist = s.artist)
       GROUP BY s.artist ORDER BY count(*) DESC LIMIT ${ARTISTS_PER_RUN}
     `);
+    if (!rows.length) {
+      return;
+    }
+    const spellings = await this.spellings(userId);
+    let busy = 0;
     for (const {artist} of rows) {
       let genres: string[];
       try {
-        genres = genresFromTags(await client.getArtistTopTags(artist));
+        genres = await this.read(artist);
+        busy = 0;
       } catch (error) {
-        if (error instanceof LastfmNotFoundError) {
-          genres = [];
-        } else if (error instanceof LastfmUnavailableError) {
-          return; // The rest at the next sync.
-        } else {
+        if (!(error instanceof MusicbrainzUnavailableError)) {
           this.logger.warn(`Genres of "${artist}" were not read: ${error}`);
           return;
         }
+        if (++busy === BUSY_LIMIT) {
+          return;
+        }
+        continue; // This artist is asked again at the next sync.
       }
       await this.db
         .insert(musicArtistGenres)
-        .values({userId, artist, genres})
+        .values({
+          userId,
+          artist,
+          genres: genres.map(
+            genre => spellings.get(genreSpellingKey(genre)) ?? genre,
+          ),
+        })
         .onConflictDoNothing();
     }
+  }
+
+  /** A joint credit MusicBrainz does not know ("A feat. B") gets the genres of its first artist. */
+  private async read(artist: string): Promise<string[]> {
+    const lead = leadArtist(artist);
+    const genres =
+      (await this.musicbrainz.getArtistGenres(artist)) ??
+      (lead ? await this.musicbrainz.getArtistGenres(lead) : null);
+    return topGenres(genres ?? []);
+  }
+
+  /**
+   * How each genre is written already, the most used spelling: "hip hop" of a new artist joins
+   * the "hip-hop" of the stored ones instead of starting a second genre in the tops and Links.
+   */
+  private async spellings(userId: string): Promise<Map<string, string>> {
+    const {rows} = await this.db.execute<{genre: string}>(sql`
+      SELECT g.genre FROM ${musicArtistGenres} a
+      CROSS JOIN LATERAL unnest(a.genres) AS g(genre)
+      WHERE a.user_id = ${userId}
+      GROUP BY g.genre ORDER BY count(*) DESC, g.genre
+    `);
+    const spellings = new Map<string, string>();
+    for (const {genre} of rows) {
+      const key = genreSpellingKey(genre);
+      if (!spellings.has(key)) {
+        spellings.set(key, genre);
+      }
+    }
+    return spellings;
   }
 
   /**

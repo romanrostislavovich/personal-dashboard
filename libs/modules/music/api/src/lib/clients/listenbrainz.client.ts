@@ -95,7 +95,14 @@ export class ListenbrainzClient {
     if (!response.ok) {
       throw new Error(`ListenBrainz ${path}: ${response.status}`);
     }
-    return (await response.json()) as T;
+    try {
+      return (await response.json()) as T;
+    } catch {
+      // At busy hours an HTML page comes with the status 200.
+      throw new ListenbrainzUnavailableError(
+        `ListenBrainz ${path}: a page instead of data`,
+      );
+    }
   }
 }
 

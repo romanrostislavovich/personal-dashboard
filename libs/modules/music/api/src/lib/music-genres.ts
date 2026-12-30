@@ -1,50 +1,35 @@
-import {LastfmTag} from './clients/lastfm.client';
+import {MusicbrainzGenre} from './clients/musicbrainz.client';
 
 /** At most this many genres an artist gets. */
 const MAX_GENRES = 3;
-/** A tag given less often than this (the top one is 100) is one listener's opinion. */
-const MIN_WEIGHT = 10;
+/** A genre with fewer votes than this share of the top one's is one listener's opinion. */
+const MIN_SHARE = 0.1;
 
-/**
- * Tags that say nothing about the music: how a listener feels about it, where they heard it.
- * Countries and decades stay out too — "russian", "80s" are not genres.
- */
-const NOT_GENRES = [
-  /^seen live$/,
-  /favou?rite/,
-  /^(my |all time )?favou?rites?$/,
-  /^love(d)?$/,
-  /^awesome$/,
-  /^beautiful$/,
-  /^good$/,
-  /^cool$/,
-  /^under \d+/,
-  /^\d{2,4}s?$/,
-  /^(male|female) vocalists?$/,
-  /^(russian|russia|polish|ukrainian|american|british|german|french|swedish|japanese|korean|usa|uk)$/,
-  /^spotify$/,
-];
+/** The genres of an artist, lower case, the most voted for first. */
+export function topGenres(genres: MusicbrainzGenre[]): string[] {
+  const voted = genres
+    .filter(genre => genre.count > 0)
+    .sort((a, b) => b.count - a.count);
+  return voted
+    .filter(genre => genre.count >= voted[0].count * MIN_SHARE)
+    .slice(0, MAX_GENRES)
+    .map(genre => genre.name.toLowerCase());
+}
 
-/** The genres of an artist from its Last.fm tags: lower case, the most given first. */
-export function genresFromTags(tags: LastfmTag[]): string[] {
-  const genres: string[] = [];
-  for (const tag of [...tags].sort((a, b) => b.count - a.count)) {
-    const name = tag.name.trim().toLowerCase().replace(/\s+/g, ' ');
-    if (
-      tag.count < MIN_WEIGHT ||
-      !name ||
-      name.length > 30 ||
-      NOT_GENRES.some(pattern => pattern.test(name)) ||
-      genres.includes(name)
-    ) {
-      continue;
-    }
-    genres.push(name);
-    if (genres.length === MAX_GENRES) {
-      break;
-    }
-  }
-  return genres;
+/** One key for the spellings of a genre: "hip-hop", "hip hop" and "hiphop". */
+export function genreSpellingKey(genre: string): string {
+  return genre
+    .toLowerCase()
+    .replace(/&/g, 'n')
+    .replace(/[^\p{L}\p{N}]+/gu, '');
+}
+
+/** The first artist of a joint credit ("A feat. B", "A & B"); `null` — there is only one. */
+export function leadArtist(credit: string): string | null {
+  const [lead] = credit.split(
+    /\s+(?:feat\.?|ft\.?|featuring|&|x|vs\.?)\s+|,\s+/i,
+  );
+  return lead && lead !== credit ? lead : null;
 }
 
 /** A Links key for a genre: `music.genre.hip-hop`. */

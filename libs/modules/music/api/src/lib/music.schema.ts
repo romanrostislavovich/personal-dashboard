@@ -51,8 +51,8 @@ export const musicSettings = pgTable('music_settings', {
 });
 
 /**
- * The genres of an artist the user listens to: the top tags Last.fm listeners gave it (see
- * music-genres.ts), read once. `genres` empty — Last.fm knows none (or not the artist).
+ * The genres of an artist the user listens to, from MusicBrainz (Last.fm tags before December
+ * 2026), read once (see MusicGenresService). `genres` empty — none known, or not the artist.
  */
 export const musicArtistGenres = pgTable(
   'music_artist_genres',
