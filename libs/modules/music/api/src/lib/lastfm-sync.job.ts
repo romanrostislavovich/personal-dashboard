@@ -7,8 +7,9 @@ import {MusicGenresService} from './music-genres.service';
 
 /**
  * Every 15 minutes: new plays from the chosen source (Last.fm or ListenBrainz), then, for
- * Last.fm, a portion of the old history until all of it is imported, and the genres of a few more artists. When plays were added, achievements are checked right away — music goes on all day,
- * the hourly check would lag behind.
+ * Last.fm, a portion of the old history until all of it is imported, and the genres of a few
+ * more artists (MusicBrainz). When plays were added, achievements are checked right away — music
+ * goes on all day, the hourly check would lag behind.
  */
 @Injectable()
 export class LastfmSyncJob implements OnModuleInit {
