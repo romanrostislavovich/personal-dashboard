@@ -8,6 +8,9 @@ under **Updating**.
 
 ### Added
 
+- **The VPN on together with Windows** — VPN → This computer: the strict tunnel starts before the
+  sign-in, so a browser never gets online ahead of it; the desktop app checks it and tells when
+  it did not start.
 - **Undo what the assistant changed** — Settings → AI → the log: an "Undo" button on every
   change of the assistant, or ask it "undo that" (it shows what and waits for "yes"). What it
   added goes, what it changed gets its old values, what it deleted comes back; a row changed

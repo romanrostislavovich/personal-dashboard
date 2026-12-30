@@ -125,16 +125,72 @@ export interface SetupPlan {
   staged: string;
   /** The user who may then switch the tunnels. */
   sid: string;
+  /** Keep the tunnel starting with Windows: a service just installed has forgotten it. */
+  autostart: boolean;
 }
 
 /** Where the setup script leaves its error, next to itself (it cannot print to the app). */
 export const SETUP_ERROR_FILE = 'error.txt';
 
+/** The task that starts the tunnel at the sign-in (autostartLines). */
+const AUTOSTART_TASK = 'Personal Dashboard VPN';
+
+/**
+ * "On with Windows": the strict tunnel (`dashboard`, nothing goes around it) up before any
+ * program of the user. Two ways, as one is not enough:
+ * - the service starts by itself while Windows boots, before the sign-in;
+ * - a task of the system starts it at the sign-in. After a shutdown with Fast Startup Windows
+ *   wakes its services from hibernation instead of starting them, so a VPN switched off by hand
+ *   would stay off. `net` waits for the other tunnel to stop: two at once would fight.
+ * The service's start type is the flag itself (VpnControl.status reads it), so it changes last
+ * when switched on and first when switched off. Only an administrator may change it: a right to
+ * reconfigure a service of the system would let any program of the user run as the system.
+ */
+function autostartLines(on: boolean): string[] {
+  const startType = [
+    `sc.exe config ${quoted(serviceOf(TUNNELS.kill))} start= ${on ? 'auto' : 'demand'} | Out-Null`,
+    "if ($LASTEXITCODE -ne 0) { throw 'Windows did not change how the VPN service starts' }",
+  ];
+  if (!on) {
+    return [
+      ...startType,
+      `Unregister-ScheduledTask -TaskName ${quoted(AUTOSTART_TASK)} -Confirm:$false -ErrorAction SilentlyContinue`,
+    ];
+  }
+  return [
+    "$net = Join-Path $env:SystemRoot 'System32\\net.exe'",
+    '$actions = @(',
+    `  (New-ScheduledTaskAction -Execute $net -Argument ${quoted(`stop "${serviceOf(TUNNELS.open)}"`)}),`,
+    `  (New-ScheduledTaskAction -Execute $net -Argument ${quoted(`start "${serviceOf(TUNNELS.kill)}"`)})`,
+    ')',
+    "$principal = New-ScheduledTaskPrincipal -UserId 'S-1-5-18' -LogonType ServiceAccount",
+    // Without these a laptop on its battery would skip the task.
+    '$settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries',
+    `Register-ScheduledTask -Force -TaskName ${quoted(AUTOSTART_TASK)} -Action $actions ` +
+      '-Trigger (New-ScheduledTaskTrigger -AtLogOn) -Principal $principal -Settings $settings | Out-Null',
+    ...startType,
+  ];
+}
+
+/** Switches "on with Windows", as administrator; a failure is left in SETUP_ERROR_FILE. */
+export function autostartScript(on: boolean): string {
+  return [
+    "$ErrorActionPreference = 'Stop'",
+    'try {',
+    ...autostartLines(on),
+    '} catch {',
+    `  Set-Content -Path (Join-Path $PSScriptRoot '${SETUP_ERROR_FILE}') -Value $_.Exception.Message`,
+    '  exit 1',
+    '}',
+    '',
+  ].join('\r\n');
+}
+
 /**
  * The script run once as administrator: the configs moved where only the system reads them,
  * each tunnel installed as a service (AmneziaWG starts it — it is stopped once it is up),
- * started by hand only, and the user allowed to start and stop it. A tunnel of the same name is
- * replaced. A service just installed is still starting, and a stop then does nothing: the two
+ * started by hand only (unless `autostart`), and the user allowed to start and stop it. A tunnel
+ * of the same name is replaced. A service just installed is still starting, and a stop then does nothing: the two
  * tunnels ran at once with the same address and the second failed ("The object already
  * exists"), so each one is waited for, up and then down, before the next. A failure is left in
  * SETUP_ERROR_FILE for the app to show.
@@ -172,6 +228,7 @@ export function setupScript(plan: SetupPlan): string {
     '    sc.exe sdset $service $new | Out-Null',
     '  }',
     '}',
+    ...(plan.autostart ? autostartLines(true) : []),
     'Remove-Item -Recurse -Force $staged',
     '} catch {',
     `  Set-Content -Path (Join-Path $staged '${SETUP_ERROR_FILE}') -Value $_.Exception.Message`,
@@ -191,6 +248,7 @@ export function removeScript(plan: Pick<SetupPlan, 'awg' | 'dir'>): string {
     '    & $awg /uninstalltunnelservice $name | Out-Null',
     '  }',
     '}',
+    `Unregister-ScheduledTask -TaskName ${quoted(AUTOSTART_TASK)} -Confirm:$false -ErrorAction SilentlyContinue`,
     `Remove-Item -Recurse -Force ${quoted(plan.dir)} -ErrorAction SilentlyContinue`,
     '',
   ].join('\r\n');

@@ -41,6 +41,7 @@ import {ExtensionKeeper} from './update/extension-keeper';
 import {AppUpdater, secureOrigin} from './update/updater';
 import {DesktopWorkstates} from './workstates/desktop-workstates';
 import {workstateMessages} from './workstates/messages';
+import {VpnAutostart, vpnAutostartText} from './vpn/vpn-autostart';
 import {VpnControl} from './vpn/vpn-control';
 
 /**
@@ -121,6 +122,11 @@ const writing = new DesktopWriting({
 
 /** The dashboard's VPN tunnels of AmneziaWG on this computer (vpn/vpn-control.ts). */
 const vpn = new VpnControl();
+/** "On with Windows": checked at the sign-in, given up once the VPN is switched by hand. */
+const vpnAutostart = new VpnAutostart(vpn, notice => {
+  const {title, body} = vpnAutostartText(notice, app.getLocale());
+  notify(title, body, showWindow);
+});
 
 const capture = new Capture(
   serverUrl,
@@ -198,6 +204,11 @@ function bootstrap(): void {
   // take the name and the icon of the installed app from that shortcut.
   app.setAppUserModelId(app.isPackaged ? APP_ID : `${APP_ID}.dev`);
   registerIpc();
+  // Started by Windows at the sign-in. A restart into an update keeps the flag but is no
+  // sign-in: a VPN switched off by hand stays off.
+  if (process.argv.includes('--hidden') && updateRestartTries() === null) {
+    void vpnAutostart.ensure();
+  }
   applyStartWithSystem(loadSettings().startWithSystem);
   mainWindow = createWindow();
   refreshTray = createTray({
@@ -432,20 +443,37 @@ function registerIpc(): void {
   ipcMain.handle('vpn:status', event =>
     trustedDashboard(event) ? vpn.status() : null,
   );
-  ipcMain.handle('vpn:setup', (event, config: unknown) =>
-    trustedDashboard(event) && typeof config === 'string'
-      ? vpn.setup(config)
-      : untrusted,
+  ipcMain.handle('vpn:setup', (event, config: unknown) => {
+    if (!trustedDashboard(event) || typeof config !== 'string') {
+      return untrusted;
+    }
+    vpnAutostart.cancel();
+    return vpn.setup(config);
+  });
+  ipcMain.handle('vpn:start', (event, killSwitch: unknown) => {
+    if (!trustedDashboard(event)) {
+      return untrusted;
+    }
+    vpnAutostart.cancel();
+    return vpn.start(killSwitch !== false);
+  });
+  ipcMain.handle('vpn:stop', event => {
+    if (!trustedDashboard(event)) {
+      return untrusted;
+    }
+    vpnAutostart.cancel();
+    return vpn.stop();
+  });
+  ipcMain.handle('vpn:autostart', (event, on: unknown) =>
+    trustedDashboard(event) ? vpn.setAutostart(on === true) : untrusted,
   );
-  ipcMain.handle('vpn:start', (event, killSwitch: unknown) =>
-    trustedDashboard(event) ? vpn.start(killSwitch !== false) : untrusted,
-  );
-  ipcMain.handle('vpn:stop', event =>
-    trustedDashboard(event) ? vpn.stop() : untrusted,
-  );
-  ipcMain.handle('vpn:remove', event =>
-    trustedDashboard(event) ? vpn.remove() : untrusted,
-  );
+  ipcMain.handle('vpn:remove', event => {
+    if (!trustedDashboard(event)) {
+      return untrusted;
+    }
+    vpnAutostart.cancel();
+    return vpn.remove();
+  });
 
   ipcMain.handle('telemetry:status', event =>
     trustedDashboard(event)

@@ -106,6 +106,8 @@
     "killSwitch": "No internet when the VPN fails",
     "killSwitchOn": "While the VPN is on, nothing goes around it: if the server or the connection to it fails, the internet is off until the VPN is back or switched off.",
     "killSwitchOff": "If the VPN fails, the internet goes on without it.",
+    "autostart": "Turn on with Windows",
+    "autostartHint": "The VPN comes on before you sign in to Windows, even if it was switched off before, and always in the strict mode: no internet without it. Windows asks for the administrator when you change this.",
     "others": "AmneziaWG's own window has a tunnel on ({{names}}): switch it off there — two at once fight over the traffic.",
     "again": "Set up again",
     "remove": "Remove from this computer",

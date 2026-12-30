@@ -64,6 +64,18 @@
                   ) | transloco
                 }}
               </p>
+              @if (status.autostart !== undefined) {
+                <mat-slide-toggle
+                  [checked]="status.autostart"
+                  [disabled]="busy()"
+                  (change)="autostart($event.source)"
+                >
+                  {{ 'vpn.computer.autostart' | transloco }}
+                </mat-slide-toggle>
+                <p class="hint">
+                  {{ 'vpn.computer.autostartHint' | transloco }}
+                </p>
+              }
               @if (status.others.length) {
                 <p class="warning" role="alert">
                   {{

@@ -272,6 +272,8 @@ export interface DesktopVpnStatus {
   running: 'dashboard' | 'dashboard-open' | null;
   /** Tunnels started in AmneziaWG's own window: two at once would fight. */
   others: string[];
+  /** The tunnel starts together with Windows; absent in an older shell. */
+  autostart?: boolean;
 }
 
 export interface DesktopVpnResult {
@@ -288,5 +290,7 @@ export interface DesktopVpn {
   /** No administrator needed after the setup. */
   start(killSwitch: boolean): Promise<DesktopVpnResult>;
   stop(): Promise<DesktopVpnResult>;
+  /** On together with Windows; asks for the administrator. Absent in an older shell. */
+  setAutostart?(on: boolean): Promise<DesktopVpnResult>;
   remove(): Promise<DesktopVpnResult>;
 }

@@ -5,6 +5,7 @@ import {existsSync} from 'node:fs';
 import {mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import {dirname, join} from 'node:path';
 import {
+  autostartScript,
   parseServiceStatus,
   parseSid,
   removeScript,
@@ -27,6 +28,8 @@ export interface VpnLocalStatus {
   running: TunnelName | null;
   /** Tunnels of AmneziaWG started by hand (in its own window): two at once would fight. */
   others: string[];
+  /** The tunnel starts together with Windows (autostartScript). */
+  autostart: boolean;
 }
 
 export interface VpnActionResult {
@@ -64,7 +67,13 @@ const ELEVATED_TIMEOUT_MS = 10 * 60_000;
 export class VpnControl {
   async status(): Promise<VpnLocalStatus> {
     if (process.platform !== 'win32' || !existsSync(AWG)) {
-      return {available: false, installed: false, running: null, others: []};
+      return {
+        available: false,
+        installed: false,
+        running: null,
+        others: [],
+        autostart: false,
+      };
     }
     const states = await Promise.all(
       Object.values(TUNNELS).map(async tunnel => ({
@@ -81,12 +90,16 @@ export class VpnControl {
         "Get-Service -Name 'AmneziaWGTunnel$*' | Where-Object Status -eq 'Running' | ForEach-Object Name",
       ),
     );
+    const startType = await powershell(
+      `(Get-Service -Name '${serviceOf(TUNNELS.kill)}' -ErrorAction SilentlyContinue).StartType`,
+    );
     const ours = new Set<string>(Object.values(TUNNELS));
     return {
       available: true,
       installed: states.every(item => item.state !== null),
       running: states.find(item => item.state === 'running')?.tunnel ?? null,
       others: running.filter(name => !ours.has(name)),
+      autostart: startType.trim() === 'Automatic',
     };
   }
 
@@ -103,6 +116,7 @@ export class VpnControl {
     if (!sid) {
       return {ok: false, error: 'Unknown Windows user'};
     }
+    const {autostart} = await this.status();
     const staged = join(app.getPath('temp'), `pd-vpn-${randomUUID()}`);
     await mkdir(staged, {recursive: true});
     try {
@@ -110,7 +124,10 @@ export class VpnControl {
         await writeFile(join(staged, `${name}.conf`), text);
       }
       const script = join(staged, 'setup.ps1');
-      await writeFile(script, setupScript({awg: AWG, dir: DIR, staged, sid}));
+      await writeFile(
+        script,
+        setupScript({awg: AWG, dir: DIR, staged, sid, autostart}),
+      );
       return await elevated(script);
     } finally {
       // The script removes it too; an aborted run must not leave the key here.
@@ -139,17 +156,27 @@ export class VpnControl {
     );
   }
 
+  /** On together with Windows or not, as administrator. */
+  setAutostart(on: boolean): Promise<VpnActionResult> {
+    return elevatedText(autostartScript(on));
+  }
+
   /** The tunnels away, as administrator. */
-  async remove(): Promise<VpnActionResult> {
-    const staged = join(app.getPath('temp'), `pd-vpn-${randomUUID()}`);
-    await mkdir(staged, {recursive: true});
-    try {
-      const script = join(staged, 'remove.ps1');
-      await writeFile(script, removeScript({awg: AWG, dir: DIR}));
-      return await elevated(script);
-    } finally {
-      await rm(staged, {recursive: true, force: true});
-    }
+  remove(): Promise<VpnActionResult> {
+    return elevatedText(removeScript({awg: AWG, dir: DIR}));
+  }
+}
+
+/** Runs a script's text as administrator, from a folder of its own that is removed after. */
+async function elevatedText(text: string): Promise<VpnActionResult> {
+  const staged = join(app.getPath('temp'), `pd-vpn-${randomUUID()}`);
+  await mkdir(staged, {recursive: true});
+  try {
+    const script = join(staged, 'run.ps1');
+    await writeFile(script, text);
+    return await elevated(script);
+  } finally {
+    await rm(staged, {recursive: true, force: true});
   }
 }
 
