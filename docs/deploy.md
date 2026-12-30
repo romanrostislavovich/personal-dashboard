@@ -161,7 +161,7 @@ memory (`OLLAMA_MEMORY=6g`), so a server with 8 GB.
 
 Both instances must run the same version (the same migrations); until they do, sync pauses with a
 clear message and nothing is lost. `deploy/deploy.sh` updates both: right after the server it
-runs this computer's instance on the very same image (when one runs here).
+runs this computer's instance on the very same image (when there is one here; a stopped one is updated but not started).
 
 By hand:
 
